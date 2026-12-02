@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -913,6 +914,173 @@ void main() {
         reason: '墨屏不许为了按压态多画一层（灰阶里那层只会让整块发脏）',
       );
       await tester.pumpAndSettle();
+    });
+    testWidgets('PC 鼠标悬停：铺 5% 前景色并显示 click 光标', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final OhosThemeData theme = OhosThemeData.light();
+      await tester.pumpWidget(
+        wrap(
+          OhosButton(onPressed: () {}, child: const Text('悬停')),
+          theme: theme,
+        ),
+      );
+
+      final Finder feedback = find.descendant(
+        of: find.byType(OhosButton),
+        matching: find.byType(OhosPressFeedback),
+      );
+      final FocusableActionDetector detector = tester
+          .widget<FocusableActionDetector>(
+            find.descendant(
+              of: feedback,
+              matching: find.byType(FocusableActionDetector),
+            ),
+          );
+      expect(detector.enabled, isTrue);
+      // 光标在裸 `MouseRegion` 上 —— `FocusableActionDetector` 自带的
+      // `mouseCursor` 会和它的 highlightMode 一起失效。
+      final MouseRegion cursorRegion = tester.widget<MouseRegion>(
+        find.descendant(of: feedback, matching: find.byType(MouseRegion)).first,
+      );
+      expect(cursorRegion.cursor, SystemMouseCursors.click);
+
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.moveTo(tester.getCenter(find.byType(OhosButton)));
+      await tester.pump(const Duration(milliseconds: 120));
+
+      final CustomPaint hoverPaint = tester
+          .widgetList<CustomPaint>(
+            find.descendant(of: feedback, matching: find.byType(CustomPaint)),
+          )
+          .firstWhere(
+            (CustomPaint p) =>
+                p.painter?.runtimeType.toString() == '_PressOverlayPainter',
+          );
+      expect(
+        (hoverPaint.painter as dynamic).color,
+        theme.interactiveHoverColor,
+      );
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find.descendant(
+                of: feedback,
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity,
+        1,
+      );
+
+      // 移出热区后淡出，但组件不重建、不换光标 —— 只把透明度收回 0。
+      await mouse.moveTo(const Offset(1, 1));
+      await tester.pump();
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find.descendant(
+                of: feedback,
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity,
+        0,
+      );
+      expect(
+        tester
+            .widget<MouseRegion>(
+              find
+                  .descendant(of: feedback, matching: find.byType(MouseRegion))
+                  .first,
+            )
+            .cursor,
+        SystemMouseCursors.click,
+      );
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('PC 键盘：聚焦后 Enter 激活按钮并画聚焦圈', (WidgetTester tester) async {
+      // 故意**不**切到 traditional：OHOS 在自动模式下本来就判成 touch，
+      // 旧实现依赖 highlightMode，因此在鸿蒙 PC 上永远不画聚焦圈。这里
+      // 保持默认模式，验证 `onFocusChange` 这条路不依赖平台判定。
+      int pressed = 0;
+      final OhosThemeData theme = OhosThemeData.light();
+      await tester.pumpWidget(
+        wrap(
+          OhosButton(onPressed: () => pressed++, child: const Text('确定')),
+          theme: theme,
+        ),
+      );
+
+      final BuildContext textContext = tester.element(find.text('确定'));
+      Focus.of(textContext).requestFocus();
+      await tester.pump();
+      expect(Focus.of(textContext).hasFocus, isTrue);
+
+      final Finder feedback = find.descendant(
+        of: find.byType(OhosButton),
+        matching: find.byType(OhosPressFeedback),
+      );
+      final CustomPaint focusPaint = tester
+          .widgetList<CustomPaint>(
+            find.descendant(of: feedback, matching: find.byType(CustomPaint)),
+          )
+          .firstWhere(
+            (CustomPaint p) =>
+                p.painter?.runtimeType.toString() == 'OhosFocusRingPainter',
+          );
+      expect(
+        (focusPaint.painter as dynamic).color,
+        theme.interactiveFocusColor,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(pressed, 1, reason: 'Enter 应走与点击相同的 onPressed');
+    });
+
+    testWidgets('PC 禁用态：不显示悬停层，光标也不变手型', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        wrap(OhosButton(onPressed: null, child: const Text('禁用'))),
+      );
+      final Finder feedback = find.descendant(
+        of: find.byType(OhosButton),
+        matching: find.byType(OhosPressFeedback),
+      );
+      final FocusableActionDetector detector = tester
+          .widget<FocusableActionDetector>(
+            find.descendant(
+              of: feedback,
+              matching: find.byType(FocusableActionDetector),
+            ),
+          );
+      expect(detector.enabled, isFalse);
+      expect(
+        tester
+            .widget<MouseRegion>(
+              find
+                  .descendant(of: feedback, matching: find.byType(MouseRegion))
+                  .first,
+            )
+            .cursor,
+        MouseCursor.defer,
+      );
+      expect(
+        tester
+            .widgetList<CustomPaint>(
+              find.descendant(of: feedback, matching: find.byType(CustomPaint)),
+            )
+            .where(
+              (CustomPaint p) =>
+                  p.painter?.runtimeType.toString() == '_PressOverlayPainter',
+            ),
+        isEmpty,
+        reason: '禁用态不该为悬停预留一层可见的按压/悬停画笔',
+      );
     });
   });
 
@@ -4632,6 +4800,60 @@ void main() {
         (thumb.decoration! as BoxDecoration).color,
         const Color(0xFFAAAAAA),
       );
+    });
+    testWidgets('PC：悬停高亮 / click 光标 / Enter 切换', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      bool? changed;
+      await tester.pumpWidget(
+        wrap(
+          OhosSwitch(value: false, onChanged: (bool value) => changed = value),
+        ),
+      );
+
+      final Finder region = find.byType(OhosSwitch);
+      expect(
+        tester
+            .widget<MouseRegion>(
+              find
+                  .descendant(of: region, matching: find.byType(MouseRegion))
+                  .first,
+            )
+            .cursor,
+        SystemMouseCursors.click,
+      );
+
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.moveTo(tester.getCenter(find.byType(OhosSwitch)));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find.descendant(
+                of: region,
+                matching: find.byType(AnimatedOpacity),
+              ),
+            )
+            .opacity,
+        1,
+      );
+
+      // 键盘聚焦走 `onFocusChange`，不受 OHOS 被判成 touch 的 highlightMode
+      // 影响；Enter 与点击走同一个 onChanged。
+      final BuildContext inner = tester.element(
+        find.descendant(
+          of: find.byType(OhosSwitch),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      Focus.of(inner).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(changed, isTrue);
     });
   });
 

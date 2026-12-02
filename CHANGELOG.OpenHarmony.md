@@ -6,6 +6,8 @@
 
 ### Features
 
+- PC / 2in1 键鼠适配：`OhosPressFeedback`（按钮、列表项、页签、菜单项等 30+ 控件）以及开关 / 复选框 / 单选框新增鼠标悬停底色、手型光标、Tab 聚焦光圈和 Enter / Space 激活。**不能**用 `FocusableActionDetector` 的 `onShowHoverHighlight` / `onShowFocusHighlight`：鸿蒙在 Flutter 里与 Android / iOS 同档被判成 touch，这两条回调在 PC 上不会触发；悬停与光标改走裸 `MouseRegion`，聚焦走 `onFocusChange`。墨水屏主题的 hover / focus 色为透明，不会留下灰块或光圈
+- `example/test/pc_layout_test.dart`：在 1024×768 / 1280×800 / 1920×1080 三种窗口下逐页扫描示例，断言无 `RenderFlex overflowed`；同时设置 `tester.view.physicalSize` 与 `setSurfaceSize`，保证 `MediaQuery.sizeOf` 真的按 PC 窗口计算
 - `OhosVisualPolicy.statusMotion(Duration)`：把「承载状态的动效」（进度游标、加载指示）从 `scaleMotion` 里拆出来。分界不是动画长短，而是**归零之后还剩什么信息** —— 装饰性过渡归零只是少一段动画，游标归零则与「进度卡死」同形。默认转发 `scaleMotion`，彩屏与既有自定义策略行为不变；`InkVisualPolicy` 覆写成原样返回，只放行这一类。代价是墨水屏上持续的局部逐帧刷新，更慢的屏可能有残影，自定义策略覆写成 `Duration.zero` 即可退回静态符号（!15）
 - `lib/src/theme/ohos_contrast.dart`：`ohosContrastRatio` / `ohosOnFillReadable` / `ohosReadableContrast`。半透明底先 `Color.alphaBlend` 合成到实际背景再算 WCAG 对比度 —— `computeLuminance()` 不看 alpha，不合成会把 15% 黑算成纯黑（!13 / !14 / !17 共用）
 

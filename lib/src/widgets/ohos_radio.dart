@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_interaction_region.dart';
 
 /// 单选框选中态的图形，对应官方 `RadioIndicatorType` 枚举。
 ///
@@ -127,30 +128,37 @@ class OhosRadio extends StatelessWidget {
     return Semantics(
       checked: value,
       enabled: enabled,
-      child: GestureDetector(
-        // 选中态点自己不给回调：单选框没有「取消选中」这个动作，见 onChanged。
-        onTap: enabled && !value ? () => onChanged!(true) : null,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: OhosGeometry.durationShort,
-          curve: OhosGeometry.spring,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            // 未选中必须留白：底板色只在选中态出现，否则空心环里多一层浅色
-            // 垫底，与「已选中」的实心圆挤在同一档灰阶上。
-            color: value ? plate : Colors.transparent,
-            border: Border.all(
-              color: value
-                  ? plate
-                  : (uncheckedBorderColor ??
-                        // 未选中的 50% 灰在 16 级灰上几乎不可见，墨屏改用实色
-                        theme.policy.line(theme.textTertiaryColor, 0.5)),
-              width: ohosStrokeWidth(context, 1),
+      child: OhosInteractionRegion(
+        enabled: enabled,
+        onActivate: enabled && !value ? () => onChanged!(true) : null,
+        borderRadius: BorderRadius.circular(size / 2),
+        child: GestureDetector(
+          // 选中态点自己不给回调：单选框没有「取消选中」这个动作，见 onChanged。
+          onTap: enabled && !value ? () => onChanged!(true) : null,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedContainer(
+            duration: OhosGeometry.durationShort,
+            curve: OhosGeometry.spring,
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              // 未选中必须留白：底板色只在选中态出现，否则空心环里多一层浅色
+              // 垫底，与「已选中」的实心圆挤在同一档灰阶上。
+              color: value ? plate : Colors.transparent,
+              border: Border.all(
+                color: value
+                    ? plate
+                    : (uncheckedBorderColor ??
+                          // 未选中的 50% 灰在 16 级灰上几乎不可见，墨屏改用实色
+                          theme.policy.line(theme.textTertiaryColor, 0.5)),
+                width: ohosStrokeWidth(context, 1),
+              ),
             ),
+            child: value
+                ? Center(child: _indicatorContent(theme, plate))
+                : null,
           ),
-          child: value ? Center(child: _indicatorContent(theme, plate)) : null,
         ),
       ),
     );

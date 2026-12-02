@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_focus_ring.dart';
 
 /// HarmonyOS 的按压反馈（按下变深一层），用来替代 Material 的水波纹。
 ///
@@ -23,6 +25,13 @@ import '../theme/ohos_theme.dart';
 /// 或指尖径向渐变），属于可选的增强；这里是**基础交互反馈**，任何可点控件都该
 /// 有这个，且不需要 `Material` 祖先。
 ///
+/// PC / 2in1 上同一层还负责触屏没有的三件事：鼠标悬停铺 5% 前景色、指针变
+/// 手型、键盘 Tab 聚焦时画主题聚焦光圈（Enter / Space 与点击走同一个
+/// callback）。这些反馈**不能**依赖 `FocusableActionDetector` 的
+/// `onShowHoverHighlight` / `onShowFocusHighlight`：它们受 `highlightMode`
+/// 控制，而 OHOS 在自动模式下与 Android / iOS 同档被判成 touch，于是同一份
+/// 代码在鸿蒙 PC 上会完全没有反应。
+///
 /// ## 语义由这里统一接管
 ///
 /// 本组件内部自带一层 `Semantics`（按钮角色 + 启用状态）。需要无障碍标签时
@@ -41,6 +50,8 @@ class OhosPressFeedback extends StatefulWidget {
     this.semanticLabel,
     this.borderRadius,
     this.pressedColor,
+    this.hoverColor,
+    this.focusColor,
     this.enabled = true,
     this.containedInkWell,
     this.clipBehavior = Clip.hardEdge,
@@ -69,6 +80,20 @@ class OhosPressFeedback extends StatefulWidget {
 
   /// 按下瞬间的回调，参数是**本地坐标**（供需要知道落点的调用方使用）。
   final ValueChanged<Offset>? onTapDown;
+
+  /// 鼠标悬停时的底色；默认取主题的 `interactiveHoverColor`。
+  ///
+  /// PC / 2in1 上鼠标进入可点区域时铺一层 5% 的前景色，离开即淡出。
+  /// 触屏设备没有指针悬停，这段代码不会显示任何东西；墨水屏主题的
+  /// `interactiveHoverColor` 是透明色，`policy.tint` 也会把 5% 判成不可见，
+  /// 因此不会在灰阶屏上留下拖影。
+  final Color? hoverColor;
+
+  /// 键盘聚焦时的外圈颜色；默认取主题的 `interactiveFocusColor`。
+  ///
+  /// 只在键盘聚焦时显示；触屏点按不会主动请求焦点，因此不会留下光圈。
+  /// 墨水屏主题把该色设为透明，自然不会出现。
+  final Color? focusColor;
 
   /// 无障碍标签；由本组件统一出**唯一一层**按钮语义。
   ///
@@ -126,6 +151,14 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
   /// 自绘 RRect 既没有多余节点，也不需要 `saveLayer`。
   late final AnimationController _controller;
 
+  /// 鼠标是否停在热区内。由 [FocusableActionDetector] 的
+  /// `onShowHoverHighlight` 维护；没有指针时一直是 false。
+  bool _hovered = false;
+
+  /// 是否应显示键盘聚焦光圈。只有传统（键鼠）高亮模式会把它置 true，
+  /// 触屏点按不会留下光圈。
+  bool _focused = false;
+
   @override
   void initState() {
     super.initState();
@@ -153,6 +186,28 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
     }
   }
 
+  void _setHovered(bool value) {
+    if (!mounted || _hovered == value) {
+      return;
+    }
+    setState(() => _hovered = value);
+  }
+
+  void _setFocused(bool value) {
+    if (!mounted || _focused == value) {
+      return;
+    }
+    setState(() => _focused = value);
+  }
+
+  /// 键盘（Enter / Space）激活。与点击走同一个 [onTap]，但只在可交互时
+  /// 注册；`WidgetsApp` 已把 Enter / Space 映射成 `ActivateIntent`。
+  void _activate() {
+    if (widget.isInteractive) {
+      widget.onTap?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
@@ -167,6 +222,16 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
         : Colors.transparent;
     final bool showOverlay = overlay.a > 0;
 
+    // PC / 2in1 的悬停底色与键盘聚焦光圈。两者都先过 `policy.tint`：
+    // 墨水屏会把 5% 的浅底判成透明，聚焦色也由主题设为透明，不会出现
+    // 「鼠标扫过留下灰块」这种彩屏才成立的反馈。
+    final Color hover =
+        widget.hoverColor ?? theme.interactiveHoverColor ?? Colors.transparent;
+    final Color hoverOverlay = theme.policy.tint(hover, hover.a);
+    final bool showHoverOverlay = hoverOverlay.a > 0;
+    final Color focus =
+        widget.focusColor ?? theme.interactiveFocusColor ?? Colors.transparent;
+
     // 语义只出这一层：有标签时即使禁用也保持按钮角色，外部不要再包 Semantics。
     final bool buttonRole =
         widget.isInteractive || widget.semanticLabel != null;
@@ -177,69 +242,132 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
       // GestureDetector 带了 excludeFromSemantics，它不会自己往语义树上挂
       // tap 动作 —— 不在这里补，读屏只会念「按钮」却点不动它。
       onTap: widget.isInteractive ? () => widget.onTap?.call() : null,
-      child: GestureDetector(
-        // 与 `InkWell` 一致：整块区域可点，而不只是子节点画到的地方。
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTapDown: widget.isInteractive
-            ? (TapDownDetails d) {
-                _setPressed(true);
-                widget.onTapDown?.call(d.localPosition);
-              }
-            : null,
-        onTapUp: widget.isInteractive
-            ? (TapUpDetails _) => _setPressed(false)
-            : null,
-        onTapCancel: widget.isInteractive ? () => _setPressed(false) : null,
-        onTap: widget.isInteractive ? widget.onTap : null,
-        onLongPress: widget.isInteractive && widget.onLongPress != null
-            ? () {
-                widget.onLongPress!.call();
-                // 长按触发后手指仍按着，抬起时不会再走 onTapUp —— 这里主动复位，
-                // 否则按压态会一直留在屏幕上。
-                _setPressed(false);
-              }
-            : null,
-        onLongPressEnd: widget.isInteractive && widget.onLongPressEnd != null
-            ? (LongPressEndDetails d) =>
-                  widget.onLongPressEnd!.call(d.localPosition)
-            : null,
-        // 取消时框架不会再给 end 事件，单独回调收尾；与 end 互斥，不会重复。
-        onLongPressCancel:
-            widget.isInteractive && widget.onLongPressCancel != null
-            ? () => widget.onLongPressCancel!.call()
-            : null,
-        child: Stack(
-          fit: StackFit.passthrough,
-          // 默认裁到自己的盒子：`Positioned.fill` 的按压色块本该只覆盖自身，
-          // 不需要溢出。运营位（出血图标）这类**内容要画到框外**的场景显式
-          // 传 `Clip.none`，否则外面那一圈越界绘制先被这里削掉。
-          clipBehavior: widget.clipBehavior,
-          children: <Widget>[
-            widget.child,
-            if (showOverlay)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (BuildContext context, Widget? child) {
-                      // 停稳后连画笔都不用挂：0 时不画，省掉一层 `CustomPaint`。
-                      if (_controller.value == 0) {
-                        return const SizedBox.expand();
-                      }
-                      return CustomPaint(
-                        painter: _PressOverlayPainter(
-                          progress: _controller.value,
-                          color: overlay,
-                          borderRadius:
-                              widget.borderRadius ?? BorderRadius.zero,
-                        ),
-                      );
+      // 悬停 / 光标必须用裸 `MouseRegion`，不能交给
+      // `FocusableActionDetector.onShowHoverHighlight`：后者受
+      // `FocusManager.highlightMode` 控制，而 OHOS 在自动模式下被判成 touch
+      // （`focus_manager.dart` 把 ohos 与 android / iOS 放在同一档），
+      // 于是同一份代码在鸿蒙 PC 上鼠标扫过按钮毫无反应 —— 这正是本组件要修的
+      // 平台差异。`onFocusChange` 不受 highlightMode 影响，键盘聚焦光圈同理。
+      child: MouseRegion(
+        cursor: widget.isInteractive
+            ? SystemMouseCursors.click
+            : MouseCursor.defer,
+        onEnter: widget.isInteractive ? (_) => _setHovered(true) : null,
+        onExit: widget.isInteractive ? (_) => _setHovered(false) : null,
+        child: FocusableActionDetector(
+          enabled: widget.isInteractive,
+          // 焦点语义已经由外层 Semantics 提供，这里不要再出第二个节点。
+          includeFocusSemantics: false,
+          onFocusChange: _setFocused,
+          actions: widget.isInteractive
+              ? <Type, Action<Intent>>{
+                  ActivateIntent: CallbackAction<ActivateIntent>(
+                    onInvoke: (ActivateIntent intent) {
+                      _activate();
+                      return null;
                     },
                   ),
-                ),
-              ),
-          ],
+                }
+              : null,
+          child: GestureDetector(
+            // 与 `InkWell` 一致：整块区域可点，而不只是子节点画到的地方。
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapDown: widget.isInteractive
+                ? (TapDownDetails d) {
+                    _setPressed(true);
+                    widget.onTapDown?.call(d.localPosition);
+                  }
+                : null,
+            onTapUp: widget.isInteractive
+                ? (TapUpDetails _) => _setPressed(false)
+                : null,
+            onTapCancel: widget.isInteractive ? () => _setPressed(false) : null,
+            onTap: widget.isInteractive ? widget.onTap : null,
+            onLongPress: widget.isInteractive && widget.onLongPress != null
+                ? () {
+                    widget.onLongPress!.call();
+                    // 长按触发后手指仍按着，抬起时不会再走 onTapUp —— 这里主动复位，
+                    // 否则按压态会一直留在屏幕上。
+                    _setPressed(false);
+                  }
+                : null,
+            onLongPressEnd:
+                widget.isInteractive && widget.onLongPressEnd != null
+                ? (LongPressEndDetails d) =>
+                      widget.onLongPressEnd!.call(d.localPosition)
+                : null,
+            // 取消时框架不会再给 end 事件，单独回调收尾；与 end 互斥，不会重复。
+            onLongPressCancel:
+                widget.isInteractive && widget.onLongPressCancel != null
+                ? () => widget.onLongPressCancel!.call()
+                : null,
+            child: Stack(
+              fit: StackFit.passthrough,
+              // 默认裁到自己的盒子：`Positioned.fill` 的按压色块本该只覆盖自身，
+              // 不需要溢出。运营位（出血图标）这类**内容要画到框外**的场景显式
+              // 传 `Clip.none`，否则外面那一圈越界绘制先被这里削掉。
+              clipBehavior: widget.clipBehavior,
+              children: <Widget>[
+                widget.child,
+                // 悬停底色在按压层下面：按下时仍是更深的 pressed 色。
+                if (widget.isInteractive && showHoverOverlay)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _hovered ? 1 : 0,
+                        duration: OhosGeometry.durationPress,
+                        curve: OhosGeometry.easeOut,
+                        child: CustomPaint(
+                          painter: _PressOverlayPainter(
+                            progress: 1,
+                            color: hoverOverlay,
+                            borderRadius:
+                                widget.borderRadius ?? BorderRadius.zero,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (focus.a > 0 && _focused)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: OhosFocusRingPainter(
+                          color: focus,
+                          gapColor: theme.cardColor,
+                          borderRadius:
+                              widget.borderRadius ?? BorderRadius.zero,
+                          strokeWidth: ohosStrokeWidth(context, 2),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (showOverlay)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (BuildContext context, Widget? child) {
+                          // 停稳后连画笔都不用挂：0 时不画，省掉一层 `CustomPaint`。
+                          if (_controller.value == 0) {
+                            return const SizedBox.expand();
+                          }
+                          return CustomPaint(
+                            painter: _PressOverlayPainter(
+                              progress: _controller.value,
+                              color: overlay,
+                              borderRadius:
+                                  widget.borderRadius ?? BorderRadius.zero,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

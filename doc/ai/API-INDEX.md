@@ -78,10 +78,10 @@
 
 ## `lib/src/widgets/ohos_app_bar.dart`
 
-- `OhosAppBarScrollEffectType` | enum | `lib/src/widgets/ohos_app_bar.dart:11`
-- `OhosAppBarScrollEffectOptions` | class | (effect=OhosAppBarScrollEffectType.none, blurEffectiveStartOffset=0, blurEffectiveEndOffset=20, blurSigma=10) | `lib/src/widgets/ohos_app_bar.dart:31`
-- `OhosAppBarTitleAlignment` | enum | `lib/src/widgets/ohos_app_bar.dart:53`
-- `OhosAppBar` | class | extends StatelessWidget | (key, title, titleAlignment=OhosAppBarTitleAlignment.center, titlePadding=const EdgeInsets.symmetric(horizontal: 8), leading, leadingWidth, actions, automaticallyImplyLeading=true, backgroundColor, elevation=0, height=56, primary=true, lightMaterial=false, lightLevel=OhosLightMaterialLevel.ultraThin, +6) | 3 forms | `lib/src/widgets/ohos_app_bar.dart:67`
+- `OhosAppBarScrollEffectType` | enum | `lib/src/widgets/ohos_app_bar.dart:12`
+- `OhosAppBarScrollEffectOptions` | class | (effect=OhosAppBarScrollEffectType.none, blurEffectiveStartOffset=0, blurEffectiveEndOffset=20, blurSigma=10) | `lib/src/widgets/ohos_app_bar.dart:32`
+- `OhosAppBarTitleAlignment` | enum | `lib/src/widgets/ohos_app_bar.dart:54`
+- `OhosAppBar` | class | extends StatelessWidget | (key, title, titleAlignment=OhosAppBarTitleAlignment.center, titlePadding=const EdgeInsets.symmetric(horizontal: 8), leading, leadingWidth, actions, automaticallyImplyLeading=true, backgroundColor, elevation=0, height=56, primary=true, lightMaterial=false, lightLevel=OhosLightMaterialLevel.ultraThin, +6) | 3 forms | `lib/src/widgets/ohos_app_bar.dart:107`
 
 ## `lib/src/widgets/ohos_badge.dart`
 
@@ -113,9 +113,9 @@
 
 ## `lib/src/widgets/ohos_checkbox.dart`
 
-- `OhosCheckboxShape` | enum | `lib/src/widgets/ohos_checkbox.dart:12`
-- `OhosCheckboxMarkStyle` | class | (strokeColor, strokeWidth=2, size=20) | `lib/src/widgets/ohos_checkbox.dart:33`
-- `OhosCheckbox` | class | extends StatelessWidget | (key, required value, onChanged, activeColor, unselectedColor, size=24, shape=OhosCheckboxShape.circle, mark=const OhosCheckboxMarkStyle()) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox.dart:81`
+- `OhosCheckboxShape` | enum | `lib/src/widgets/ohos_checkbox.dart:13`
+- `OhosCheckboxMarkStyle` | class | (strokeColor, strokeWidth=2, size=20) | `lib/src/widgets/ohos_checkbox.dart:34`
+- `OhosCheckbox` | class | extends StatelessWidget | (key, required value, onChanged, activeColor, unselectedColor, size=24, shape=OhosCheckboxShape.circle, mark=const OhosCheckboxMarkStyle()) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox.dart:82`
 
 ## `lib/src/widgets/ohos_checkbox_group.dart`
 
@@ -328,7 +328,7 @@
 
 ## `lib/src/widgets/ohos_press_feedback.dart`
 
-- `OhosPressFeedback` | class | extends StatefulWidget | (key, required child, onTap, onLongPress, onLongPressEnd, onLongPressCancel, onTapDown, semanticLabel, borderRadius, pressedColor, enabled=true, containedInkWell, clipBehavior=Clip.hardEdge) | `lib/src/widgets/ohos_press_feedback.dart:32`
+- `OhosPressFeedback` | class | extends StatefulWidget | (key, required child, onTap, onLongPress, onLongPressEnd, onLongPressCancel, onTapDown, semanticLabel, borderRadius, pressedColor, hoverColor, focusColor, enabled=true, containedInkWell, +1) | `lib/src/widgets/ohos_press_feedback.dart:41`
 
 ## `lib/src/widgets/ohos_press_shadow.dart`
 
@@ -351,8 +351,8 @@
 
 ## `lib/src/widgets/ohos_radio.dart`
 
-- `OhosRadioIndicator` | enum | 1 forms | `lib/src/widgets/ohos_radio.dart:13`
-- `OhosRadio` | class | extends StatelessWidget | (key, required value, onChanged, indicator=OhosRadioIndicator.tick, indicatorBuilder, activeColor, checkedBackgroundColor, uncheckedBorderColor, indicatorColor, size=24) | 2 forms | `lib/src/widgets/ohos_radio.dart:58`
+- `OhosRadioIndicator` | enum | 1 forms | `lib/src/widgets/ohos_radio.dart:14`
+- `OhosRadio` | class | extends StatelessWidget | (key, required value, onChanged, indicator=OhosRadioIndicator.tick, indicatorBuilder, activeColor, checkedBackgroundColor, uncheckedBorderColor, indicatorColor, size=24) | 2 forms | `lib/src/widgets/ohos_radio.dart:59`
 
 ## `lib/src/widgets/ohos_rating_bar.dart`
 
@@ -445,8 +445,8 @@
 
 ## `lib/src/widgets/ohos_switch.dart`
 
-- `OhosSwitchStyle` | class | (pointRadius, unselectedColor, pointColor, trackBorderRadius) | `lib/src/widgets/ohos_switch.dart:24`
-- `OhosSwitch` | class | extends StatefulWidget | (key, required value, onChanged, activeColor, inactiveColor, size=const Size(50, 30), style=const OhosSwitchStyle(), pointColor) | 2 forms | `lib/src/widgets/ohos_switch.dart:105`
+- `OhosSwitchStyle` | class | (pointRadius, unselectedColor, pointColor, trackBorderRadius) | `lib/src/widgets/ohos_switch.dart:25`
+- `OhosSwitch` | class | extends StatefulWidget | (key, required value, onChanged, activeColor, inactiveColor, size=const Size(50, 30), style=const OhosSwitchStyle(), pointColor) | 2 forms | `lib/src/widgets/ohos_switch.dart:106`
 
 ## `lib/src/widgets/ohos_tab_bar.dart`
 

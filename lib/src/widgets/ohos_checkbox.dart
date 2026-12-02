@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_interaction_region.dart';
 
 /// 复选框外形，对应官方 `CheckBoxShape`（API 11+）。
 ///
@@ -130,59 +131,66 @@ class OhosCheckbox extends StatelessWidget {
     return Semantics(
       checked: value,
       enabled: enabled,
-      child: GestureDetector(
-        onTap: enabled ? () => onChanged!(!value) : null,
-        child: AnimatedContainer(
-          duration: OhosGeometry.durationShort,
-          curve: OhosGeometry.spring,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            // 只有**禁用**态才铺那层 15% 灰底。启用但未选中必须留白：
-            // `policy.tint` 在彩屏上恒返回带 alpha 的颜色（`ColorVisualPolicy`
-            // 不判透明），少了 `enabled` 这一维，所有「启用未勾选」的复选框
-            // 会在 light / dark 下多出一块浅灰，跟选中态的实心色抢对比度。
-            // 墨水屏上这层灰本来就会被策略判成透明，交回描边。
-            color: enabled && value
-                ? active
-                : (enabled
-                      ? Colors.transparent
-                      : policy.tint(theme.textTertiaryColor, 0.15)),
-            shape: shape == OhosCheckboxShape.circle
-                ? BoxShape.circle
-                : BoxShape.rectangle,
-            borderRadius: shape == OhosCheckboxShape.circle
-                ? null
-                : BorderRadius.circular(radius),
-            border: Border.all(
-              // 未选中的 50% 灰（≈#BBB）在 16 级灰上是第 3 级，几乎等于没有；
-              // 策略一律换成实色，禁用时降一档以示区别。
-              color: value && enabled
+      child: OhosInteractionRegion(
+        enabled: enabled,
+        onActivate: enabled ? () => onChanged!(!value) : null,
+        borderRadius: shape == OhosCheckboxShape.circle
+            ? BorderRadius.circular(size / 2)
+            : BorderRadius.circular(radius),
+        child: GestureDetector(
+          onTap: enabled ? () => onChanged!(!value) : null,
+          child: AnimatedContainer(
+            duration: OhosGeometry.durationShort,
+            curve: OhosGeometry.spring,
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              // 只有**禁用**态才铺那层 15% 灰底。启用但未选中必须留白：
+              // `policy.tint` 在彩屏上恒返回带 alpha 的颜色（`ColorVisualPolicy`
+              // 不判透明），少了 `enabled` 这一维，所有「启用未勾选」的复选框
+              // 会在 light / dark 下多出一块浅灰，跟选中态的实心色抢对比度。
+              // 墨水屏上这层灰本来就会被策略判成透明，交回描边。
+              color: enabled && value
                   ? active
-                  : (unselectedColor != null
-                        ? policy.line(unselectedColor!, 1)
-                        : policy.line(theme.textTertiaryColor, 0.5)),
-              width: ohosStrokeWidth(context, 1.5),
+                  : (enabled
+                        ? Colors.transparent
+                        : policy.tint(theme.textTertiaryColor, 0.15)),
+              shape: shape == OhosCheckboxShape.circle
+                  ? BoxShape.circle
+                  : BoxShape.rectangle,
+              borderRadius: shape == OhosCheckboxShape.circle
+                  ? null
+                  : BorderRadius.circular(radius),
+              border: Border.all(
+                // 未选中的 50% 灰（≈#BBB）在 16 级灰上是第 3 级，几乎等于没有；
+                // 策略一律换成实色，禁用时降一档以示区别。
+                color: value && enabled
+                    ? active
+                    : (unselectedColor != null
+                          ? policy.line(unselectedColor!, 1)
+                          : policy.line(theme.textTertiaryColor, 0.5)),
+                width: ohosStrokeWidth(context, 1.5),
+              ),
             ),
-          ),
-          child: value
-              ? Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: SizedBox(
-                    width: markSize,
-                    height: markSize,
-                    child: CustomPaint(
-                      painter: _CheckMarkPainter(
-                        color: enabled
-                            ? (mark.strokeColor ?? theme.onHighlightColor)
-                            : theme.textTertiaryColor,
-                        strokeWidth: mark.strokeWidth,
+            child: value
+                ? Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: SizedBox(
+                      width: markSize,
+                      height: markSize,
+                      child: CustomPaint(
+                        painter: _CheckMarkPainter(
+                          color: enabled
+                              ? (mark.strokeColor ?? theme.onHighlightColor)
+                              : theme.textTertiaryColor,
+                          strokeWidth: mark.strokeWidth,
+                        ),
                       ),
                     ),
-                  ),
-                )
-              : null,
+                  )
+                : null,
+          ),
         ),
       ),
     );
