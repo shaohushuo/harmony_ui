@@ -1,3 +1,4 @@
+import "support/test_image_provider.dart";
 import 'package:flutter/material.dart';
 import "package:flutter/services.dart";
 import 'package:flutter_test/flutter_test.dart';
@@ -494,5 +495,28 @@ void main() {
     expect(current(), closeTo(mid, .001));
     await t.pumpAndSettle();
     expect(current(), closeTo(.1, .001));
+  });
+
+  testWidgets('九宫格优先，非法切片回退平铺并应用滤镜', (t) async {
+    final image = TestImageProvider(await makeTestImage(30, 30));
+    for (final valid in [true, false]) {
+      await t.pumpWidget(
+        host(
+          OhosImage(
+            image: image,
+            width: 140,
+            height: 70,
+            repeat: ImageRepeat.repeat,
+            centerSlice: Rect.fromLTWH(5, 5, valid ? 20 : 40, 20),
+            colorFilter: const ColorFilter.mode(Colors.blue, BlendMode.srcIn),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final raw = t.widget<RawImage>(find.byType(RawImage));
+      expect(raw.fit, valid ? BoxFit.fill : BoxFit.none);
+      expect(raw.repeat, valid ? ImageRepeat.noRepeat : ImageRepeat.repeat);
+      expect(find.byType(ColorFiltered), findsOneWidget);
+    }
   });
 }

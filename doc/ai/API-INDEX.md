@@ -192,7 +192,7 @@
 - `OhosImageFit` | enum | {cover, contain, fill, scaleDown, none, original, auto, topStart} | 1 forms | `lib/src/widgets/ohos_image.dart:12`
 - `OhosImageLoadInfo` | class | (required width, required height, required componentWidth, required componentHeight, required loadingStatus, required contentWidth, required contentHeight, required contentOffsetX, required contentOffsetY) | 1 forms | `lib/src/widgets/ohos_image.dart:48`
 - `OhosImageError` | class | (required message, componentWidth=0, componentHeight=0) | 1 forms | `lib/src/widgets/ohos_image.dart:120`
-- `OhosImage` | class | extends StatefulWidget | (key, required image, width, height, borderRadius, fit=OhosImageFit.cover, selected=false, borderColor, placeholder, errorPlaceholder, onError, onComplete, semanticLabel) | 4 forms ⚠11 S | `lib/src/widgets/ohos_image.dart:159`
+- `OhosImage` | class | extends StatefulWidget | (key, required image, width, height, borderRadius, fit=OhosImageFit.cover, repeat=ImageRepeat.noRepeat, centerSlice, colorFilter, filterQuality=FilterQuality.none, selected=false, borderColor, placeholder, errorPlaceholder, +3) | 4 forms ⚠11 S | `lib/src/widgets/ohos_image.dart:159`
 
 ## `lib/src/widgets/ohos_layered_icon.dart`
 

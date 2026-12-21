@@ -299,8 +299,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/image-0000001956975273) · [图 03](../reference/design/img/image_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-image) · [示例 L1212](../reference/api/ts-basic-components-image.md#L1212) · [`OhosImage`](../../lib/src/widgets/ohos_image.dart#L159)
 
 - **对照**　图 03 是照片适配场景，样本用本地标志验证圆角和选中边框，素材不同。
-- **本轮**　先解码再取图，避免把未加载状态当成成图。
-- **待办**　缺平铺、九宫拉伸、滤镜与动图完成通知，HDR 依赖平台。
+- **本轮**　先解码再取图，避免把未加载状态当成成图。 P2 · 按图 03 与 objectRepeat、resizable 示例增加平铺、九宫格、颜色滤镜与采样质量，切片范围无效时回退，起始边对齐跟随文字方向。
+- **待办**　动图完成事件、HDR 与极小目标九宫格边界仍需实测。
 - **验收**　先补同一素材的宽图、竖图、失败占位和九宫格，检查裁切与回调尺寸，再评估解码和 HDR。
 
 [浅色](current/light/image.png) · [深色](current/dark/image.png) · [墨屏](current/ink/image.png)

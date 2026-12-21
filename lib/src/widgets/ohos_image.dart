@@ -164,6 +164,10 @@ class OhosImage extends StatefulWidget {
     this.height,
     this.borderRadius,
     this.fit = OhosImageFit.cover,
+    this.repeat = ImageRepeat.noRepeat,
+    this.centerSlice,
+    this.colorFilter,
+    this.filterQuality = FilterQuality.none,
     this.selected = false,
     this.borderColor,
     this.placeholder,
@@ -188,6 +192,14 @@ class OhosImage extends StatefulWidget {
   /// 填充效果，默认 [OhosImageFit.cover] —— 与官方一致（「未通过该接口设置
   /// 时，默认为 ImageFit.Cover」）。
   final OhosImageFit fit;
+
+  /// 按原图尺寸平铺。有效九宫格优先于平铺。
+  final ImageRepeat repeat;
+
+  /// 源图像素中的可拉伸区域。超出原图或为空的矩形回退普通适配。
+  final Rect? centerSlice;
+  final ColorFilter? colorFilter;
+  final FilterQuality filterQuality;
 
   /// When true a brand-colored border highlights the image.
   final bool selected;
@@ -337,6 +349,22 @@ class _OhosImageState extends State<OhosImage> {
     );
   }
 
+  Rect? get _slice {
+    final rect = widget.centerSlice;
+    final image = _info?.image;
+    if (rect == null ||
+        image == null ||
+        rect.isEmpty ||
+        !rect.isFinite ||
+        rect.left < 0 ||
+        rect.top < 0 ||
+        rect.right > image.width ||
+        rect.bottom > image.height) {
+      return null;
+    }
+    return rect;
+  }
+
   _Fitted _fitBox(double iw, double ih, double boxW, double boxH) {
     if (iw <= 0 || ih <= 0) {
       return const _Fitted(0, 0, 0, 0);
@@ -344,6 +372,10 @@ class _OhosImageState extends State<OhosImage> {
     if (boxW <= 0 || boxH <= 0) {
       // 组件尺寸未知（首帧前）：内容就是原尺寸，偏移 0
       return _Fitted(iw, ih, 0, 0);
+    }
+    if (_slice != null) return _Fitted(boxW, boxH, 0, 0);
+    if (widget.repeat != ImageRepeat.noRepeat) {
+      return _Fitted(iw, ih, (boxW - iw) / 2, (boxH - ih) / 2);
     }
     switch (widget.fit) {
       case OhosImageFit.fill:
@@ -427,23 +459,36 @@ class _OhosImageState extends State<OhosImage> {
         child: widget.placeholder!,
       );
     }
-    return RawImage(
+    final image = RawImage(
       image: _info?.image,
-      fit: switch (widget.fit) {
-        OhosImageFit.cover => BoxFit.cover,
-        OhosImageFit.contain => BoxFit.contain,
-        OhosImageFit.fill => BoxFit.fill,
-        OhosImageFit.scaleDown => BoxFit.scaleDown,
-        OhosImageFit.auto => BoxFit.scaleDown,
-        OhosImageFit.none || OhosImageFit.topStart => BoxFit.none,
-        OhosImageFit.original => BoxFit.none,
-      },
+      centerSlice: _slice,
+      repeat: _slice == null ? widget.repeat : ImageRepeat.noRepeat,
+      alignment:
+          widget.fit == OhosImageFit.topStart &&
+              widget.repeat == ImageRepeat.noRepeat
+          ? AlignmentDirectional.topStart
+          : Alignment.center,
+      fit: _slice != null
+          ? BoxFit.fill
+          : widget.repeat != ImageRepeat.noRepeat
+          ? BoxFit.none
+          : switch (widget.fit) {
+              OhosImageFit.cover => BoxFit.cover,
+              OhosImageFit.contain => BoxFit.contain,
+              OhosImageFit.fill => BoxFit.fill,
+              OhosImageFit.scaleDown => BoxFit.scaleDown,
+              OhosImageFit.auto => BoxFit.scaleDown,
+              OhosImageFit.none || OhosImageFit.topStart => BoxFit.none,
+              OhosImageFit.original => BoxFit.none,
+            },
       width: widget.width,
       height: widget.height,
       // RawImage 不接 semanticLabel，包一层 Semantics 补上
       // （官方 Image 的 accessibilityText 同理）。
-      filterQuality: FilterQuality.none,
+      filterQuality: widget.filterQuality,
     );
+    if (widget.colorFilter == null) return image;
+    return ColorFiltered(colorFilter: widget.colorFilter!, child: image);
   }
 }
 
