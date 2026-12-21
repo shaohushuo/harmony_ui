@@ -52,6 +52,10 @@ class OhosPageIndicator extends StatelessWidget {
     this.activeDotSize,
     this.spacing,
     this.digitSeparator = '/',
+    this.maxDisplayCount,
+    this.onSelected,
+    this.mask = false,
+    this.dotBuilder,
   });
 
   /// Number of pages.
@@ -83,6 +87,12 @@ class OhosPageIndicator extends StatelessWidget {
   /// Separator between current and total in [OhosPageIndicatorType.digit].
   final String digitSeparator;
 
+  /// 6 到 9 时启用超长折叠。兼容早期 ArkUI，折叠后仅展示。
+  final int? maxDisplayCount;
+  final ValueChanged<int>? onSelected;
+  final bool mask;
+  final Widget Function(int index, bool active)? dotBuilder;
+
   static const double _dotSize = 6;
   static const double _activeDotSize = 12;
   static const double _spacing = 8;
@@ -93,13 +103,13 @@ class OhosPageIndicator extends StatelessWidget {
     final OhosThemeData theme = OhosTheme.of(context);
     switch (type) {
       case OhosPageIndicatorType.dot:
-        return _buildDots(theme);
+        return _buildDots(context, theme);
       case OhosPageIndicatorType.digit:
         return _buildDigits(theme);
     }
   }
 
-  Widget _buildDots(OhosThemeData theme) {
+  Widget _buildDots(BuildContext context, OhosThemeData theme) {
     final double size = dotSize ?? _dotSize;
     final double activeWidth = activeDotSize ?? _activeDotSize;
     final double gap = spacing ?? _spacing;
@@ -111,23 +121,75 @@ class OhosPageIndicator extends StatelessWidget {
     // 剩下的线索，所以墨屏把选中点拉得更长（由 policy 给出比例）。
     final double inkStretch = theme.policy.allowsRipple ? 1.0 : 1.33;
 
-    return Row(
+    final limit = maxDisplayCount ?? 0;
+    final fold = limit >= 6 && limit <= 9 && count > limit;
+    final visible = fold ? limit : count;
+    final start = fold
+        ? (currentIndex - limit ~/ 2).clamp(0, count - limit)
+        : 0;
+    Widget dots = Row(
       mainAxisSize: MainAxisSize.min,
       // 间距走 Row.spacing 而不是每颗点自带 margin：margin 会被算进点自身的
       // 尺寸（6 的点量出来是 6+8=14），而官方的 `space` 是**点与点之间**的
       // 距离，不是点的外扩。用 margin 还会把点击 / 命中区一起撑大。
       spacing: gap,
       children: <Widget>[
-        for (int i = 0; i < count; i++)
-          _OhosPressableDot(
-            key: ValueKey<int>(i),
-            width: i == currentIndex ? activeWidth * inkStretch : size,
-            height: size,
-            color: i == currentIndex ? active : inactive,
-          ),
+        for (int i = start; i < start + visible; i++)
+          if (dotBuilder != null)
+            dotBuilder!(i, i == currentIndex)
+          else
+            _OhosPressableDot(
+              key: ValueKey<int>(i),
+              width: i == currentIndex
+                  ? activeWidth * inkStretch
+                  : size * edgeScale(i, start, visible),
+              height: size * edgeScale(i, start, visible),
+              color: i == currentIndex ? active : inactive,
+            ),
       ],
     );
+    if (mask) {
+      dots = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: theme.policy.tint(theme.cardColor, .75),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: dots,
+        ),
+      );
+    }
+    if (fold) return IgnorePointer(child: dots);
+    if (onSelected == null || count <= 1) return dots;
+    return Builder(
+      builder: (c) {
+        void pick(double dx) {
+          final width = c.size!.width - (mask ? 16 : 0);
+          if (width <= 0) return;
+          final u = (dx - (mask ? 8 : 0)) / width;
+          final index =
+              ((Directionality.of(c) == TextDirection.rtl ? 1 - u : u) * count)
+                  .floor()
+                  .clamp(0, count - 1);
+          if (index != currentIndex) onSelected!(index);
+        }
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) => pick(d.localPosition.dx),
+          onHorizontalDragStart: (d) => pick(d.localPosition.dx),
+          onHorizontalDragUpdate: (d) => pick(d.localPosition.dx),
+          child: SizedBox(height: 32, child: dots),
+        );
+      },
+    );
   }
+
+  double edgeScale(int i, int start, int visible) =>
+      (i == start && start > 0) || (i == start + visible - 1 && i < count - 1)
+      ? 0.65
+      : 1.0;
 
   Widget _buildDigits(OhosThemeData theme) {
     final Color color = activeColor ?? theme.textPrimaryColor;
@@ -186,12 +248,11 @@ class _OhosPressableDotState extends State<_OhosPressableDot> {
   @override
   Widget build(BuildContext context) {
     final policy = OhosTheme.of(context).policy;
-    return GestureDetector(
-      // 不设 onTap：内置导航点默认不负责翻页（翻页要 IndicatorComponentController
-      // 绑定），但按压反馈独立成立，手指按下仍要放大。
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
+    // 只观察指针，不和父级的翻页手势竞争。
+    return Listener(
+      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerUp: (_) => setState(() => _pressed = false),
+      onPointerCancel: (_) => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? pressedScale : 1.0,
         duration: policy.scaleMotion(OhosGeometry.durationPress),
@@ -222,6 +283,8 @@ class OhosSwiper extends StatefulWidget {
     this.autoPlayInterval = const Duration(seconds: 4),
     this.loop = true,
     this.indicator = true,
+    this.maxDisplayCount,
+    this.indicatorMask = false,
     this.indicatorType = OhosPageIndicatorType.dot,
     this.showArrows = false,
     this.onPageChanged,
@@ -246,6 +309,8 @@ class OhosSwiper extends StatefulWidget {
 
   /// Whether to show the page indicator.
   final bool indicator;
+  final int? maxDisplayCount;
+  final bool indicatorMask;
 
   /// Dots or digits — ArkUI's `indicator(DotIndicator | DigitIndicator)`.
   final OhosPageIndicatorType indicatorType;
@@ -288,7 +353,14 @@ class _OhosSwiperState extends State<OhosSwiper> {
     super.initState();
     _controller =
         widget.controller ??
-        PageController(initialPage: widget.loop ? 50000 : 0);
+        PageController(
+          initialPage: widget.loop && widget.children.isNotEmpty
+              ? (50000 ~/ widget.children.length) * widget.children.length
+              : 0,
+        );
+    if (widget.children.isNotEmpty) {
+      _index = _controller.initialPage % widget.children.length;
+    }
     if (widget.autoPlay && widget.children.length > 1) {
       _timer = Timer.periodic(widget.autoPlayInterval, (_) => _tick());
     }
@@ -306,7 +378,8 @@ class _OhosSwiperState extends State<OhosSwiper> {
   @override
   void didUpdateWidget(OhosSwiper oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.autoPlay != oldWidget.autoPlay ||
+    if (widget.children.length != oldWidget.children.length ||
+        widget.autoPlay != oldWidget.autoPlay ||
         widget.autoPlayInterval != oldWidget.autoPlayInterval) {
       _timer?.cancel();
       _timer = widget.autoPlay && widget.children.length > 1
@@ -372,7 +445,9 @@ class _OhosSwiperState extends State<OhosSwiper> {
             children: <Widget>[
               PageView.builder(
                 controller: _controller,
-                itemCount: widget.loop ? null : pages.length,
+                itemCount: widget.loop && pages.isNotEmpty
+                    ? null
+                    : pages.length,
                 onPageChanged: (int index) {
                   setState(() => _index = index % pages.length);
                   widget.onPageChanged?.call(index % pages.length);
@@ -420,6 +495,9 @@ class _OhosSwiperState extends State<OhosSwiper> {
               count: pages.length,
               currentIndex: _index,
               type: widget.indicatorType,
+              maxDisplayCount: widget.maxDisplayCount,
+              mask: widget.indicatorMask,
+              onSelected: (index) => _step(index - _index),
             ),
           ),
       ],

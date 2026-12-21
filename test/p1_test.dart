@@ -439,4 +439,28 @@ void main() {
       }
     }
   });
+
+  testWidgets('导航点可点击，超长折叠限制为六个且不触发', (t) async {
+    final calls = <int>[];
+    for (final n in [3, 24]) {
+      await t.pumpWidget(
+        host(
+          OhosPageIndicator(
+            count: n,
+            currentIndex: 0,
+            maxDisplayCount: 6,
+            onSelected: calls.add,
+          ),
+        ),
+      );
+      final dots = find.byType(OhosPageIndicator);
+      expect(
+        find.descendant(of: dots, matching: find.byType(AnimatedScale)),
+        findsNWidgets(n == 3 ? 3 : 6),
+      );
+      await t.tapAt(t.getRect(dots).centerRight - const Offset(2, 0));
+      await t.pumpAndSettle();
+    }
+    expect(calls, [2]);
+  });
 }

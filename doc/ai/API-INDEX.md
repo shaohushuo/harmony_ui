@@ -445,8 +445,8 @@
 ## `lib/src/widgets/ohos_swiper.dart`
 
 - `OhosPageIndicatorType` | enum | {dot, digit} | `lib/src/widgets/ohos_swiper.dart:11`
-- `OhosPageIndicator` | class | extends StatelessWidget | (key, required count, required currentIndex, type=OhosPageIndicatorType.dot, activeColor, inactiveColor, dotSize, activeDotSize, spacing, digitSeparator='/') | 2 forms | `lib/src/widgets/ohos_swiper.dart:43`
-- `OhosSwiper` | class | extends StatefulWidget | (key, required children, height, autoPlay=false, autoPlayInterval=const Duration(seconds: 4), loop=true, indicator=true, indicatorType=OhosPageIndicatorType.dot, showArrows=false, onPageChanged, controller, clipRadius) | 1 forms | `lib/src/widgets/ohos_swiper.dart:216`
+- `OhosPageIndicator` | class | extends StatelessWidget | (key, required count, required currentIndex, type=OhosPageIndicatorType.dot, activeColor, inactiveColor, dotSize, activeDotSize, spacing, digitSeparator='/', maxDisplayCount, onSelected, mask=false, dotBuilder) | 2 forms | `lib/src/widgets/ohos_swiper.dart:43`
+- `OhosSwiper` | class | extends StatefulWidget | (key, required children, height, autoPlay=false, autoPlayInterval=const Duration(seconds: 4), loop=true, indicator=true, maxDisplayCount, indicatorMask=false, indicatorType=OhosPageIndicatorType.dot, showArrows=false, onPageChanged, controller, clipRadius) | 1 forms | `lib/src/widgets/ohos_swiper.dart:277`
 
 ## `lib/src/widgets/ohos_switch.dart`
 

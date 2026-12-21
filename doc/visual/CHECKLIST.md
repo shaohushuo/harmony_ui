@@ -165,8 +165,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/swiper-0000001956947629) · [图 02](../reference/design/img/swiper_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-swiper) · [示例 L2282](../reference/api/ts-container-swiper.md#L2282) · [`OhosPageIndicator`](../../lib/src/widgets/ohos_swiper.dart#L43)
 
 - **对照**　图 02 包含按压区与方向控制，本例为五点中第三点激活。已有按压放大。
-- **本轮**　点色、点宽动画及程序翻页遵循策略，零时长直接跳页。
-- **待办**　缺导航点拖动切页、超长折叠、蒙版及逐项自定义。
+- **本轮**　点色、点宽动画及程序翻页遵循策略，零时长直接跳页。 P1 · 接入点击和横滑翻页、32vp 操作区、mask、dotBuilder 和 6–9 项折叠，循环初始页与首点对齐。
+- **待办**　折叠态采用早版只读行为，API 26 的超长触摸与历史移动序列待适配。
 - **验收**　先绑定翻页控制器，再做超长点组。检查滑动与点选同步、首尾循环和折叠时禁交互。
 
 [浅色](current/light/swiper.png) · [深色](current/dark/swiper.png) · [墨屏](current/ink/swiper.png) · [改前 ink](before/ink/swiper.png)
