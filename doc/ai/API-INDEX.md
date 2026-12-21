@@ -440,8 +440,8 @@
 
 ## `lib/src/widgets/ohos_subheader.dart`
 
-- `OhosSubheaderType` | enum | {list, content} | `lib/src/widgets/ohos_subheader.dart:12`
-- `OhosSubheader` | class | extends StatelessWidget | (key, title, secondaryTitle, icon, leading, trailing, trailingIcon, showTrailingArrow=true, onTrailingTap, contentMargin, contentPadding, height) | ✓ 6 forms ⚠5 S | `lib/src/widgets/ohos_subheader.dart:108`
+- `OhosSubheaderType` | enum | {list, content} | `lib/src/widgets/ohos_subheader.dart:13`
+- `OhosSubheader` | class | extends StatelessWidget | (key, title, secondaryTitle, icon, leading, trailing, trailingIcon, actions=const [], loading=false, showTrailingArrow=true, onTrailingTap, contentMargin, contentPadding, height) | ✓ 6 forms ⚠5 S | `lib/src/widgets/ohos_subheader.dart:109`
 
 ## `lib/src/widgets/ohos_swiper.dart`
 

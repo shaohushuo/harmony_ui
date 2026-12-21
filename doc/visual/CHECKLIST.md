@@ -373,14 +373,14 @@
 
 ### 子标题 · subheader · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/subheader-0000001929816012) · [图 03](../reference/design/img/subheader_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-subheader) · [示例 L146](../reference/api/ohos-arkui-advanced-SubHeader.md#L146) · [`OhosSubheader`](../../lib/src/widgets/ohos_subheader.dart#L108) · [subheader.ets](../reference/source/subheader.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/subheader-0000001929816012) · [图 03](../reference/design/img/subheader_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-subheader) · [示例 L146](../reference/api/ohos-arkui-advanced-SubHeader.md#L146) · [`OhosSubheader`](../../lib/src/widgets/ohos_subheader.dart#L109) · [subheader.ets](../reference/source/subheader.ets)
 
 - **对照**　图 03 主标题和更多操作同排，样本有副标题，尾操作与下行对齐。
-- **本轮**　保留双行基线样本。
-- **待办**　缺标准图标组、加载和下拉操作形态，长标题缩字策略未标定。
+- **本轮**　保留双行基线样本。 P2 · 按图 03 和 SubHeader 操作示例提供可横滑 actions 槽和 loading 替换，限制长尾文案宽度。
+- **待办**　下拉内容通过槽位组合，长标题仍以换行省略为主。
 - **验收**　提取尾部插槽，验证纯标题、双行、图标组和加载态。320vp 下尾操作保有可点宽度。
 
-[浅色](current/light/subheader.png) · [深色](current/dark/subheader.png) · [墨屏](current/ink/subheader.png)
+[浅色](current/light/subheader.png) · [深色](current/dark/subheader.png) · [墨屏](current/ink/subheader.png) · [改前 light](before/light/subheader.png) · [改前 dark](before/dark/subheader.png) · [改前 ink](before/ink/subheader.png)
 
 ### 文本 · text · 组件
 

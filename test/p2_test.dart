@@ -343,4 +343,32 @@ void main() {
     await t.pumpAndSettle();
     expect(painter.thickness, 4);
   });
+
+  testWidgets('子标题窄窗图标组和加载态互斥', (t) async {
+    for (final loading in [true, false]) {
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 320,
+            child: OhosSubheader(
+              title: '子标题' * 20,
+              secondaryTitle: '说明',
+              loading: loading,
+              actions: List.generate(
+                4,
+                (i) =>
+                    IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.add), loading ? findsNothing : findsNWidgets(4));
+      expect(
+        find.byType(OhosLoadingIndicator),
+        loading ? findsOneWidget : findsNothing,
+      );
+      expect(t.takeException(), isNull);
+    }
+  });
 }

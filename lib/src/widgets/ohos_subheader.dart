@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
+import 'ohos_loading_indicator.dart';
 
 /// 子标题的两种形态。
 ///
@@ -114,6 +115,8 @@ class OhosSubheader extends StatelessWidget {
     this.leading,
     this.trailing,
     this.trailingIcon,
+    this.actions = const [],
+    this.loading = false,
     this.showTrailingArrow = true,
     this.onTrailingTap,
     this.contentMargin,
@@ -162,6 +165,12 @@ class OhosSubheader extends StatelessWidget {
   /// Overrides the trailing chevron. Defaults to a 16vp chevron in
   /// [OhosThemeData.textSecondaryColor] when [showTrailingArrow] is true.
   final Widget? trailingIcon;
+
+  /// 可放图标组或紧凑下拉按钮。超过可见宽度时横滑。
+  final List<Widget> actions;
+
+  /// 加载时替换所有尾操作。
+  final bool loading;
 
   /// Whether the trailing chevron is drawn — ArkUI's `TEXT_ARROW` (true) vs
   /// `BUTTON` (false).
@@ -270,9 +279,21 @@ class OhosSubheader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
             Expanded(child: content),
-            if (trailing != null) ...<Widget>[
+            if (loading)
+              const Padding(
+                padding: EdgeInsets.all(10),
+                child: OhosLoadingIndicator(size: 20),
+              )
+            else if (actions.isNotEmpty)
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                ),
+              )
+            else if (trailing != null) ...<Widget>[
               const SizedBox(width: _contentMarginEnd),
-              _buildTrailing(theme),
+              Flexible(child: _buildTrailing(theme)),
             ],
           ],
         ),
@@ -390,18 +411,20 @@ class OhosSubheader extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              trailing!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  (theme.typography.bodySmall ??
-                          const TextStyle(fontSize: _subtitleFontSize))
-                      .copyWith(
-                        fontSize: _subtitleFontSize,
-                        fontWeight: _subtitleWeightSingle,
-                        color: color,
-                      ),
+            Flexible(
+              child: Text(
+                trailing!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    (theme.typography.bodySmall ??
+                            const TextStyle(fontSize: _subtitleFontSize))
+                        .copyWith(
+                          fontSize: _subtitleFontSize,
+                          fontWeight: _subtitleWeightSingle,
+                          color: color,
+                        ),
+              ),
             ),
             if (showTrailingArrow) ...<Widget>[
               const SizedBox(width: 2),
