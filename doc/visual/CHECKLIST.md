@@ -321,8 +321,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/picker-0000001956852749) · [图 03](../reference/design/img/picker_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-ui-picker-component) · [示例 L322](../reference/api/ts-container-ui-picker-component.md#L322) · [`OhosWheelPicker`](../../lib/src/widgets/ohos_picker.dart#L90)
 
 - **对照**　图 03 显示日期标题、三列滚轮、农历和底部操作。样本检查两列滚轮的选中带。
-- **本轮**　保留滚轮、日期与时间实现。
-- **待办**　缺完整月历和农历切换组合，惯性与触感未标定。
+- **本轮**　保留滚轮、日期与时间实现。 P2 · 按图 04 和 ts-basic-components-calendarpicker.md 示例 2、4 增加 OhosCalendarPicker。支持跨年、跨月、周首日、相邻月份补位、范围禁用和选中圆底过渡。
+- **待办**　入口与确认取消由宿主组合，农历换算、原生滚轮惯性与触感未实现。
 - **验收**　先补日期外壳和月历，覆盖闰日、月底及停滚回调，再验证农历数据来源与系统触感。
 
 [浅色](current/light/picker.png) · [深色](current/dark/picker.png) · [墨屏](current/ink/picker.png)

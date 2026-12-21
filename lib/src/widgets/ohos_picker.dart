@@ -826,3 +826,185 @@ Future<T?> showOhosPicker<T>({
     },
   );
 }
+
+/// 月历视图，对照 picker 图 04 和 CalendarPicker 示例 2、4。
+/// 采用本地公历日，忽略时间。由父级保存选择，确认与取消放在宿主弹层。
+class OhosCalendarPicker extends StatefulWidget {
+  const OhosCalendarPicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.start,
+    this.end,
+    this.firstDayOfWeek = DateTime.sunday,
+  }) : assert(firstDayOfWeek >= 1 && firstDayOfWeek <= 7);
+  final DateTime value;
+  final DateTime? start;
+  final DateTime? end;
+  final int firstDayOfWeek;
+  final ValueChanged<DateTime> onChanged;
+  @override
+  State<OhosCalendarPicker> createState() => _OhosCalendarPickerState();
+}
+
+class _OhosCalendarPickerState extends State<OhosCalendarPicker> {
+  late DateTime month;
+  DateTime _first(DateTime d) => DateTime(d.year, d.month);
+  void _reset() {
+    assert(
+      widget.start == null ||
+          widget.end == null ||
+          !DateUtils.dateOnly(
+            widget.start!,
+          ).isAfter(DateUtils.dateOnly(widget.end!)),
+    );
+    month = _first(widget.value);
+    if (widget.start != null && month.isBefore(_first(widget.start!))) {
+      month = _first(widget.start!);
+    }
+    if (widget.end != null && month.isAfter(_first(widget.end!))) {
+      month = _first(widget.end!);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _reset();
+  }
+
+  @override
+  void didUpdateWidget(OhosCalendarPicker old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value ||
+        old.start != widget.start ||
+        old.end != widget.end) {
+      _reset();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = OhosTheme.of(context);
+    final loc = MaterialLocalizations.of(context);
+    final offset = (month.weekday - widget.firstDayOfWeek) % 7;
+    Widget move(int delta, IconData icon) {
+      final next = DateTime(month.year, month.month + delta);
+      final enabled =
+          (widget.start == null || !next.isBefore(_first(widget.start!))) &&
+          (widget.end == null || !next.isAfter(_first(widget.end!)));
+      return OhosPressFeedback(
+        semanticLabel: loc.formatMonthYear(next),
+        onTap: enabled ? () => setState(() => month = next) : null,
+        child: SizedBox.square(
+          dimension: 36,
+          child: Icon(
+            icon,
+            size: 20,
+            color: enabled ? theme.textPrimaryColor : theme.textTertiaryColor,
+          ),
+        ),
+      );
+    }
+
+    Widget day(int index) {
+      final date = DateTime(month.year, month.month, index - offset + 1);
+      final selected = DateUtils.isSameDay(date, widget.value);
+      final enabled =
+          (widget.start == null ||
+              !date.isBefore(DateUtils.dateOnly(widget.start!))) &&
+          (widget.end == null ||
+              !date.isAfter(DateUtils.dateOnly(widget.end!)));
+      final fg = selected
+          ? theme.onHighlightColor
+          : !enabled
+          ? theme.policy.disabledFill(theme.textPrimaryColor)
+          : date.month == month.month
+          ? theme.textPrimaryColor
+          : theme.textSecondaryColor;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          child: OhosPressFeedback(
+            semanticLabel: loc.formatFullDate(date),
+            onTap: enabled
+                ? () {
+                    if (date.month != month.month) {
+                      setState(() => month = _first(date));
+                    }
+                    widget.onChanged(date);
+                  }
+                : null,
+            borderRadius: BorderRadius.circular(24),
+            child: Center(
+              child: AnimatedContainer(
+                duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? theme.highlightColor : Colors.transparent,
+                ),
+                child: ExcludeSemantics(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      loc.formatDecimal(date.day),
+                      style: TextStyle(fontSize: 14, color: fg),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            move(-12, Icons.keyboard_double_arrow_left),
+            move(-1, Icons.chevron_left),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  loc.formatMonthYear(month),
+                  style: theme.typography.titleMedium?.copyWith(
+                    color: theme.textPrimaryColor,
+                  ),
+                ),
+              ),
+            ),
+            move(1, Icons.chevron_right),
+            move(12, Icons.keyboard_double_arrow_right),
+          ],
+        ),
+        Row(
+          children: [
+            for (int i = 0; i < 7; i++)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    loc.narrowWeekdays[(widget.firstDayOfWeek + i) % 7],
+                    style: TextStyle(color: theme.textSecondaryColor),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        for (int row = 0; row < 6; row++)
+          SizedBox(
+            height: 40,
+            child: Row(
+              children: [for (int i = 0; i < 7; i++) day(row * 7 + i)],
+            ),
+          ),
+      ],
+    );
+  }
+}

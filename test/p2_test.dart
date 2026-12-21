@@ -382,4 +382,29 @@ void main() {
     );
     expect(t.getTopRight(find.text('更多')).dx, greaterThan(500));
   });
+
+  testWidgets('公历月视图可选闰日，范围外不回调', (t) async {
+    final dates = <DateTime>[];
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 300,
+          child: OhosCalendarPicker(
+            value: DateTime(2024, 2, 10),
+            start: DateTime(2024, 2, 10),
+            end: DateTime(2024, 2, 29),
+            firstDayOfWeek: 1,
+            onChanged: dates.add,
+          ),
+        ),
+      ),
+    );
+    await t.tapAt(t.getCenter(find.text('9').first));
+    expect(dates, isEmpty);
+    await t.tap(find.text('29').last);
+    expect(dates, [DateTime(2024, 2, 29)]);
+    await t.tapAt(t.getCenter(find.byIcon(Icons.chevron_right)));
+    await t.pumpAndSettle();
+    expect(find.text('February 2024'), findsOneWidget);
+  });
 }
