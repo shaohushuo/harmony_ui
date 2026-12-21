@@ -440,23 +440,43 @@ class _OhosActionBarState extends State<OhosActionBar> {
             primary,
             SizedBox(width: inner),
           ],
-          // 收起态时末尾按钮组让位。用 `SizedBox.shrink()` 而不是
-          // `Visibility(maintainSize: true)` —— 后者保留占位，主按钮右侧会
-          // 凭空多出一段空白，看起来像没对齐。
+          // 末组独立退场，离场第一帧就停止接收触摸和读屏操作。
           Expanded(
-            child: AnimatedSize(
-              duration: theme.policy.scaleMotion(
-                OhosActionBarMetrics.animationDuration,
-              ),
-              curve: OhosGeometry.spring,
-              alignment: Alignment.centerLeft,
-              child: widget.isExpand
-                  ? Align(alignment: Alignment.centerRight, child: endGroup)
-                  : const SizedBox.shrink(),
+            child: _trailing(
+              theme,
+              Align(alignment: Alignment.centerRight, child: endGroup),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _trailing(OhosThemeData theme, Widget group) {
+    final duration = theme.policy.scaleMotion(
+      OhosActionBarMetrics.animationDuration,
+    );
+    if (duration == Duration.zero) {
+      return widget.isExpand ? group : const SizedBox.shrink();
+    }
+    return TweenAnimationBuilder<double>(
+      duration: duration,
+      curve: OhosGeometry.easeOut,
+      tween: Tween(end: widget.isExpand ? 1.0 : 0.0),
+      child: group,
+      builder: (context, t, child) {
+        if (t == 0) return const SizedBox.shrink();
+        return ExcludeSemantics(
+          excluding: !widget.isExpand,
+          child: IgnorePointer(
+            ignoring: !widget.isExpand,
+            child: Opacity(
+              opacity: t,
+              child: Transform.scale(scale: .85 + .15 * t, child: child),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -481,7 +501,7 @@ class _OhosActionBarState extends State<OhosActionBar> {
             primary,
             SizedBox(height: inner),
           ],
-          if (widget.isExpand) _group(theme, widget.endButtons, vertical: true),
+          _trailing(theme, _group(theme, widget.endButtons, vertical: true)),
         ],
       ),
     );

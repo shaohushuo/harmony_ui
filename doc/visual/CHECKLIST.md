@@ -277,8 +277,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/component_actionbar-0000002306891560) · [图 02](../reference/design/img/component_actionbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdsactionbar) · [示例 L254](../reference/api/hds-hdsactionbar.md#L254) · [`OhosActionBar`](../../lib/src/widgets/ohos_action_bar.dart#L268)
 
 - **对照**　图 02 为紧凑悬浮条，样本三键铺满可用宽度。当前主键几何居中。
-- **本轮**　展开收起时长接入策略。
-- **待办**　背板透光和投影近似，末组隐藏未按原生轨迹逐帧校验。
+- **本轮**　展开收起时长接入策略。 P2 · 按图 02 和 HdsActionBar 分组示例保留等宽两翼，末组缩放淡入淡出并支持反向中断，收起首帧屏蔽操作，墨屏直达终态。
+- **待办**　缩放幅度为 Flutter 近似值，竖向栏高度过渡和原生投影待录屏对照。
 - **验收**　增加紧凑组合和展开录帧，左右数量不等时主键中心不漂移，墨屏关闭过渡。
 
 [浅色](current/light/component_actionbar.png) · [深色](current/dark/component_actionbar.png) · [墨屏](current/ink/component_actionbar.png)

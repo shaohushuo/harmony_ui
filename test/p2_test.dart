@@ -66,4 +66,34 @@ void main() {
     await t.pumpAndSettle();
     expect(t.getCenter(line).dx, x + 200);
   });
+
+  testWidgets('操作栏收起中末组不可点击，主键仍居中', (t) async {
+    int hits = 0;
+    Widget bar(bool open) => host(
+      SizedBox(
+        width: 320,
+        child: OhosActionBar(
+          isExpand: open,
+          primaryButton: const OhosActionBarButton(
+            icon: Icon(Icons.play_arrow),
+          ),
+          endButtons: [
+            OhosActionBarButton(
+              icon: const Icon(Icons.add),
+              onPressed: () => hits++,
+            ),
+          ],
+        ),
+      ),
+    );
+    await t.pumpWidget(bar(true));
+    final p = t.getCenter(find.byIcon(Icons.add));
+    await t.pumpWidget(bar(false));
+    await t.pump(const Duration(milliseconds: 45));
+    await t.tapAt(p);
+    expect(hits, 0);
+    expect(t.getCenter(find.byIcon(Icons.play_arrow)).dx, 400);
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.add), findsNothing);
+  });
 }
