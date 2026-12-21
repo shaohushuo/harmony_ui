@@ -558,4 +558,48 @@ void main() {
       expect(t.takeException(), isNull);
     }
   });
+
+  testWidgets('连续方格、透明度、色值往返与宿主取色取消', (t) async {
+    final colors = <Color>[];
+    Color? picked;
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 280,
+          child: OhosColorPicker(
+            colors: const [Colors.red, Colors.green],
+            selectedColor: const Color(0x80000000),
+            onChanged: colors.add,
+            gridColumns: 4,
+            showEditor: true,
+            onPickColor: () async => picked,
+          ),
+        ),
+      ),
+    );
+    final field = find.byType(EditableText);
+    Future<void> submit(String text) async {
+      await t.enterText(field, text);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+    }
+
+    await submit('xyz');
+    expect(colors, isEmpty);
+    await submit('#123456');
+    expect(colors.last.toARGB32(), 0x80123456);
+    await submit('ff123456');
+    expect(colors.last.toARGB32(), 0xff123456);
+    await t.tap(find.byKey(const Key('ohos-color-picker-bar-track')));
+    await t.pumpAndSettle();
+    expect(colors.last.a, closeTo(.5, .01));
+    final n = colors.length;
+    await t.tap(find.byIcon(Icons.colorize));
+    await t.pumpAndSettle();
+    expect(colors.length, n);
+    picked = Colors.red;
+    await t.tap(find.byIcon(Icons.colorize));
+    await t.pumpAndSettle();
+    expect(colors.last, picked);
+  });
 }

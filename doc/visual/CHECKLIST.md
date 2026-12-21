@@ -30,11 +30,11 @@
 
 ### 色彩选择器 · color · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/color-picker-0000002574393143) · [图 03](../reference/design/img/color_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdscolorpicker) · [示例 L176](../reference/api/hds-hdscolorpicker.md#L176) · [`OhosColorPicker`](../../lib/src/widgets/ohos_color_picker.dart#L25)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/color-picker-0000002574393143) · [图 03](../reference/design/img/color_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdscolorpicker) · [示例 L176](../reference/api/hds-hdscolorpicker.md#L176) · [`OhosColorPicker`](../../lib/src/widgets/ohos_color_picker.dart#L27)
 
 - **对照**　图 03 为连续方格、透明度条、取色和色值输入。样本为独立圆色块及只读色值。
-- **本轮**　保留现有网格、光谱、滑块与收藏。
-- **待办**　缺连续方格样式、透明度编辑、色值输入和屏幕取色。颜色是内容数据，墨屏样本仍保留原值。
+- **本轮**　保留现有网格、光谱、滑块与收藏。 P1 · 按图 03 和 HdsColorPicker 示例补 gridColumns、showEditor 和可选 onPickColor。六位 RGB 保留透明度，八位按 AARRGGBB，取消或拒绝时宿主返回 null，原值不变。
+- **待办**　宿主须接平台取色和权限流程。连续方格需提供色板，系统收藏分页及宽色域转换待补。
 - **验收**　先统一颜色状态并支持透明度和十六进制往返，再接可选取色服务。取消或无权限时原色不变。
 
 [浅色](current/light/color.png) · [深色](current/dark/color.png) · [墨屏](current/ink/color.png)

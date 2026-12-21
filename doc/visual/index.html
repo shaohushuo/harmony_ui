@@ -256,8 +256,8 @@ const rows=[
   "priority": "P1",
   "area": "组件",
   "difference": "图 03 为连续方格、透明度条、取色和色值输入。样本为独立圆色块及只读色值。",
-  "change": "保留现有网格、光谱、滑块与收藏。",
-  "gap": "缺连续方格样式、透明度编辑、色值输入和屏幕取色。颜色是内容数据，墨屏样本仍保留原值。",
+  "change": "保留现有网格、光谱、滑块与收藏。 P1 · 按图 03 和 HdsColorPicker 示例补 gridColumns、showEditor 和可选 onPickColor。六位 RGB 保留透明度，八位按 AARRGGBB，取消或拒绝时宿主返回 null，原值不变。",
+  "gap": "宿主须接平台取色和权限流程。连续方格需提供色板，系统收藏分页及宽色域转换待补。",
   "acceptance": "先统一颜色状态并支持透明度和十六进制往返，再接可选取色服务。取消或无权限时原色不变。",
   "slug": "color",
   "imageFile": "color_03.png",
@@ -266,7 +266,7 @@ const rows=[
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdscolorpicker",
   "sampleLine": 176,
   "file": "lib/src/widgets/ohos_color_picker.dart",
-  "line": 25
+  "line": 27
  },
  {
   "name": "核心操作栏",

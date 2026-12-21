@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
+import 'ohos_text_field.dart';
+import '../theme/ohos_geometry.dart';
 
 /// Tab / mode of the [OhosColorPicker], mirroring `HdsColorPickerTabType`.
 enum OhosColorPickerTab {
@@ -34,6 +36,9 @@ class OhosColorPicker extends StatefulWidget {
     this.activeTab = OhosColorPickerTab.grid,
     this.favoriteColors = const <Color>[],
     this.onFavoritesChanged,
+    this.showEditor = false,
+    this.gridColumns,
+    this.onPickColor,
   });
 
   /// Preset colors of the grid mode.
@@ -63,6 +68,15 @@ class OhosColorPicker extends StatefulWidget {
   /// Called when the favorites list changes.
   final ValueChanged<List<Color>>? onFavoritesChanged;
 
+  /// 显示不透明度、预览和十六进制编辑区。六位 RGB 保留不透明度，八位为 AARRGGBB。
+  final bool showEditor;
+
+  /// 正数切换为连续方格，默认保留独立圆色块。
+  final int? gridColumns;
+
+  /// 宿主取色服务。用户取消或拒绝授权时返回 null。
+  final Future<Color?> Function()? onPickColor;
+
   @override
   State<OhosColorPicker> createState() => _OhosColorPickerState();
 }
@@ -74,6 +88,54 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
   late OhosColorPickerTab _activeTab;
   late List<Color> _favorites;
   late HSVColor _hsv;
+  final _hex = TextEditingController();
+  bool _invalid = false;
+  bool _picking = false;
+
+  @override
+  void dispose() {
+    _hex.dispose();
+    super.dispose();
+  }
+
+  void _syncHex() {
+    _invalid = false;
+    final text =
+        '#${_hsv.toColor().toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
+    if (_hex.text != text) _hex.text = text;
+  }
+
+  void _submit(String raw) {
+    final value = raw.trim().replaceFirst(RegExp(r'^#'), '');
+    if (!RegExp(r'^(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$').hasMatch(value)) {
+      setState(() => _invalid = true);
+      return;
+    }
+    final bits = int.parse(value, radix: 16);
+    _select(
+      Color(
+        value.length == 8
+            ? bits
+            : bits | (_hsv.toColor().toARGB32() & 0xff000000),
+      ),
+    );
+  }
+
+  Future<void> _pick() async {
+    if (_picking) return;
+    final initial = _hsv;
+    setState(() => _picking = true);
+    try {
+      final picked = await widget.onPickColor!();
+      if (mounted && picked != null && initial == _hsv) {
+        _select(picked);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _picking = false);
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -81,6 +143,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
     _activeTab = widget.activeTab;
     _favorites = List<Color>.of(widget.favoriteColors);
     _hsv = HSVColor.fromColor(widget.selectedColor);
+    _syncHex();
   }
 
   @override
@@ -88,24 +151,30 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedColor != widget.selectedColor) {
       _hsv = HSVColor.fromColor(widget.selectedColor);
+      _syncHex();
     }
   }
 
   void _select(Color color) {
     setState(() => _hsv = HSVColor.fromColor(color));
+    _syncHex();
     widget.onChanged(color);
   }
 
-  bool get _isFavorite => _favorites.any(
-    (Color c) => c.toARGB32() == widget.selectedColor.toARGB32(),
-  );
+  void _notify() {
+    _syncHex();
+    widget.onChanged(_hsv.toColor());
+  }
+
+  bool get _isFavorite =>
+      _favorites.any((Color c) => c.toARGB32() == _hsv.toColor().toARGB32());
 
   void _toggleFavorite() {
-    final int target = widget.selectedColor.toARGB32();
+    final int target = _hsv.toColor().toARGB32();
     if (_isFavorite) {
       _favorites.removeWhere((Color c) => c.toARGB32() == target);
     } else {
-      _favorites = <Color>[..._favorites, widget.selectedColor];
+      _favorites = <Color>[..._favorites, _hsv.toColor()];
     }
     setState(() {});
     widget.onFavoritesChanged?.call(List<Color>.of(_favorites));
@@ -127,17 +196,82 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           const SizedBox(height: 10),
         ],
         _buildActive(theme),
+        if (widget.showEditor) ...[
+          const SizedBox(height: 12),
+          Text(
+            '不透明度 ${(_hsv.alpha * 100).round()}%',
+            style: theme.typography.labelSmall?.copyWith(
+              color: theme.textSecondaryColor,
+            ),
+          ),
+          LayoutBuilder(
+            builder: (context, c) => Semantics(
+              label: '不透明度',
+              value: '${(_hsv.alpha * 100).round()}%',
+              increasedValue:
+                  '${(_hsv.alpha * 100 + 1).round().clamp(0, 100)}%',
+              decreasedValue:
+                  '${(_hsv.alpha * 100 - 1).round().clamp(0, 100)}%',
+              onIncrease: () => _alpha(_hsv.alpha + .01),
+              onDecrease: () => _alpha(_hsv.alpha - .01),
+              child: _gradientBar(
+                value: _hsv.alpha,
+                colors: [fg.withAlpha(0), fg.withAlpha(255)],
+                width: c.maxWidth,
+                onChanged: _alpha,
+                checker: true,
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         Row(
           children: <Widget>[
-            Expanded(
-              child: Text(
-                '#${fg.toARGB32().toRadixString(16).padLeft(8, '0')}',
-                style: theme.typography.labelSmall?.copyWith(
-                  color: theme.textSecondaryColor,
+            if (widget.showEditor) ...[
+              AnimatedContainer(
+                duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: fg,
+                  border: Border.fromBorderSide(
+                    ohosSwatchOutline(context, theme, fg),
+                  ),
                 ),
               ),
-            ),
+              if (widget.onPickColor != null)
+                OhosPressFeedback(
+                  onTap: _pick,
+                  enabled: !_picking,
+                  semanticLabel: '屏幕取色',
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(
+                      Icons.colorize,
+                      size: 20,
+                      color: theme.textPrimaryColor,
+                    ),
+                  ),
+                ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OhosTextField(
+                  controller: _hex,
+                  hintText: '#AARRGGBB',
+                  errorText: _invalid ? '请输入 6 或 8 位十六进制值' : null,
+                  onSubmitted: _submit,
+                ),
+              ),
+            ] else
+              Expanded(
+                child: Text(
+                  '#${fg.toARGB32().toRadixString(16).padLeft(8, '0')}',
+                  style: theme.typography.labelSmall?.copyWith(
+                    color: theme.textSecondaryColor,
+                  ),
+                ),
+              ),
             OhosPressFeedback(
               onTap: _toggleFavorite,
               borderRadius: BorderRadius.circular(16),
@@ -189,13 +323,13 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
-                    border: color.toARGB32() == widget.selectedColor.toARGB32()
+                    border: color.toARGB32() == _hsv.toColor().toARGB32()
                         ? Border.all(color: theme.textPrimaryColor, width: 2)
                         : Border.fromBorderSide(
                             ohosSwatchOutline(context, theme, color),
                           ),
                   ),
-                  child: color.toARGB32() == widget.selectedColor.toARGB32()
+                  child: color.toARGB32() == _hsv.toColor().toARGB32()
                       ? Icon(
                           Icons.check_rounded,
                           size: 14,
@@ -278,9 +412,49 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
     };
   }
 
+  void _alpha(double value) {
+    setState(() => _hsv = _hsv.withAlpha(value.clamp(0.0, 1.0)));
+    _notify();
+  }
+
   Widget _gridMode(OhosThemeData theme) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final columns = widget.gridColumns ?? 0;
+        if (columns > 0 && constraints.hasBoundedWidth) {
+          final side = constraints.maxWidth / columns;
+          return Wrap(
+            children: [
+              for (final color in widget.colors)
+                OhosPressFeedback(
+                  semanticLabel:
+                      '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}',
+                  onTap: () => _select(
+                    widget.showEditor
+                        ? color.withValues(alpha: _hsv.alpha)
+                        : color,
+                  ),
+                  child: AnimatedContainer(
+                    duration: theme.policy.scaleMotion(
+                      OhosGeometry.durationShort,
+                    ),
+                    width: side,
+                    height: side,
+                    decoration: BoxDecoration(
+                      color: color,
+                      border:
+                          color.withAlpha(255) == _hsv.toColor().withAlpha(255)
+                          ? Border.all(
+                              color: _checkColor(color),
+                              width: ohosStrokeWidth(context, 2),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }
         final double size = _fitItemSize(constraints.maxWidth);
         return Wrap(
           spacing: 14,
@@ -288,7 +462,11 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           children: <Widget>[
             for (final Color color in widget.colors)
               OhosPressFeedback(
-                onTap: () => _select(color),
+                onTap: () => _select(
+                  widget.showEditor
+                      ? color.withValues(alpha: _hsv.alpha)
+                      : color,
+                ),
                 borderRadius: BorderRadius.circular(size / 2),
                 child: Container(
                   width: size,
@@ -296,13 +474,13 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
-                    border: color.toARGB32() == widget.selectedColor.toARGB32()
+                    border: color.toARGB32() == _hsv.toColor().toARGB32()
                         ? Border.all(color: theme.textPrimaryColor, width: 3)
                         : Border.fromBorderSide(
                             ohosSwatchOutline(context, theme, color),
                           ),
                   ),
-                  child: color.toARGB32() == widget.selectedColor.toARGB32()
+                  child: color.toARGB32() == _hsv.toColor().toARGB32()
                       ? Icon(
                           Icons.check_rounded,
                           size: 18,
@@ -341,7 +519,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           width: constraints.maxWidth,
           onChanged: (double t) {
             setState(() => _hsv = _hsv.withHue(t * 360));
-            widget.onChanged(_hsv.toColor());
+            _notify();
           },
         );
       },
@@ -451,7 +629,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
     // 纵向：上亮下暗，与指示器的 `1 - value * 2` 同一套坐标
     final double v = (1 - local.dy / size.height).clamp(0.0, 1.0);
     setState(() => _hsv = _hsv.withSaturation(s).withValue(v));
-    widget.onChanged(_hsv.toColor());
+    _notify();
   }
 
   Widget _slidersMode() {
@@ -471,7 +649,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           ],
           onChanged: (double t) {
             setState(() => _hsv = _hsv.withHue(t * 360));
-            widget.onChanged(_hsv.toColor());
+            _notify();
           },
         ),
         const SizedBox(height: 10),
@@ -484,7 +662,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           ],
           onChanged: (double t) {
             setState(() => _hsv = _hsv.withSaturation(t));
-            widget.onChanged(_hsv.toColor());
+            _notify();
           },
         ),
         const SizedBox(height: 10),
@@ -497,7 +675,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           ],
           onChanged: (double t) {
             setState(() => _hsv = _hsv.withValue(t));
-            widget.onChanged(_hsv.toColor());
+            _notify();
           },
         ),
       ],
@@ -546,6 +724,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
   /// 浅色端也能读出边界（墨屏纯黑、彩屏 25% 黑），彩屏另外保留一点投影，
   /// 墨屏不画（阴影在 16 级灰上只是一圈噪点）。
   Widget _gradientBar({
+    bool checker = false,
     required double value,
     required List<Color> colors,
     required double width,
@@ -563,7 +742,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
     double getT(Offset local) =>
         ((local.dx - thumbSize / 2) / travel).clamp(0.0, 1.0);
     return GestureDetector(
-      onTapDown: (TapDownDetails d) => onChanged(getT(d.localPosition)),
+      // onPanDown 也覆盖静止点按，避免同一笔再触发 onTapDown。
       onPanDown: (DragDownDetails d) => onChanged(getT(d.localPosition)),
       onPanUpdate: (DragUpdateDetails d) => onChanged(getT(d.localPosition)),
       child: SizedBox(
@@ -572,6 +751,21 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
         child: Stack(
           clipBehavior: Clip.none,
           children: <Widget>[
+            if (checker)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: (thumbSize - trackHeight) / 2,
+                height: trackHeight,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(trackHeight / 2),
+                  child: CustomPaint(
+                    painter: _Checker(
+                      theme.policy.line(theme.textPrimaryColor, .14),
+                    ),
+                  ),
+                ),
+              ),
             Positioned(
               left: 0,
               right: 0,
@@ -646,4 +840,21 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
         (maxWidth - spacing * (targetPerRow - 1)) / targetPerRow;
     return fitted.clamp(18.0, widget.itemSize).toDouble();
   }
+}
+
+class _Checker extends CustomPainter {
+  const _Checker(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = color;
+    for (int y = 0; y < size.height; y += 6) {
+      for (int x = y % 12; x < size.width; x += 12) {
+        canvas.drawRect(Rect.fromLTWH(x.toDouble(), y.toDouble(), 6, 6), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Checker old) => old.color != color;
 }

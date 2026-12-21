@@ -144,8 +144,8 @@
 
 ## `lib/src/widgets/ohos_color_picker.dart`
 
-- `OhosColorPickerTab` | enum | {grid, spectrum, sliders} | `lib/src/widgets/ohos_color_picker.dart:8`
-- `OhosColorPicker` | class | extends StatefulWidget | (key, required colors, required selectedColor, required onChanged, itemSize=36, circleRadius=12, tabs=const <OhosColorPickerTab>[OhosColorPickerTab.grid], activeTab=OhosColorPickerTab.grid, favoriteColors=const <Color>[], onFavoritesChanged) | 2 forms | `lib/src/widgets/ohos_color_picker.dart:25`
+- `OhosColorPickerTab` | enum | {grid, spectrum, sliders} | `lib/src/widgets/ohos_color_picker.dart:10`
+- `OhosColorPicker` | class | extends StatefulWidget | (key, required colors, required selectedColor, required onChanged, itemSize=36, circleRadius=12, tabs=const <OhosColorPickerTab>[OhosColorPickerTab.grid], activeTab=OhosColorPickerTab.grid, favoriteColors=const <Color>[], onFavoritesChanged, showEditor=false, gridColumns, onPickColor) | 2 forms | `lib/src/widgets/ohos_color_picker.dart:27`
 
 ## `lib/src/widgets/ohos_counter.dart`
 
