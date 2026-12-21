@@ -384,7 +384,7 @@
 
 ## `lib/src/widgets/ohos_search_bar.dart`
 
-- `OhosSearchBar` | class | extends StatefulWidget | (key, controller, focusNode, hintText='搜索', onChanged, onSubmitted, onClear, onCancel, cancelText='取消', enabled=true, autofocus=false, height=40, prefixIcon, borderRadius=OhosGeometry.radiusSearch, +3) | 6 forms | `lib/src/widgets/ohos_search_bar.dart:11`
+- `OhosSearchBar` | class | extends StatefulWidget | (key, controller, focusNode, hintText='搜索', onChanged, onSubmitted, onClear, onCancel, cancelText='取消', enabled=true, autofocus=false, height=40, prefixIcon, borderRadius=OhosGeometry.radiusSearch, +4) | 6 forms | `lib/src/widgets/ohos_search_bar.dart:12`
 
 ## `lib/src/widgets/ohos_segmented_button.dart`
 

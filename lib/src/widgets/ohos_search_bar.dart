@@ -4,6 +4,7 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_icon_button.dart';
+import 'ohos_light_material.dart';
 import 'ohos_selection_toolbar.dart';
 
 /// A capsule-shaped HarmonyOS search input, modeled after the ArkUI search
@@ -26,6 +27,7 @@ class OhosSearchBar extends StatefulWidget {
     this.borderRadius = OhosGeometry.radiusSearch,
     this.searchButtonText,
     this.autoDisable = false,
+    this.floating = false,
     this.selectionMenuItems = const <OhosSelectionMenuItem>[],
   });
 
@@ -102,6 +104,9 @@ class OhosSearchBar extends StatefulWidget {
   ///
   /// Only affects the trailing button. [enabled] still disables the whole bar.
   final bool autoDisable;
+
+  /// 悬浮式搜索框，墨屏沿用实底与实线。
+  final bool floating;
 
   /// Overrides the leading search icon.
   final Widget? prefixIcon;
@@ -190,7 +195,8 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
-    return SizedBox(
+    final floating = widget.floating && theme.policy.allowsBlur;
+    final bar = SizedBox(
       height: widget.height,
       child: Container(
         // 墨水屏：胶囊白底压在白页面上没有任何边界（`cardColor` 与
@@ -209,7 +215,7 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
               )
             : null,
         child: Material(
-          color: theme.cardColor,
+          color: floating ? Colors.transparent : theme.cardColor,
           borderRadius: BorderRadius.circular(widget.borderRadius),
           child: Padding(
             // 官方把左侧留白交给 `search_icon_left_space`(=12)、把图标与文字的
@@ -312,11 +318,14 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
                               size: 40,
                               iconSize: 16,
                               color: theme.textTertiaryColor,
-                              onPressed: () {
-                                _controller.clear();
-                                widget.onChanged?.call('');
-                                widget.onClear?.call();
-                              },
+                              onPressed: !widget.enabled
+                                  ? null
+                                  : () {
+                                      _controller.clear();
+                                      _focusNode.requestFocus();
+                                      widget.onChanged?.call('');
+                                      widget.onClear?.call();
+                                    },
                             ),
                     );
                   },
@@ -424,6 +433,12 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
           ),
         ),
       ),
+    );
+    if (!floating) return bar;
+    return OhosLightMaterial(
+      borderRadius: BorderRadius.circular(widget.borderRadius),
+      showShadow: theme.policy.allowsShadow,
+      child: bar,
     );
   }
 }

@@ -351,11 +351,11 @@
 
 ### 搜索框 · search · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/search-0000001956852741) · [图 02](../reference/design/img/search_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-search) · [示例 L1642](../reference/api/ts-basic-components-search.md#L1642) · [`OhosSearchBar`](../../lib/src/widgets/ohos_search_bar.dart#L11)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/search-0000001956852741) · [图 02](../reference/design/img/search_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-search) · [示例 L1642](../reference/api/ts-basic-components-search.md#L1642) · [`OhosSearchBar`](../../lib/src/widgets/ohos_search_bar.dart#L12)
 
 - **对照**　图 02 为胶囊和左侧图标。样本空态成立，未展示有字及取消状态。
-- **本轮**　清空键出现消失遵守动效策略。
-- **待办**　悬浮光感、文本手柄与输入法联动待验证。
+- **本轮**　清空键出现消失遵守动效策略。 P2 · 依据入口配图和 Search 示例保留搜索操作，floating 选择光感背板，清空恢复焦点，禁用时不删除内容。
+- **待办**　手柄、输入法候选区与悬浮材质对比度需设备联调。
 - **验收**　补聚焦、输入、清空、取消组合，检查长查询不会推走操作区，清空后焦点保留。
 
 [浅色](current/light/search.png) · [深色](current/dark/search.png) · [墨屏](current/ink/search.png)

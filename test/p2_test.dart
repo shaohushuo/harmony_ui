@@ -203,4 +203,32 @@ void main() {
       expect(t.takeException(), isNull);
     }
   });
+
+  testWidgets('悬浮搜索长查询可清空并保持焦点，禁用不清空', (t) async {
+    final ctl = TextEditingController();
+    final node = FocusNode();
+    addTearDown(ctl.dispose);
+    addTearDown(node.dispose);
+    for (final enabled in [false, true]) {
+      ctl.text = '查询' * 90;
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 300,
+            child: OhosSearchBar(
+              controller: ctl,
+              focusNode: node,
+              floating: true,
+              enabled: enabled,
+              searchButtonText: '搜索',
+            ),
+          ),
+        ),
+      );
+      await t.tapAt(t.getCenter(find.byIcon(Icons.cancel_rounded)));
+      await t.pumpAndSettle();
+      expect(ctl.text.isEmpty, enabled);
+      expect(node.hasFocus, enabled);
+    }
+  });
 }
