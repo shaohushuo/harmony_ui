@@ -6,6 +6,7 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
+import 'ohos_press_shadow.dart';
 
 /// 按钮的官方几何，来自设计规范《按钮》的响应式布局规则。
 class OhosButtonMetrics {
@@ -122,6 +123,7 @@ class OhosButton extends StatelessWidget {
     this.minSize,
     this.padding,
     this.maxWidth,
+    this.pressShadow = OhosPressShadowType.none,
   }) : assert(
          !(shape == OhosButtonShape.circle && icon != null && child != null),
          'circle 形态只承载单个元素：给了 icon 就用 icon、否则用 child。'
@@ -182,6 +184,9 @@ class OhosButton extends StatelessWidget {
   /// 则不影响 —— 与其它形态「限制横向拉伸」的语义不同，因为圆形的宽度就是
   /// 高度，没有「变宽不变高」这一说。
   final double? maxWidth;
+
+  /// 悬浮操作可启用随指针移动的光影。禁用、加载和无光感策略均不挂载。
+  final OhosPressShadowType pressShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +362,7 @@ class OhosButton extends StatelessWidget {
     // 按钮的按压反馈是整块底板换一档色，不是 Material 那种从触点扩散、再淡出
     // 的圆形高光。官方的按钮按下态就是 `bg_color_clicked_blend` 压在整块底上，
     // 形状与按钮自身一致 —— 涟漪那圈圆斑在 448vp 宽的药丸上尤其明显。
-    return Container(
+    final button = Container(
       decoration: BoxDecoration(
         color: background,
         borderRadius: switch (shape) {
@@ -429,6 +434,22 @@ class OhosButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!interactive ||
+        !theme.policy.allowsGlow ||
+        pressShadow == OhosPressShadowType.none) {
+      return button;
+    }
+    return OhosPressShadow(
+      type: pressShadow,
+      borderRadius: switch (shape) {
+        OhosButtonShape.capsule => BorderRadius.circular(
+          OhosGeometry.radiusCapsule,
+        ),
+        OhosButtonShape.rounded => BorderRadius.circular(effectiveCorner),
+        OhosButtonShape.circle => BorderRadius.circular(circleDiameter / 2),
+      },
+      child: button,
     );
   }
 }

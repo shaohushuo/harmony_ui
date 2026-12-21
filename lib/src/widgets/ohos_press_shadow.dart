@@ -124,19 +124,21 @@ class _OhosPressShadowState extends State<OhosPressShadow>
           children: <Widget>[
             widget.child,
             if (glow && widget.type != OhosPressShadowType.none)
-              IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (BuildContext context, Widget? child) {
-                    return CustomPaint(
-                      painter: _PressShadowPainter(
-                        type: widget.type,
-                        progress: Curves.easeOut.transform(_controller.value),
-                        pointer: _pointer,
-                        opacity: widget.blendOpacity,
-                      ),
-                    );
-                  },
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (BuildContext context, Widget? child) {
+                      return CustomPaint(
+                        painter: _PressShadowPainter(
+                          type: widget.type,
+                          progress: Curves.easeOut.transform(_controller.value),
+                          pointer: _pointer,
+                          opacity: widget.blendOpacity,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
           ],

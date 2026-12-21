@@ -162,8 +162,8 @@ const rows=[
   "priority": "P2",
   "area": "视觉",
   "difference": "图 02 是底部通栏主按钮，样本为内容宽的启用与禁用胶囊，宽差来自父布局。",
-  "change": "保留 normal、small 和 448vp 上限。",
-  "gap": "悬浮按钮未内建光感形变，按压反馈是 Flutter 近似。",
+  "change": "保留 normal、small 和 448vp 上限。 P2 · 对照图 02 和 Button stateEffect 示例，保留通栏样式，增加可选 pressShadow。修正光影层在松约束下尺寸归零，禁用、加载及墨屏不挂载。",
+  "gap": "光影基于 Flutter 绘制，未模拟系统非线性形变。",
   "acceptance": "补通栏与悬浮两套场景。窄窗不越边、宽窗不超过上限，禁用不触发光影。",
   "slug": "button",
   "imageFile": "button_02.png",
@@ -172,7 +172,7 @@ const rows=[
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-button",
   "sampleLine": 507,
   "file": "lib/src/widgets/ohos_button.dart",
-  "line": 112
+  "line": 113
  },
  {
   "name": "勾选",

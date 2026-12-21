@@ -241,11 +241,11 @@
 
 ### 按钮 · button · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/button-0000001929683228) · [图 02](../reference/design/img/button_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-button) · [示例 L507](../reference/api/ts-basic-components-button.md#L507) · [`OhosButton`](../../lib/src/widgets/ohos_button.dart#L112)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/button-0000001929683228) · [图 02](../reference/design/img/button_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-button) · [示例 L507](../reference/api/ts-basic-components-button.md#L507) · [`OhosButton`](../../lib/src/widgets/ohos_button.dart#L113)
 
 - **对照**　图 02 是底部通栏主按钮，样本为内容宽的启用与禁用胶囊，宽差来自父布局。
-- **本轮**　保留 normal、small 和 448vp 上限。
-- **待办**　悬浮按钮未内建光感形变，按压反馈是 Flutter 近似。
+- **本轮**　保留 normal、small 和 448vp 上限。 P2 · 对照图 02 和 Button stateEffect 示例，保留通栏样式，增加可选 pressShadow。修正光影层在松约束下尺寸归零，禁用、加载及墨屏不挂载。
+- **待办**　光影基于 Flutter 绘制，未模拟系统非线性形变。
 - **验收**　补通栏与悬浮两套场景。窄窗不越边、宽窗不超过上限，禁用不触发光影。
 
 [浅色](current/light/button.png) · [深色](current/dark/button.png) · [墨屏](current/ink/button.png)

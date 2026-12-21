@@ -125,4 +125,29 @@ void main() {
     await t.pumpAndSettle();
     expect(n, 1);
   });
+
+  testWidgets('按钮跟手层与按钮同宽，禁用时移除', (t) async {
+    for (final enabled in [true, false]) {
+      await t.pumpWidget(
+        host(
+          OhosButton(
+            pressShadow: OhosPressShadowType.blendGradient,
+            onPressed: enabled ? () {} : null,
+            child: const Text('提交'),
+          ),
+        ),
+      );
+      final layer = find.byType(OhosPressShadow);
+      if (enabled) {
+        expect(
+          t.getSize(
+            find.descendant(of: layer, matching: find.byType(CustomPaint)).last,
+          ),
+          t.getSize(layer),
+        );
+      } else {
+        expect(layer, findsNothing);
+      }
+    }
+  });
 }

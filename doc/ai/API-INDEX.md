@@ -105,11 +105,11 @@
 
 ## `lib/src/widgets/ohos_button.dart`
 
-- `OhosButtonMetrics` | class | () | `lib/src/widgets/ohos_button.dart:11`
-- `OhosButtonSize` | enum | {normal, small} | `lib/src/widgets/ohos_button.dart:33`
-- `OhosButtonShape` | enum | {capsule, rounded, circle} | 1 forms | `lib/src/widgets/ohos_button.dart:66`
-- `OhosButtonStyle` | enum | {filled, tonal, outlined, text, plain} | `lib/src/widgets/ohos_button.dart:86`
-- `OhosButton` | class | extends StatelessWidget | (key, required onPressed, child, icon, style=OhosButtonStyle.filled, shape=OhosButtonShape.capsule, controlSize=OhosButtonSize.normal, loading=false, minSize, padding, maxWidth) | ✓ 1 forms | `lib/src/widgets/ohos_button.dart:112`
+- `OhosButtonMetrics` | class | () | `lib/src/widgets/ohos_button.dart:12`
+- `OhosButtonSize` | enum | {normal, small} | `lib/src/widgets/ohos_button.dart:34`
+- `OhosButtonShape` | enum | {capsule, rounded, circle} | 1 forms | `lib/src/widgets/ohos_button.dart:67`
+- `OhosButtonStyle` | enum | {filled, tonal, outlined, text, plain} | `lib/src/widgets/ohos_button.dart:87`
+- `OhosButton` | class | extends StatelessWidget | (key, required onPressed, child, icon, style=OhosButtonStyle.filled, shape=OhosButtonShape.capsule, controlSize=OhosButtonSize.normal, loading=false, minSize, padding, maxWidth, pressShadow=OhosPressShadowType.none) | ✓ 1 forms | `lib/src/widgets/ohos_button.dart:113`
 
 ## `lib/src/widgets/ohos_card.dart`
 
