@@ -41,6 +41,16 @@ def records(notes):
         require(f"'{slug}':" in fixture, f'{slug} 缺少渲染样本')
         require(row['priority'] in ('P1', 'P2', 'P3') and all(row.values()), slug)
         symbol = symbols[row['symbol']]
+        test_file = 'test/' + row['priority'].lower() + '_test.dart'
+        suite = read(ROOT / test_file)
+        regression = []
+        for name in row['tests']:
+            match = re.search(r"testWidgets\(\s*'" + re.escape(name) + "'", suite)
+            require(match, f'{slug} 找不到回归用例 {name}')
+            regression.append(dict(name=name, file=test_file,
+                                   line=suite.count('\n', 0, match.start()) + 1))
+        require(all(re.fullmatch('[a-f0-9]{40}', sha) for sha in row['commits']),
+                f'{slug} 提交标识无效')
         image = f"{slug}_{row['image']:02}.png"
         require(row['image'] in [e['n'] for e in ux[slug]['images']], image)
         require((REF / 'design/img' / image).is_file(), image)
@@ -65,7 +75,7 @@ def records(notes):
             before = VIS / 'before' / path
             if before.exists() and before.read_bytes() != current:
                 changed.append(theme)
-        yield dict(row, slug=slug, imageFile=image, changed=changed,
+        yield dict(row, slug=slug, imageFile=image, changed=changed, regression=regression,
                    designUrl=BASE + 'design-guides/' + row['design'],
                    apiUrl=BASE + 'harmonyos-references/' + ref,
                    sampleLine=line, file=symbol['file'], line=symbol['line'])
@@ -75,7 +85,8 @@ def markdown(rows):
     lines = ['# 42 项视觉差异和验收清单', '',
              '由 tool/visual_review.py 生成。修改 review.json 后重新生成。'
              ' [执行计划](README.md) · [并排对照](index.html)', '',
-             '优先级针对尚未完成的工作。图号是本次选取的代表图。'
+             'P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目标仍须逐条核验。'
+             '图号是本次选取的代表图。'
              '单个样本只覆盖注明的状态，示例行号对应本地官方快照。', '']
     for priority in ['P1', 'P2', 'P3']:
         group = [r for r in rows if r['priority'] == priority]
@@ -91,6 +102,9 @@ def markdown(rows):
             extra = ''
             if 'source' in r:
                 extra = f" · [{r['source']}.ets](../reference/source/{r['source']}.ets)"
+            commits = '、'.join(f"`{sha[:7]}`" for sha in r['commits'])
+            tests = ' · '.join(f"[{t['name']}](../../{t['file']}#L{t['line']})"
+                               for t in r['regression'])
             lines.extend([
                 f"### {r['name']} · {slug} · {r['area']}", '',
                 f"[设计]({r['designUrl']}) · [图 {r['image']:02}](../reference/design/img/{r['imageFile']})"
@@ -98,6 +112,7 @@ def markdown(rows):
                 f" · [`{r['symbol']}`](../../{r['file']}#L{r['line']}){extra}", '',
                 f"- **对照**　{r['difference']}",
                 f"- **本轮**　{r['change']}",
+                f"- **提交与回归**　{commits} · {tests}",
                 f"- **待办**　{r['gap']}",
                 f"- **验收**　{r['acceptance']}", '', images, ''])
     return '\n'.join(lines)

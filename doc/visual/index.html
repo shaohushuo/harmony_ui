@@ -25,7 +25,7 @@ details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summ
 <header>
 <small>HARMONY_UI　/　2026-11-07 官方资料快照</small>
 <h1>42 个控件的视觉对照</h1>
-<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。图片按比例缩放，点图查看原尺寸。优先级表示后续工作。</p>
+<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。点图查看原尺寸。P1 至 P3 表示原计划批次。所有控件已做首轮修改，待办含未完成项与真机验收。</p>
 <nav>
 <input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
 <select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
@@ -51,9 +51,22 @@ const rows=[
   "change": "保留现有放大镜与气泡。 P2 · 按图 02、AlphabetIndexer autoCollapse 示例提供可选折叠，首尾独立、组内显示当前项，显示与命中使用同一边界。",
   "gap": "分组以中间字母代表，弹层的 3 秒驻留及快捷操作仍需补齐。",
   "acceptance": "按可用高度折叠，保留首尾与当前项。26 项短屏往返拖动时逐项核对弹字与落点。",
+  "commits": [
+   "e6d5828ec5ad8591a0c35c3b882a74ba2373212c"
+  ],
+  "tests": [
+   "字母表短屏折叠仍能遍历 26 个字母"
+  ],
   "slug": "alphabetindexer",
   "imageFile": "alphabetindexer_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "字母表短屏折叠仍能遍历 26 个字母",
+    "file": "test/p2_test.dart",
+    "line": 281
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/alphabetindexer-0000001956975265",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-alphabet-indexer",
   "sampleLine": 679,
@@ -73,9 +86,22 @@ const rows=[
   "change": "固定三档数字样本。 P3 · 对照图 02 和 Badge 数值与空值示例，附着角标不截获触摸，限制单行。2 倍字验证点、零、99、99+、自定三位数的宿主尺寸和右上点击。",
   "gap": "放大字与超小图标重叠面积还需实机复拍。",
   "acceptance": "在导航图标和头像上复拍点、零、上限和三位数，检查文字不切边、切换不挤动宿主。",
+  "commits": [
+   "a956b9273ddaf6558f58439a33fd1e9e00abe464"
+  ],
+  "tests": [
+   "两倍字号下点、零、临界数字和三位数不挤动宿主"
+  ],
   "slug": "badge",
   "imageFile": "badge_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "两倍字号下点、零、临界数字和三位数不挤动宿主",
+    "file": "test/p3_test.dart",
+    "line": 12
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/badge-0000001929816016",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-badge",
   "sampleLine": 175,
@@ -95,12 +121,26 @@ const rows=[
   "change": "补圆底、描边降级和本地化关闭语义。 P1 · 底部面板对可解析的多个高度排序去重，拖条按速度和距离吸附，正文展开后滚动、回顶后收缩。回归检查已区分滚动视口与首档面板高度。",
   "gap": "fitContent 混合档位与折叠屏跨形态切换需进一步验证。",
   "acceptance": "实现档位控制器。短内容上下拖切档，长内容先回顶再收起，键盘与旋转后保持有效档位。",
+  "commits": [
+   "775890c2081ed0c02714793001966424e950abb5",
+   "4d1f750688fc2d16922f298e7184993ee54f978a"
+  ],
+  "tests": [
+   "半模态拖标题升档，正文滚动不会收起"
+  ],
   "slug": "bindsheet",
   "imageFile": "bindsheet_16.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "半模态拖标题升档，正文滚动不会收起",
+    "file": "test/p1_test.dart",
+    "line": 240
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/bindsheet-0000001956852753",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-sheet-transition",
@@ -121,9 +161,22 @@ const rows=[
   "change": "固定首尾布局和宽度检查。 P3 · 按图 02 和 Blank 左右分栏示例增加 axis。无界 Row 留出 minSize，长标题优先省略；无界纵向列表保留原高度。",
   "gap": "有界时仍填满父级分配的空间，最小留白不能突破紧约束。",
   "acceptance": "补横向最小间隔组合示例，验证长文本先省略，无界纵向列表不出现无限高度。",
+  "commits": [
+   "1f721dd68ecc2aa1163071754a9fd64b996c440b"
+  ],
+  "tests": [
+   "留白在无界 Row 和 ListView 不产生无限尺寸"
+  ],
   "slug": "blank",
   "imageFile": "blank_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "留白在无界 Row 和 ListView 不产生无限尺寸",
+    "file": "test/p3_test.dart",
+    "line": 45
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/blank-0000001956815485",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-blank",
   "sampleLine": 84,
@@ -143,9 +196,22 @@ const rows=[
   "change": "保留平铺，悬浮条已有独立实现。 P2 · 按图 02、HdsTabs 示例单独保留手势区，平铺式可绑定滚动源渐显分隔线，悬浮与平铺共用受控选中项。",
   "gap": "光晕、折射和侧栏切换仍需系统同机对照。",
   "acceptance": "为平铺、悬浮、侧栏复用同一选中状态，检查旋转后图标、角标、安全区和光晕中心。",
+  "commits": [
+   "c70f3f0fc3616a74e0e8693e8d677d32f596000b"
+  ],
+  "tests": [
+   "底部页签的手势区不挤占栏体"
+  ],
   "slug": "bottomtab",
   "imageFile": "bottomtab_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "底部页签的手势区不挤占栏体",
+    "file": "test/p2_test.dart",
+    "line": 14
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs",
   "sampleLine": 1252,
@@ -165,9 +231,22 @@ const rows=[
   "change": "保留 normal、small 和 448vp 上限。 P2 · 对照图 02 和 Button stateEffect 示例，保留通栏样式，增加可选 pressShadow。修正光影层在松约束下尺寸归零，禁用、加载及墨屏不挂载。",
   "gap": "光影基于 Flutter 绘制，未模拟系统非线性形变。",
   "acceptance": "补通栏与悬浮两套场景。窄窗不越边、宽窗不超过上限，禁用不触发光影。",
+  "commits": [
+   "a1a9909cdc29c97c75688e0a37e0e3d32a007523"
+  ],
+  "tests": [
+   "按钮跟手层与按钮同宽，禁用时移除"
+  ],
   "slug": "button",
   "imageFile": "button_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "按钮跟手层与按钮同宽，禁用时移除",
+    "file": "test/p2_test.dart",
+    "line": 131
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/button-0000001929683228",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-button",
   "sampleLine": 507,
@@ -187,12 +266,25 @@ const rows=[
   "change": "恢复选中底色，彩屏禁用系数 0.4，墨屏降档，动效走策略。 P1 · 按图 02 和 checkbox_focus_paint_padding 将光圈外扩 3vp，加入按压与取消过渡，半选组支持空格。",
   "gap": "待真机验证焦点环对比度及宫格触控距离。",
   "acceptance": "复用焦点层，键盘遍历圆形、方形和组内半选，焦点环不改选区尺寸，空格只提交一次。",
+  "commits": [
+   "6a9689e65aa6b2ec1e2eb43d492b158682093b5b"
+  ],
+  "tests": [
+   "勾选聚焦不改尺寸，取消按压和半选激活"
+  ],
   "slug": "checkbox",
   "imageFile": "checkbox_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "勾选聚焦不改尺寸，取消按压和半选激活",
+    "file": "test/p1_test.dart",
+    "line": 13
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/checkbox-0000001957012561",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-checkbox",
@@ -214,9 +306,22 @@ const rows=[
   "change": "保留调用方颜色配置。 P2 · 按图 02 和 Chip 示例保留前后缀，增加受控展开回调与旋转箭头，长标签单行省略，主操作和展开回调互斥。",
   "gap": "筛选菜单内容与关闭同步由宿主控制，悬浮样式仍需组合。",
   "acceptance": "增加与菜单配套的筛选示例，验证二次点按收起、删除不误触主操作、长标签省略。",
+  "commits": [
+   "387887ff03595f1b465383b512bd7f8547d12b89"
+  ],
+  "tests": [
+   "长标签筛选操作块二次点击收起"
+  ],
   "slug": "chips",
   "imageFile": "chips_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "长标签筛选操作块二次点击收起",
+    "file": "test/p2_test.dart",
+    "line": 184
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/chips-0000001929842624",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chip",
   "sampleLine": 312,
@@ -237,9 +342,22 @@ const rows=[
   "change": "页签指示线、操作块背景切换接入动效策略。 P2 · 结合图 03 和 ChipGroup 示例保留胶囊多选；下划线等宽页签增加 followPage，跟随 TabController.animation，兼容反向和取消，禁动画取目标索引。",
   "gap": "可滚动、变宽和胶囊页签仍采用局部状态过渡。",
   "acceptance": "增加可选的页面进度驱动。快速跨三项、反向滑动和取消时指示线连续，墨屏直接到终态。",
+  "commits": [
+   "16134a55ba48432ac78cca7ddf07b1639868155a"
+  ],
+  "tests": [
+   "子页签一条线跟手移动和复位"
+  ],
   "slug": "chipsgroup",
   "imageFile": "chipsgroup_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "子页签一条线跟手移动和复位",
+    "file": "test/p2_test.dart",
+    "line": 44
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/chipsgroup-0000001929788350",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chipgroup",
   "sampleLine": 314,
@@ -259,9 +377,22 @@ const rows=[
   "change": "保留现有网格、光谱、滑块与收藏。 P1 · 按图 03 和 HdsColorPicker 示例补 gridColumns、showEditor 和可选 onPickColor。六位 RGB 保留透明度，八位按 AARRGGBB，取消或拒绝时宿主返回 null，原值不变。",
   "gap": "宿主须接平台取色和权限流程。连续方格需提供色板，系统收藏分页及宽色域转换待补。",
   "acceptance": "先统一颜色状态并支持透明度和十六进制往返，再接可选取色服务。取消或无权限时原色不变。",
+  "commits": [
+   "28550560c601e9a3bc49265f4a6962d96e6bf484"
+  ],
+  "tests": [
+   "连续方格、透明度、色值往返与宿主取色取消"
+  ],
   "slug": "color",
   "imageFile": "color_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "连续方格、透明度、色值往返与宿主取色取消",
+    "file": "test/p1_test.dart",
+    "line": 562
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/color-picker-0000002574393143",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdscolorpicker",
   "sampleLine": 176,
@@ -281,9 +412,22 @@ const rows=[
   "change": "展开收起时长接入策略。 P2 · 按图 02 和 HdsActionBar 分组示例保留等宽两翼，末组缩放淡入淡出并支持反向中断，收起首帧屏蔽操作，墨屏直达终态。",
   "gap": "缩放幅度为 Flutter 近似值，竖向栏高度过渡和原生投影待录屏对照。",
   "acceptance": "增加紧凑组合和展开录帧，左右数量不等时主键中心不漂移，墨屏关闭过渡。",
+  "commits": [
+   "3c48be54e664676e7666412018e0c61e1957c29b"
+  ],
+  "tests": [
+   "操作栏收起中末组不可点击，主键仍居中"
+  ],
   "slug": "component_actionbar",
   "imageFile": "component_actionbar_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "操作栏收起中末组不可点击，主键仍居中",
+    "file": "test/p2_test.dart",
+    "line": 72
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/component_actionbar-0000002306891560",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdsactionbar",
   "sampleLine": 254,
@@ -303,9 +447,22 @@ const rows=[
   "change": "大窗限宽 400vp，长操作省略并靠尾侧。 P1 · 对照 HDS 示例与图 03 支持同时显示操作和关闭，新增箭头及滚动消隐，动效走策略，默认 5 秒，非正时长常驻。",
   "gap": "常驻通过长时计时模拟。极端大字体的多行高度及光感需真机核验。",
   "acceptance": "拆分按钮组合与停留策略。验证重排、常驻、滚动及手动关闭互斥，默认时长变更写迁移说明。",
+  "commits": [
+   "6290b9659ee5b1bca4987abda14ef7cd6d823b81"
+  ],
+  "tests": [
+   "即时操作常驻与撤销共存，定时条滚动消失"
+  ],
   "slug": "component_snackbar",
   "imageFile": "component_snackbar_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "即时操作常驻与撤销共存，定时条滚动消失",
+    "file": "test/p1_test.dart",
+    "line": 342
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/component_snackbar-0000002340726169",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdssnackbar",
   "sampleLine": 268,
@@ -326,9 +483,22 @@ const rows=[
   "change": "保留零值及左右键样本。 P2 · 按 CounterType.LIST 示例与紧凑图 03 增加 label、editable。提交夹取上下限，非法输入回滚，方向键复用步长和单侧禁用条件。",
   "gap": "仅支持整数，列表型极窄容器和软键盘失焦行为仍需复核。",
   "acceptance": "分离数值模型与布局，输入越界时纠正，长按到上下限停止，方向键与触摸结果一致。",
+  "commits": [
+   "239086fb4304b2c59d9f90b8ae709b10c39b8e81"
+  ],
+  "tests": [
+   "列表计数器越界回正并按方向键步进"
+  ],
   "slug": "counter",
   "imageFile": "counter_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "列表计数器越界回正并按方向键步进",
+    "file": "test/p2_test.dart",
+    "line": 412
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/counter-0000001929853284",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-counter",
   "sampleLine": 222,
@@ -348,12 +518,25 @@ const rows=[
   "change": "绘制器同时尊重 closeEffect 和允许投影策略。 P1 · 对照图 03 和 DataPanel 分段示例。开放圆环只画首尾圆端，中间共边，满环无端帽，超额在一圈处截断。投影复用几何，极小占比缩为单点。",
   "gap": "多色渐变和模糊叠加在不同 GPU 上的接缝仍待实机放大核验。",
   "acceptance": "实现首尾圆端与接缝处理，检查极小占比、总量满环、零段和墨屏无模糊。",
+  "commits": [
+   "00f3edd725e173df12330972bf5a51f0e6a8e6e2"
+  ],
+  "tests": [
+   "数据面板开放环两端圆帽，单点、零值、满环和超额边界"
+  ],
   "slug": "datapanel",
   "imageFile": "datapanel_03.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "数据面板开放环两端圆帽，单点、零值、满环和超额边界",
+    "file": "test/p1_test.dart",
+    "line": 495
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/datapanel-0000001956815481",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-datapanel",
@@ -375,12 +558,25 @@ const rows=[
   "change": "按实测字宽及字体倍率横排两项，过长或多项纵排。 P1 · 对照 Dialog 示例 303、483 行新增 showOhosSelectionDialog 与 showOhosLoadingDialog，复用弹窗动效、滚动正文与主题加载器。",
   "gap": "折叠悬停、独立子窗口需平台支持。",
   "acceptance": "先补选择与加载组合。验证长文可滚动、焦点不丢、两项长文回退和关闭回调只执行一次。",
+  "commits": [
+   "59d15d69ac3b874e8f75918a1d6d65e8156c7e4d"
+  ],
+  "tests": [
+   "选择弹窗返回下标，加载弹窗展示并能主动关闭"
+  ],
   "slug": "dialog",
   "imageFile": "dialog_03.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "选择弹窗返回下标，加载弹窗展示并能主动关闭",
+    "file": "test/p1_test.dart",
+    "line": 262
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/dialog-0000001957012569",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-dialog",
@@ -401,9 +597,22 @@ const rows=[
   "change": "保留现有横竖方向和端帽实现。 P3 · 按图 03 和 Divider.strokeWidth 示例保留默认 1 物理像素，端点内缩半个线宽，粗横线不再只占 1vp。验证 1、1.5、2、3 倍横竖几何。",
   "gap": "宿主偏移造成的亚像素抗锯齿、墨屏面板残影仍需设备测试。",
   "acceptance": "用 1、1.5、2、3 倍像素比核对横竖分隔线，圆端不切边，灰阶下不断线。",
+  "commits": [
+   "faa43f59c444533a8679383ccaa11ff153465142"
+  ],
+  "tests": [
+   "横竖线整数和分数倍率均为一个物理像素，圆端粗线有足够高度"
+  ],
   "slug": "divider",
   "imageFile": "divider_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "横竖线整数和分数倍率均为一个物理像素，圆端粗线有足够高度",
+    "file": "test/p3_test.dart",
+    "line": 81
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/divider-0000001956815469",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-divider",
   "sampleLine": 142,
@@ -423,9 +632,22 @@ const rows=[
   "change": "先解码再取图，避免把未加载状态当成成图。 P2 · 按图 03 与 objectRepeat、resizable 示例增加平铺、九宫格、颜色滤镜与采样质量，切片范围无效时回退，起始边对齐跟随文字方向。",
   "gap": "动图完成事件、HDR 与极小目标九宫格边界仍需实测。",
   "acceptance": "先补同一素材的宽图、竖图、失败占位和九宫格，检查裁切与回调尺寸，再评估解码和 HDR。",
+  "commits": [
+   "0374258ce9958a4d35c79db594354e35a2764fee"
+  ],
+  "tests": [
+   "九宫格优先，非法切片回退平铺并应用滤镜"
+  ],
   "slug": "image",
   "imageFile": "image_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "九宫格优先，非法切片回退平铺并应用滤镜",
+    "file": "test/p2_test.dart",
+    "line": 500
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/image-0000001956975273",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-image",
   "sampleLine": 1212,
@@ -446,9 +668,22 @@ const rows=[
   "change": "固定三行、分隔与尾图标，选中及组尾吸底已有独立实现。 P2 · 参考图 02 与 ListItem 示例，增加 pressRadius 和 onLongPress。测试用当前行锚定菜单，长按和点按互斥。",
   "gap": "预览内容和分组浮层需业务组合，横滑删除阈值未细分。",
   "acceptance": "补分组按压、长按预览、横滑回弹三态，检查吸顶吸底共存、取消无删除、无重复点击。",
+  "commits": [
+   "4bd33428206d9e5ba240094b7eb3c9d103e93525"
+  ],
+  "tests": [
+   "列表长按菜单选择不重复触发行点击"
+  ],
   "slug": "list",
   "imageFile": "list_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "列表长按菜单选择不重复触发行点击",
+    "file": "test/p2_test.dart",
+    "line": 252
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/list-0000001929853910",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-list",
   "sampleLine": 1723,
@@ -468,12 +703,25 @@ const rows=[
   "change": "添加内缩项间线，首尾不加外线，网格保持原样。 P1 · 按多级菜单示例为列表项新增 children。子菜单优先向阅读方向展开，空间不足翻向，返回仅收起当前层，沿用弹出动效。",
   "gap": "网格子菜单和长按内容预览尚未接入。",
   "acceptance": "增加级联定位与返回栈。左右边缘自动翻向，键盘可逐级返回，选中后仅回调一次。",
+  "commits": [
+   "65780814be569335f8f150ffeeb4299e92f93f7d"
+  ],
+  "tests": [
+   "右侧子菜单翻向，返回保留父层，选择仅返回叶子"
+  ],
   "slug": "menu",
   "imageFile": "menu_03.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "右侧子菜单翻向，返回保留父层，选择仅返回叶子",
+    "file": "test/p1_test.dart",
+    "line": 284
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/menu-0000001957001877",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-menu",
@@ -494,12 +742,25 @@ const rows=[
   "change": "恢复常态点不透明度，根据主题绘制路径和圆点，保留显式颜色。 P1 · 对照图 02 与 onDotConnect 示例。新增零基落点回调，最后一点扩散，墨屏画实线，系统取消清空且不提交。短边受限时命中区和图形同步缩放。",
   "gap": "短边缩放后仍需实机评估小触点的容错与快速扫过时的采样密度。",
   "acceptance": "按落点启动可中断动画，错误与复位清空残影，墨屏用实线或静态标记，补短边裁切验证。",
+  "commits": [
+   "4fd506fdeee582f433745bd023c6f60e8f30f8bd"
+  ],
+  "tests": [
+   "短边图案锁逐点反馈，取消不提交"
+  ],
   "slug": "patternlock",
   "imageFile": "patternlock_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "短边图案锁逐点反馈，取消不提交",
+    "file": "test/p1_test.dart",
+    "line": 467
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/patternlock-0000001929853902",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-patternlock",
@@ -520,9 +781,22 @@ const rows=[
   "change": "保留滚轮、日期与时间实现。 P2 · 按图 04 和 ts-basic-components-calendarpicker.md 示例 2、4 增加 OhosCalendarPicker。支持跨年、跨月、周首日、相邻月份补位、范围禁用和选中圆底过渡。",
   "gap": "入口与确认取消由宿主组合，农历换算、原生滚轮惯性与触感未实现。",
   "acceptance": "先补日期外壳和月历，覆盖闰日、月底及停滚回调，再验证农历数据来源与系统触感。",
+  "commits": [
+   "060a81c7cf2e29f82829e265f7923c9c1f0d0931"
+  ],
+  "tests": [
+   "公历月视图可选闰日，范围外不回调"
+  ],
   "slug": "picker",
   "imageFile": "picker_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "公历月视图可选闰日，范围外不回调",
+    "file": "test/p2_test.dart",
+    "line": 387
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/picker-0000001956852749",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-ui-picker-component",
   "sampleLine": 322,
@@ -543,9 +817,22 @@ const rows=[
   "change": "宽度不足两个 20vp 圆角加 16vp 箭头时隐藏箭头。 P1 · 参照 bindPopup 操作型示例新增 contentBuilder 和幂等关闭回调。支持外部点按关闭、鼠标离开信号及按策略淡入，原文本仍可穿透。",
   "gap": "宿主负责悬停触发时机，未覆盖系统子窗口。",
   "acceptance": "分离交互型与提示型气泡。四角定位、键盘弹出、窄至 55vp、锚点卸载时无越界和残留。",
+  "commits": [
+   "3b651bc060d7f502ef8f232a609c6cfd8227893c"
+  ],
+  "tests": [
+   "交互气泡可点，重复关闭与超时不会误删下个浮层"
+  ],
   "slug": "popup",
   "imageFile": "popup_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "交互气泡可点，重复关闭与超时不会误删下个浮层",
+    "file": "test/p1_test.dart",
+    "line": 316
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/popup-0000001956975269",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-popup",
   "sampleLine": 362,
@@ -565,9 +852,22 @@ const rows=[
   "change": "保留多种进度画法和不确定进度循环。 P2 · 按 Progress 示例区分确定值与加载态，各形态可选 transitionDuration。初次直接就位，更新插值可打断，胶囊百分比和填充同步，禁动画跳至目标值。",
   "gap": "不确定态轨迹和速度还需原生录帧校准。",
   "acceptance": "采集 0、60%、100% 和不确定态，比较起点、扫角、结束帧，减少动画时仍能识别正在加载。",
+  "commits": [
+   "2838ae4bfd4cc8fd14976f1802764387009e9842"
+  ],
+  "tests": [
+   "确定进度平滑过渡并可从中途反向"
+  ],
   "slug": "progress",
   "imageFile": "progress_01.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "确定进度平滑过渡并可从中途反向",
+    "file": "test/p2_test.dart",
+    "line": 466
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/progress-0000001929656644",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-progress",
   "sampleLine": 390,
@@ -587,12 +887,25 @@ const rows=[
   "change": "等比缩放整张方码，保留四模块静区，取消模块额外扩边及抗锯齿。 P1 · 按图 02、05 和 QRCode 示例区分就绪、加载、过期和不可用。非就绪态仅显示占位纹理，过期可按压刷新，加载使用彗星动效。",
   "gap": "真实扫码仍需低亮度与倾斜拍摄复核。图 03、04 的头像遮挡需配合纠错级别另测。",
   "acceptance": "在低亮度与倾斜拍摄下验证内容，再叠加失效与刷新状态并核对恢复。",
+  "commits": [
+   "f11fe2a85cca37eee08da7f2f5039798b9daa852"
+  ],
+  "tests": [
+   "方码非就绪态不编码旧载荷，仅过期能刷新"
+  ],
   "slug": "qrcode",
   "imageFile": "qrcode_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "方码非就绪态不编码旧载荷，仅过期能刷新",
+    "file": "test/p1_test.dart",
+    "line": 529
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/qrcode-0000001929816020",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-qrcode",
@@ -613,12 +926,25 @@ const rows=[
   "change": "底板、空心环和切换时长分别接入禁用和动效策略。 P1 · 复用 3vp 外环与按压过渡，OhosRadioGroup 支持方向键循环、跳过禁用项和反向布局。",
   "gap": "自定义图形内部的独立焦点、52vp 外部触控区需业务布局配合。",
   "acceptance": "和勾选共享状态层。逐项验证三种内部标记，焦点移动不重复选中，禁用不可触发。",
+  "commits": [
+   "6f272a355f7720353cb577f9fa4d1246ba9fe40d"
+  ],
+  "tests": [
+   "方向键只在组内选择可用项，选中后空格不重复提交"
+  ],
   "slug": "radio",
   "imageFile": "radio_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "方向键只在组内选择可用项，选中后空格不重复提交",
+    "file": "test/p1_test.dart",
+    "line": 55
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/radio-0000001929853288",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-radio",
@@ -639,12 +965,25 @@ const rows=[
   "change": "仅裁切前景，彩屏改浅色实星，补横向跟手评分和只读保护。 P1 · 图 02 的实心星体主色采样为 sRGB F9D500，保留自定义与墨屏覆盖。合并读屏节点并按步长增减，点亮时轻微回弹。",
   "gap": "星形路径和原生动画时长仍为近似，采样色不是官方令牌。",
   "acceptance": "提取有出处的图形和颜色，验证整星、半星、0.1 步长、反向布局及滑出边界。",
+  "commits": [
+   "60eaa14b3597374f6caad964958f825066864f10"
+  ],
+  "tests": [
+   "评分 0.1 步进与反向布局"
+  ],
   "slug": "rating",
   "imageFile": "rating_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "评分 0.1 步进与反向布局",
+    "file": "test/p1_test.dart",
+    "line": 155
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/rating-0000001929853906",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-rating",
@@ -665,10 +1004,23 @@ const rows=[
   "change": "默认条色与渐隐时长接入策略。 P2 · 对照图 02、ScrollBar 示例和宽度令牌，expandOnInteraction 通过 RawScrollbarState 判断拇指命中并在 4–8vp 间过渡。松手、取消和移出回落。",
   "gap": "独立于内容的滚动条仍受 RawScrollbar 限制，触屏热区沿用 Flutter。",
   "acceptance": "在长列表上测显示、拖动、松开和空闲四阶段，拇指位置单调，常驻模式不隐藏。",
+  "commits": [
+   "78b78731e4e55d6459b1de64c64fa9197f381b52"
+  ],
+  "tests": [
+   "滚动条按压增宽，取消后复原"
+  ],
   "slug": "scrollbar",
   "imageFile": "scrollbar_02.png",
   "changed": [
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "滚动条按压增宽，取消后复原",
+    "file": "test/p2_test.dart",
+    "line": 304
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/scrollbar-0000001956815473",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-scrollbar",
@@ -689,9 +1041,22 @@ const rows=[
   "change": "清空键出现消失遵守动效策略。 P2 · 依据入口配图和 Search 示例保留搜索操作，floating 选择光感背板，清空恢复焦点，禁用时不删除内容。",
   "gap": "手柄、输入法候选区与悬浮材质对比度需设备联调。",
   "acceptance": "补聚焦、输入、清空、取消组合，检查长查询不会推走操作区，清空后焦点保留。",
+  "commits": [
+   "48d2496b3645412103d73c644e16b35acba63380"
+  ],
+  "tests": [
+   "悬浮搜索长查询可清空并保持焦点，禁用不清空"
+  ],
   "slug": "search",
   "imageFile": "search_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "悬浮搜索长查询可清空并保持焦点，禁用不清空",
+    "file": "test/p2_test.dart",
+    "line": 208
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/search-0000001956852741",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-search",
   "sampleLine": 1642,
@@ -712,12 +1077,25 @@ const rows=[
   "change": "按内容收高，胶囊使用强调色，显式高度保留，动效走策略。 P1 · 对照 SegmentButton 单选示例及 PanGesture，背板跟手预览，松手一次提交，取消恢复，多选保持点选。",
   "gap": "跨段文字反色和非线性形变仍需逐帧比对。",
   "acceptance": "补可取消滑动，单选背板连续移动，多选保持独立。图文、纯图、纯字均检查 448vp 上限。",
+  "commits": [
+   "06870ae6a44c3ee5d5f9f01f845bea8a6a65e872"
+  ],
+  "tests": [
+   "分段拖动只预览，取消不提交"
+  ],
   "slug": "segmentbutton",
   "imageFile": "segmentbutton_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "分段拖动只预览，取消不提交",
+    "file": "test/p1_test.dart",
+    "line": 126
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/segmentbutton-0000001929853292",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-segmentbutton",
@@ -738,12 +1116,25 @@ const rows=[
   "change": "按阅读方向移动箭头，弹层与本地 Overlay 共用坐标，修正三种对齐。 P1 · 增加 compact 浅底胶囊，保留默认样式。菜单重排时重新计算局部锚点，入退场遵守动效策略。",
   "gap": "菜单宽度取打开时的触发器宽度，仍需验证跨窗口移动及原生弹出轨迹。",
   "acceptance": "增加紧凑组合例，核对嵌套导航、左右阅读方向、超长项、开窗后旋转和菜单动效。",
+  "commits": [
+   "fd53717b7ab7b8b513351cd1f65733f6d2c0ae07"
+  ],
+  "tests": [
+   "紧凑下拉在搜索框旁省空间并可选长项"
+  ],
   "slug": "select",
   "imageFile": "select_03.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "紧凑下拉在搜索框旁省空间并可选长项",
+    "file": "test/p1_test.dart",
+    "line": 179
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/select-0000001957001873",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-select",
@@ -764,9 +1155,22 @@ const rows=[
   "change": "保留 42% 定位样本。 P2 · 按 Slider reverse 和竖向示例补方向映射，竖向默认从上到下，使用同一有效区间和步进，提示气泡在左侧。",
   "gap": "边缘自动翻转气泡、系统形变手柄及无障碍方向键映射待复核。",
   "acceptance": "增加方向映射，验证竖向两端、反向、禁用、离散刻度和有效区间，数值气泡不遮挡指针。",
+  "commits": [
+   "348cc5d173e055562962dfdc9e013ddab0075c73"
+  ],
+  "tests": [
+   "竖向滑条反转与有效区间共用映射"
+  ],
   "slug": "slider",
   "imageFile": "slider_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "竖向滑条反转与有效区间共用映射",
+    "file": "test/p2_test.dart",
+    "line": 439
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/slider-0000001957012565",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-slider",
   "sampleLine": 968,
@@ -787,9 +1191,29 @@ const rows=[
   "change": "保留双行基线样本。 P2 · 按图 03 和 SubHeader 操作示例提供可横滑 actions 槽和 loading 替换，限制长尾文案宽度，短操作仍靠右贴边。",
   "gap": "下拉内容通过槽位组合，长标题仍以换行省略为主。",
   "acceptance": "提取尾部插槽，验证纯标题、双行、图标组和加载态。320vp 下尾操作保有可点宽度。",
+  "commits": [
+   "acf8668eaf0bf9e05daf1108c116e3711bee2d1e",
+   "2e507d5ef599d64cf0b9f1c431a973efefd55346"
+  ],
+  "tests": [
+   "子标题窄窗图标组和加载态互斥",
+   "子标题短操作仍靠右"
+  ],
   "slug": "subheader",
   "imageFile": "subheader_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "子标题窄窗图标组和加载态互斥",
+    "file": "test/p2_test.dart",
+    "line": 348
+   },
+   {
+    "name": "子标题短操作仍靠右",
+    "file": "test/p2_test.dart",
+    "line": 375
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/subheader-0000001929816012",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-subheader",
   "sampleLine": 146,
@@ -809,10 +1233,23 @@ const rows=[
   "change": "点色、点宽动画及程序翻页遵循策略，零时长直接跳页。 P1 · 接入点击和横滑翻页、32vp 操作区、mask、dotBuilder 和 6–9 项折叠，循环初始页与首点对齐。",
   "gap": "折叠态采用早版只读行为，API 26 的超长触摸与历史移动序列待适配。",
   "acceptance": "先绑定翻页控制器，再做超长点组。检查滑动与点选同步、首尾循环和折叠时禁交互。",
+  "commits": [
+   "681ee1d0b54c5c75b0a4db24649b4036d119ce52"
+  ],
+  "tests": [
+   "导航点可点击，超长折叠限制为六个且不触发"
+  ],
   "slug": "swiper",
   "imageFile": "swiper_02.png",
   "changed": [
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "导航点可点击，超长折叠限制为六个且不触发",
+    "file": "test/p1_test.dart",
+    "line": 443
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/swiper-0000001956947629",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-swiper",
@@ -833,9 +1270,22 @@ const rows=[
   "change": "保留现有字体层级与截断。 P2 · 按设计文档的 16vp 渐隐带及 Text 对齐示例补 marquee。仅溢出启动，首尾停留，减少动画或墨屏时支持手动横滑。",
   "gap": "复杂富文本、混合方向和屏幕阅读器逐字行为仍需验证。",
   "acceptance": "先加中英混排、超长单词、放大字号对照，跑马灯只在溢出时启动，禁动画可读全文。",
+  "commits": [
+   "e0fe398cafb91ded5fff6a6084979c0cdd974e44"
+  ],
+  "tests": [
+   "跑马灯仅在溢出时启动，墨屏可手动滚动"
+  ],
   "slug": "text",
   "imageFile": "text_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "跑马灯仅在溢出时启动，墨屏可手动滚动",
+    "file": "test/p2_test.dart",
+    "line": 523
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/text-0000001956975261",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-text",
   "sampleLine": 2117,
@@ -855,9 +1305,22 @@ const rows=[
   "change": "冻结时间源，避免秒跳引起截图漂移。 P3 · 根据图 02 和 TextClock 启停示例，builder 复用同一刷新源。英文 12 小时制使用 AM、PM，测试跨年、暂停、重复恢复和 24 小时中文星期。",
   "gap": "中英以外的本地化、系统字体数字基线仍需复核。",
   "acceptance": "补中英、12/24 小时、跨日与暂停场景。暂停不改变显示，恢复后只注册一个刷新源。",
+  "commits": [
+   "dd18635c718519959b868a1648b4e6dd4eafecb0"
+  ],
+  "tests": [
+   "文本时钟暂停跨年、重复启动和中英格式"
+  ],
   "slug": "textclock",
   "imageFile": "textclock_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "文本时钟暂停跨年、重复启动和中英格式",
+    "file": "test/p3_test.dart",
+    "line": 121
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/textclock-0000001929656652",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-textclock",
   "sampleLine": 422,
@@ -877,10 +1340,23 @@ const rows=[
   "change": "显式同色 Scaffold 背景上补细线，保留原填充色。 P1 · 内联编辑聚焦全选，光标及错误色与主题联动，光标渐变遵守动效策略。识别 ColoredBox、实色装饰与嵌套卡片。",
   "gap": "系统拖柄、复杂渐变表面和软键盘避让需真机验证。",
   "acceptance": "在白卡、灰页和深色表面检查聚焦、错误、密码、计数及禁用，键盘弹出后光标仍可见。",
+  "commits": [
+   "8c2c24874697c858fc3d552f7dd42fb3e492b7b1"
+  ],
+  "tests": [
+   "灰页内白卡不误画同色线，内联首焦全选"
+  ],
   "slug": "textinput",
   "imageFile": "textinput_02.png",
   "changed": [
    "light"
+  ],
+  "regression": [
+   {
+    "name": "灰页内白卡不误画同色线，内联首焦全选",
+    "file": "test/p1_test.dart",
+    "line": 202
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/textinput-0000001957012557",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-textinput",
@@ -902,9 +1378,22 @@ const rows=[
   "change": "固定锚点并验证工具条边界。 P1 · 图 03 文字样式可用 showLabels 开启，无图标时自动显示标签。二级菜单使用局部坐标，取消且选区未变时恢复原工具条。",
   "gap": "富文本编辑器及系统翻译、分享服务依赖外部扩展。",
   "acceptance": "复拍真实 TextField 长按、多行选择和拖柄，确认溢出菜单返回、键盘避让和复制结果。",
+  "commits": [
+   "5df96093181330675eef05d034cd0f2f6c68d8cd"
+  ],
+  "tests": [
+   "选择菜单可显示文字并触发扩展命令"
+  ],
   "slug": "textselection",
   "imageFile": "textselection_03.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "选择菜单可显示文字并触发扩展命令",
+    "file": "test/p1_test.dart",
+    "line": 379
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/textselection-0000001956842049",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-selectionmenu",
   "sampleLine": 387,
@@ -925,9 +1414,22 @@ const rows=[
   "change": "保留既有标题排版与滚动模糊，单列默认样本。 P1 · 新增 OhosSliverAppBar 的 free、full、mini、modal 四种模式，按 HdsNavigation 732–735 行处理 56、112、138、64、80vp，主标题收缩、副标题淡出。新增 OhosAppBar.editable。",
   "gap": "大字和折叠屏上的过渡轨迹需真机复测，系统栏由上层 SafeArea 避让。",
   "acceptance": "实现大标题折叠进度与编辑槽，记录展开、中点、收起三帧，返回时标题与操作区不互盖。",
+  "commits": [
+   "3986958575a1da5403984a88ffc7ef345dc396c0"
+  ],
+  "tests": [
+   "大标题 138 到 56，回顶恢复，半模态保留 8vp"
+  ],
   "slug": "titlebar",
   "imageFile": "titlebar_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "大标题 138 到 56，回顶恢复，半模态保留 8vp",
+    "file": "test/p1_test.dart",
+    "line": 403
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/titlebar-0000001929628982",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdsnavigation",
   "sampleLine": 1481,
@@ -947,9 +1449,22 @@ const rows=[
   "change": "保留现有纯色与灰阶表面。 P2 · 对照图 02 和 showToast systemMaterial 示例增加可选材质，进退场在指定时长内完成，同一 Overlay 只保留最新提示，关闭时回收定时器。",
   "gap": "长文本沿用最多三行省略，逐级缩字与实机高对比度仍待核验。",
   "acceptance": "先做可切换表面与过渡，测连续提示、超长内容及横屏安全区，结束后 Overlay 无残留。",
+  "commits": [
+   "51f55d25d8938adf72815df2c60dec01304ce7fb"
+  ],
+  "tests": [
+   "连续提示替换并按总时长摘除"
+  ],
   "slug": "toast",
   "imageFile": "toast_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "连续提示替换并按总时长摘除",
+    "file": "test/p2_test.dart",
+    "line": 236
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction",
   "sampleLine": 346,
@@ -969,12 +1484,25 @@ const rows=[
   "change": "墨屏选中反相，长标签单行省略。 P2 · 按图 02 和 ToggleType.Button 示例区分已选、未选与禁用，支持 focusNode 和键盘，胶囊过渡受时长策略控制。共用按压组件也支持仅长按的工具栏项。",
   "gap": "沉浸光感继续由外层按场景配置。",
   "acceptance": "设计可选禁用参数，核对纯字与图文、键盘及墨屏，禁用无回调，长词不挤出图标。",
+  "commits": [
+   "80c913f8e9019842661ab04d07ed0d3a0fb617b3"
+  ],
+  "tests": [
+   "状态按钮禁用时阻止点击，启用后可键盘切换"
+  ],
   "slug": "togglebutton",
   "imageFile": "togglebutton_02.png",
   "changed": [
    "light",
    "dark",
    "ink"
+  ],
+  "regression": [
+   {
+    "name": "状态按钮禁用时阻止点击，启用后可键盘切换",
+    "file": "test/p2_test.dart",
+    "line": 156
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/togglebutton-0000001956842045",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle",
@@ -995,11 +1523,24 @@ const rows=[
   "change": "补双向拖动、取消回退、禁用色和动效降级。 P1 · 按图 02 补外焦点环，拖动时轨道颜色随手柄连续变化，中心段近似形变，关闭动效时不拉伸。",
   "gap": "曲线及光学折射仍需原生录帧标定。",
   "acceptance": "用不同长度的轨道测半程松手、系统取消与快速反向，录制手柄中心和轨道颜色随时间的变化。",
+  "commits": [
+   "3ad51d699e90eb8eaa317f7d80fc5a4ca2fee98c"
+  ],
+  "tests": [
+   "开关中间帧混色，取消后恢复原色"
+  ],
   "slug": "toggleswitch",
   "imageFile": "toggleswitch_02.png",
   "changed": [
    "light",
    "dark"
+  ],
+  "regression": [
+   {
+    "name": "开关中间帧混色，取消后恢复原色",
+    "file": "test/p1_test.dart",
+    "line": 93
+   }
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/toggleswitch-0000001956852745",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle",
@@ -1021,9 +1562,22 @@ const rows=[
   "change": "保留普通栏、激活态与现有更多入口。 P2 · 对照平铺图 02、悬浮规范与 ToolBar 例，floating 启用安全区和圆角光感，外露项可长按或自定义图标，六项仍收纳为四加一。",
   "gap": "更多菜单沿用标准图标和点击行为，自定义图标需控制尺寸。",
   "acceptance": "补悬浮组合，检查多于五项进入更多、安全区不挤文字、禁用项按压无反馈及逐项读屏名称。",
+  "commits": [
+   "2325cf42421b8b41ed0b0204b08b98d7ca3f60c8"
+  ],
+  "tests": [
+   "悬浮工具栏六项收纳，长按不触发点击"
+  ],
   "slug": "toolbar",
   "imageFile": "toolbar_02.png",
   "changed": [],
+  "regression": [
+   {
+    "name": "悬浮工具栏六项收纳，长按不触发点击",
+    "file": "test/p2_test.dart",
+    "line": 102
+   }
+  ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/toolbar-0000001929683232",
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-toolbar",
   "sampleLine": 282,
@@ -1055,6 +1609,7 @@ function render(){
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
       ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
       <dl>${[['对照',r.difference],['本轮',r.change],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      <div class="links"><code>${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
       <details><summary>官方示例与本地源码</summary>
       <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
       ${r.source?' · <a href="../reference/source/'+r.source+'.ets">'+r.source+'.ets</a>':''}

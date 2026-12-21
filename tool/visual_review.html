@@ -25,7 +25,7 @@ details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summ
 <header>
 <small>HARMONY_UI　/　__DATE__ 官方资料快照</small>
 <h1>42 个控件的视觉对照</h1>
-<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。图片按比例缩放，点图查看原尺寸。优先级表示后续工作。</p>
+<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。点图查看原尺寸。P1 至 P3 表示原计划批次。所有控件已做首轮修改，待办含未完成项与真机验收。</p>
 <nav>
 <input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
 <select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
@@ -62,6 +62,7 @@ function render(){
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
       ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
       <dl>${[['对照',r.difference],['本轮',r.change],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      <div class="links"><code>${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
       <details><summary>官方示例与本地源码</summary>
       <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
       ${r.source?' · <a href="../reference/source/'+r.source+'.ets">'+r.source+'.ets</a>':''}
