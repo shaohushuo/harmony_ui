@@ -12,25 +12,30 @@ import 'package:flutter/material.dart';
 /// inside a `ListView`) it only occupies [minSize] so it never creates
 /// endless scrolling space.
 class OhosBlank extends StatelessWidget {
-  const OhosBlank({super.key, this.minSize = 0});
+  const OhosBlank({super.key, this.minSize = 0, this.axis = Axis.vertical});
 
-  /// Minimum height the blank occupies when the surrounding constraints are
-  /// unbounded or smaller than this value.
+  /// 无界时给定留白的主轴。Row 内可使用 horizontal 加 minSize。
+  final Axis axis;
+
+  /// 主轴无界时使用该长度，有界时填充父级分配的空间。
   final double minSize;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final bool bounded = constraints.maxHeight.isFinite;
-        final double height = bounded
-            ? constraints.maxHeight < minSize
-                  ? minSize
-                  : constraints.maxHeight
-            : minSize;
+        final min = minSize.isFinite && minSize > 0 ? minSize : 0.0;
         return SizedBox(
-          width: constraints.maxWidth.isFinite ? double.infinity : null,
-          height: height,
+          width: constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : axis == Axis.horizontal
+              ? min
+              : 0,
+          height: constraints.hasBoundedHeight
+              ? constraints.maxHeight
+              : axis == Axis.vertical
+              ? min
+              : 0,
         );
       },
     );

@@ -97,7 +97,7 @@
 
 ## `lib/src/widgets/ohos_blank.dart`
 
-- `OhosBlank` | class | extends StatelessWidget | (key, minSize=0) | 1 forms | `lib/src/widgets/ohos_blank.dart:14`
+- `OhosBlank` | class | extends StatelessWidget | (key, minSize=0, axis=Axis.vertical) | 1 forms | `lib/src/widgets/ohos_blank.dart:14`
 
 ## `lib/src/widgets/ohos_bottom_sheet.dart`
 

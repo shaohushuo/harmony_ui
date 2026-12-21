@@ -41,4 +41,40 @@ void main() {
     }
     expect(n, 5);
   });
+
+  testWidgets('留白在无界 Row 和 ListView 不产生无限尺寸', (t) async {
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 220,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '标题' * 80,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const OhosBlank(axis: Axis.horizontal, minSize: 18),
+              const Text('更多'),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(t.getSize(find.byType(OhosBlank)).width, 18);
+    await t.pumpWidget(
+      host(
+        ListView(
+          children: const [
+            OhosBlank(minSize: 22),
+            OhosBlank(minSize: double.infinity),
+          ],
+        ),
+      ),
+    );
+    expect(t.getSize(find.byType(OhosBlank).first).height, 22);
+    expect(t.takeException(), isNull);
+  });
 }

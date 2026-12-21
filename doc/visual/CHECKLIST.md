@@ -444,8 +444,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/blank-0000001956815485) · [图 02](../reference/design/img/blank_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-blank) · [示例 L84](../reference/api/ts-basic-components-blank.md#L84) · [`OhosBlank`](../../lib/src/widgets/ohos_blank.dart#L14)
 
 - **对照**　图 02 中间空白撑开首尾。本库在 Row 中由 Expanded 分配剩余宽度。
-- **本轮**　固定首尾布局和宽度检查。
-- **待办**　minSize 只定义高度，横向最小留白需父布局给约束。
+- **本轮**　固定首尾布局和宽度检查。 P3 · 按图 02 和 Blank 左右分栏示例增加 axis。无界 Row 留出 minSize，长标题优先省略；无界纵向列表保留原高度。
+- **待办**　有界时仍填满父级分配的空间，最小留白不能突破紧约束。
 - **验收**　补横向最小间隔组合示例，验证长文本先省略，无界纵向列表不出现无限高度。
 
 [浅色](current/light/blank.png) · [深色](current/dark/blank.png) · [墨屏](current/ink/blank.png)
