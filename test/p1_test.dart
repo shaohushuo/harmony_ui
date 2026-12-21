@@ -258,4 +258,26 @@ void main() {
     expect(t.getTopLeft(find.text('滚动内容')).dy, lessThan(top));
     expect(t.getTopLeft(title).dy, closeTo(y - 200, 1));
   });
+
+  testWidgets('选择弹窗返回下标，加载弹窗展示并能主动关闭', (t) async {
+    await t.pumpWidget(host(const Text('打开')));
+    final c = t.element(find.text('打开'));
+    final result = showOhosSelectionDialog(
+      context: c,
+      title: '选择',
+      options: ['本地', '云端'],
+      selectedIndex: 0,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('云端'));
+    await t.pumpAndSettle();
+    expect(await result, 1);
+    showOhosLoadingDialog(context: c, message: '下载中');
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byType(OhosLoadingIndicator), findsOneWidget);
+    Navigator.of(c).pop();
+    await t.pumpAndSettle();
+    expect(find.text('下载中'), findsNothing);
+  });
 }

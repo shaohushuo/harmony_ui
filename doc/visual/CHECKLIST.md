@@ -63,11 +63,11 @@
 
 ### 弹出框 · dialog · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/dialog-0000001957012569) · [图 03](../reference/design/img/dialog_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-dialog) · [示例 L429](../reference/api/ohos-arkui-advanced-Dialog.md#L429) · [`showOhosDialog`](../../lib/src/widgets/ohos_alert_dialog.dart#L642) · [dialog.ets](../reference/source/dialog.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/dialog-0000001957012569) · [图 03](../reference/design/img/dialog_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-dialog) · [示例 L429](../reference/api/ohos-arkui-advanced-Dialog.md#L429) · [`showOhosDialog`](../../lib/src/widgets/ohos_alert_dialog.dart#L644) · [dialog.ets](../reference/source/dialog.ets)
 
 - **对照**　图 03 双短操作横排，原实现全部纵排。配图的正文含图片，本例为短文。
-- **本轮**　按实测字宽及字体倍率横排两项，过长或多项纵排。
-- **待办**　可组合正文，但缺专门的选择、加载模板。折叠悬停与子窗口依赖平台。
+- **本轮**　按实测字宽及字体倍率横排两项，过长或多项纵排。 P1 · 对照 Dialog 示例 303、483 行新增 showOhosSelectionDialog 与 showOhosLoadingDialog，复用弹窗动效、滚动正文与主题加载器。
+- **待办**　折叠悬停、独立子窗口需平台支持。
 - **验收**　先补选择与加载组合。验证长文可滚动、焦点不丢、两项长文回退和关闭回调只执行一次。
 
 [浅色](current/light/dialog.png) · [深色](current/dark/dialog.png) · [墨屏](current/ink/dialog.png) · [改前 light](before/light/dialog.png) · [改前 dark](before/dark/dialog.png) · [改前 ink](before/ink/dialog.png)

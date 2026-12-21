@@ -6,6 +6,8 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
+import 'ohos_loading_indicator.dart';
+import 'ohos_radio.dart';
 import 'ohos_responsive.dart';
 
 /// `CustomDialogControllerOptions` 里与本组件相关、且能追到明文默认值的几何。
@@ -687,3 +689,88 @@ Future<T?> showOhosDialog<T>({
     },
   );
 }
+
+/// SelectDialog 的列表形态。选择返回从零起的下标，取消返回 null。
+Future<int?> showOhosSelectionDialog({
+  required BuildContext context,
+  required String title,
+  required List<String> options,
+  int? selectedIndex,
+  String? cancelLabel,
+}) {
+  assert(options.isNotEmpty);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  var closing = false;
+  void close([int? result]) {
+    if (closing || !navigator.mounted) return;
+    closing = true;
+    navigator.pop(result);
+  }
+
+  return showOhosDialog<int>(
+    context: context,
+    title: title,
+    contentWidget: OhosRadioGroup(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (int i = 0; i < options.length; i++)
+            OhosPressFeedback(
+              onTap: () => close(i),
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        options[i],
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    OhosRadio(
+                      value: selectedIndex == i,
+                      onChanged: (_) => close(i),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      OhosDialogAction(
+        label:
+            cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel,
+        onPressed: () => close(),
+      ),
+    ],
+  );
+}
+
+/// LoadingDialog 的文本与状态指示形态。任务完成后由调用方关闭路由。
+Future<void> showOhosLoadingDialog({
+  required BuildContext context,
+  required String message,
+  bool dismissible = false,
+}) => showOhosDialog<void>(
+  context: context,
+  title: '',
+  barrierDismissible: dismissible,
+  contentWidget: PopScope(
+    canPop: dismissible,
+    child: Semantics(
+      liveRegion: true,
+      child: Row(
+        children: [
+          Expanded(child: Text(message)),
+          const SizedBox(width: 12),
+          const OhosLoadingIndicator(size: 32),
+        ],
+      ),
+    ),
+  ),
+);
