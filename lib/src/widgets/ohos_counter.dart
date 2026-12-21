@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
@@ -37,6 +38,8 @@ class OhosCounter extends StatelessWidget {
     this.onDec,
     this.buttonSize = 32,
     this.textWidth = 44,
+    this.editable = false,
+    this.label,
   });
 
   /// Current numeric value.
@@ -88,6 +91,12 @@ class OhosCounter extends StatelessWidget {
   /// 可退回自适应。
   final double textWidth;
 
+  /// 开启内联整数编辑。提交时夹取到 min 和 max，方向键按 step 增减。
+  final bool editable;
+
+  /// 列表形态的左侧标题。
+  final String? label;
+
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
@@ -100,7 +109,7 @@ class OhosCounter extends StatelessWidget {
     // 超出范围的值。
     final bool canMinus = (enableDec ?? enabled) && value - step >= min;
     final bool canPlus = (enableInc ?? enabled) && value + step <= max;
-    return Row(
+    final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _CounterButton(
@@ -118,13 +127,15 @@ class OhosCounter extends StatelessWidget {
         Flexible(
           child: SizedBox(
             width: textWidth == 0 ? null : textWidth,
-            child: Text(
-              '$value',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.typography.titleMedium?.copyWith(color: fg),
-            ),
+            child: editable
+                ? _NumberInput(counter: this)
+                : Text(
+                    '$value',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.typography.titleMedium?.copyWith(color: fg),
+                  ),
           ),
         ),
         _CounterButton(
@@ -140,6 +151,95 @@ class OhosCounter extends StatelessWidget {
           semanticLabel: '增加',
         ),
       ],
+    );
+    if (label == null) return controls;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.bodyLarge?.copyWith(color: fg),
+          ),
+        ),
+        controls,
+      ],
+    );
+  }
+}
+
+class _NumberInput extends StatefulWidget {
+  const _NumberInput({required this.counter});
+  final OhosCounter counter;
+  @override
+  State<_NumberInput> createState() => _NumberInputState();
+}
+
+class _NumberInputState extends State<_NumberInput> {
+  late final controller = TextEditingController(
+    text: widget.counter.value.toString(),
+  );
+  @override
+  void didUpdateWidget(_NumberInput old) {
+    super.didUpdateWidget(old);
+    if (widget.counter.value != old.counter.value) {
+      controller.text = widget.counter.value.toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void submit(String raw) {
+    final c = widget.counter;
+    final next = (int.tryParse(raw.trim()) ?? c.value).clamp(c.min, c.max);
+    controller.text = c.value.toString();
+    if (next == c.value || !c.enabled) return;
+    if (next > c.value && c.enableInc == false) return;
+    if (next < c.value && c.enableDec == false) return;
+    c.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.counter;
+    final theme = OhosTheme.of(context);
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (node, e) {
+        if (e is KeyUpEvent || !c.enabled) return KeyEventResult.ignored;
+        final plus = e.logicalKey == LogicalKeyboardKey.arrowUp;
+        if (!plus && e.logicalKey != LogicalKeyboardKey.arrowDown) {
+          return KeyEventResult.ignored;
+        }
+        final next = c.value + (plus ? c.step : -c.step);
+        if (next >= c.min &&
+            next <= c.max &&
+            (plus ? c.enableInc : c.enableDec) != false) {
+          (plus ? c.onInc : c.onDec)?.call();
+          c.onChanged(next);
+        }
+        return KeyEventResult.handled;
+      },
+      child: TextField(
+        controller: controller,
+        enabled: c.enabled,
+        keyboardType: const TextInputType.numberWithOptions(signed: true),
+        textAlign: TextAlign.center,
+        style: theme.typography.titleMedium?.copyWith(
+          color: theme.textPrimaryColor,
+        ),
+        decoration: const InputDecoration(
+          isDense: true,
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.zero,
+        ),
+        onSubmitted: submit,
+      ),
     );
   }
 }

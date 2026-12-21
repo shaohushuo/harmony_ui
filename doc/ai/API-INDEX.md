@@ -149,7 +149,7 @@
 
 ## `lib/src/widgets/ohos_counter.dart`
 
-- `OhosCounter` | class | extends StatelessWidget | (key, required value, required onChanged, min=0, max=99, step=1, enabled=true, enableInc, enableDec, onInc, onDec, buttonSize=32, textWidth=44) | ✓ 1 forms | `lib/src/widgets/ohos_counter.dart:25`
+- `OhosCounter` | class | extends StatelessWidget | (key, required value, required onChanged, min=0, max=99, step=1, enabled=true, enableInc, enableDec, onInc, onDec, buttonSize=32, textWidth=44, editable=false, +1) | ✓ 1 forms | `lib/src/widgets/ohos_counter.dart:26`
 
 ## `lib/src/widgets/ohos_data_panel.dart`
 

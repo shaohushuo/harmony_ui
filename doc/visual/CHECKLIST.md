@@ -285,11 +285,11 @@
 
 ### 数字加减 · counter · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/counter-0000001929853284) · [图 03](../reference/design/img/counter_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-counter) · [示例 L222](../reference/api/ohos-arkui-advanced-Counter.md#L222) · [`OhosCounter`](../../lib/src/widgets/ohos_counter.dart#L25) · [counter.ets](../reference/source/counter.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/counter-0000001929853284) · [图 03](../reference/design/img/counter_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-counter) · [示例 L222](../reference/api/ohos-arkui-advanced-Counter.md#L222) · [`OhosCounter`](../../lib/src/widgets/ohos_counter.dart#L26) · [counter.ets](../reference/source/counter.ets)
 
 - **对照**　图 03 是紧凑数字加减。零值时减号置灰符合边界反馈，已有长按连发。
-- **本轮**　保留零值及左右键样本。
-- **待办**　列表型、可编辑数字内联型和方向键焦点链不完整。
+- **本轮**　保留零值及左右键样本。 P2 · 按 CounterType.LIST 示例与紧凑图 03 增加 label、editable。提交夹取上下限，非法输入回滚，方向键复用步长和单侧禁用条件。
+- **待办**　仅支持整数，列表型极窄容器和软键盘失焦行为仍需复核。
 - **验收**　分离数值模型与布局，输入越界时纠正，长按到上下限停止，方向键与触摸结果一致。
 
 [浅色](current/light/counter.png) · [深色](current/dark/counter.png) · [墨屏](current/ink/counter.png)

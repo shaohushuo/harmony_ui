@@ -407,4 +407,31 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('February 2024'), findsOneWidget);
   });
+
+  testWidgets('列表计数器越界回正并按方向键步进', (t) async {
+    int value = 1;
+    await t.pumpWidget(
+      host(
+        StatefulBuilder(
+          builder: (c, set) => OhosCounter(
+            value: value,
+            onChanged: (n) => set(() => value = n),
+            max: 9,
+            step: 2,
+            label: '价格',
+            editable: true,
+          ),
+        ),
+      ),
+    );
+    await t.enterText(find.byType(TextField), '55');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pump();
+    expect(value, 9);
+    await t.tap(find.byType(TextField));
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.pump();
+    expect(value, 7);
+  });
 }
