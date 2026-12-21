@@ -236,4 +236,26 @@ void main() {
     );
     expect(field.cursorColor, theme.highlightColor);
   });
+
+  testWidgets('半模态拖标题升档，正文滚动不会收起', (t) async {
+    await t.pumpWidget(host(const Text('打开')));
+    showOhosBottomSheet(
+      context: t.element(find.text('打开')),
+      title: '档位',
+      type: OhosSheetType.bottom,
+      detents: const [OhosSheetDetent.value(250), OhosSheetDetent.value(450)],
+      content: const SizedBox(height: 900, child: Text('滚动内容')),
+    );
+    await t.pumpAndSettle();
+    final title = find.text('档位');
+    final y = t.getTopLeft(title).dy;
+    await t.drag(title, const Offset(0, -170));
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(title).dy, closeTo(y - 200, 1));
+    final top = t.getTopLeft(find.text('滚动内容')).dy;
+    await t.drag(find.byType(SingleChildScrollView), const Offset(0, -80));
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(find.text('滚动内容')).dy, lessThan(top));
+    expect(t.getTopLeft(title).dy, closeTo(y - 200, 1));
+  });
 }

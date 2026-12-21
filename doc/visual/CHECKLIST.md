@@ -11,8 +11,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bindsheet-0000001956852753) · [图 16](../reference/design/img/bindsheet_16.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-sheet-transition) · [示例 L432](../reference/api/hds-ts-universal-attributes-sheet-transition.md#L432) · [`showOhosBottomSheet`](../../lib/src/widgets/ohos_bottom_sheet.dart#L41)
 
 - **对照**　图 16 有拖条、标题及圆形关闭底板。原关闭图标没有底板。
-- **本轮**　补圆底、描边降级和本地化关闭语义。
-- **待办**　已有初始档位和下拉退出，缺面板多档拖拽吸附与内容滚动交接。
+- **本轮**　补圆底、描边降级和本地化关闭语义。 P1 · 底部面板对可解析的多个高度排序去重，拖条按速度和距离吸附，正文展开后滚动、回顶后收缩。
+- **待办**　fitContent 混合档位与折叠屏跨形态切换需进一步验证。
 - **验收**　实现档位控制器。短内容上下拖切档，长内容先回顶再收起，键盘与旋转后保持有效档位。
 
 [浅色](current/light/bindsheet.png) · [深色](current/dark/bindsheet.png) · [墨屏](current/ink/bindsheet.png) · [改前 light](before/light/bindsheet.png) · [改前 dark](before/dark/bindsheet.png) · [改前 ink](before/ink/bindsheet.png)

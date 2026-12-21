@@ -161,24 +161,27 @@ Future<void> _showPanel({
           initialDetent: initialDetent,
         );
         final OhosThemeData theme = OhosTheme.of(context);
-        final Widget panel = _panelBody(
-          context: context,
-          theme: theme,
-          title: title,
-          content: content,
-          dismissLabel: dismissLabel,
-          showCloseButton: showCloseButton,
-          type: resolved,
-        );
+        Widget surface(ScrollController? scroll) {
+          final Widget panel = _panelBody(
+            scroll: scroll,
+            context: context,
+            theme: theme,
+            title: title,
+            content: content,
+            dismissLabel: dismissLabel,
+            showCloseButton: showCloseButton,
+            type: resolved,
+          );
 
-        final Widget shell = _shell(
-          context: context,
-          theme: theme,
-          level: level,
-          lightMaterial: lightMaterial,
-          shape: shape,
-          child: panel,
-        );
+          return _shell(
+            context: context,
+            theme: theme,
+            level: level,
+            lightMaterial: lightMaterial,
+            shape: shape,
+            child: panel,
+          );
+        }
 
         final limit = centered
             ? (size.width - OhosSheetSpec.centeredSideMargin * 2).clamp(
@@ -199,6 +202,53 @@ Future<void> _showPanel({
                 statusBarHeight: status,
               )
             : maxHeight;
+        final panelWidth = width.clamp(0.0, limit);
+        final keyboard = MediaQuery.viewInsetsOf(
+          context,
+        ).bottom.clamp(0.0, cap);
+        final room = cap - keyboard;
+        if (!centered &&
+            resolvedHeight != null &&
+            detents != null &&
+            detents.length > 1 &&
+            room > 0) {
+          final stops =
+              detents
+                  .map(
+                    (d) => OhosSheetSpec.resolveDetent(
+                      detent: d,
+                      type: resolved,
+                      viewportHeight: size.height,
+                      shortSide: size.shortestSide,
+                      statusBarHeight: status,
+                    ),
+                  )
+                  .whereType<double>()
+                  .where((h) => h > 0)
+                  .map((h) => math.min(h, room))
+                  .toSet()
+                  .toList()
+                ..sort();
+          if (stops.length > 1 &&
+              stops.contains(math.min(resolvedHeight, room))) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: keyboard),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: panelWidth,
+                  height: room,
+                  child: _DetentPanel(
+                    room: room,
+                    heights: stops,
+                    initial: math.min(resolvedHeight, room),
+                    builder: surface,
+                  ),
+                ),
+              ),
+            );
+          }
+        }
         return CustomSingleChildLayout(
           delegate: _PanelPosition(centered, size.height - maxHeight),
           child: ConstrainedBox(
@@ -206,7 +256,7 @@ Future<void> _showPanel({
             child: SizedBox(
               width: width.clamp(0.0, limit),
               height: resolvedHeight,
-              child: shell,
+              child: surface(null),
             ),
           ),
         );
@@ -370,6 +420,7 @@ Future<void> _showContentCover({
 
 /// 面板本体（标题栏 + 内容 + 操作区）。标题与关闭按钮按形态开关。
 Widget _panelBody({
+  ScrollController? scroll,
   required BuildContext context,
   required OhosThemeData theme,
   required String title,
@@ -448,7 +499,18 @@ Widget _panelBody({
               ],
             ),
           if (withChrome) const SizedBox(height: 12),
-          Flexible(child: SingleChildScrollView(child: content)),
+          Flexible(
+            fit: scroll == null ? FlexFit.loose : FlexFit.tight,
+            child: SingleChildScrollView(
+              controller: scroll,
+              physics: scroll == null
+                  ? null
+                  : const AlwaysScrollableScrollPhysics(
+                      parent: ClampingScrollPhysics(),
+                    ),
+              child: content,
+            ),
+          ),
           if (dismissLabel != null) ...<Widget>[
             const SizedBox(height: 8),
             const OhosDivider(indent: 0, endIndent: 0),
@@ -570,4 +632,91 @@ double? _resolvePanelHeight({
     );
   }
   return null;
+}
+
+/// 标题拖动和正文滚动共用同一面板高度。滚动到顶部后下滑才缩小面板。
+class _DetentPanel extends StatefulWidget {
+  const _DetentPanel({
+    required this.heights,
+    required this.room,
+    required this.initial,
+    required this.builder,
+  });
+  final List<double> heights;
+  final double room;
+  final double initial;
+  final Widget Function(ScrollController) builder;
+  @override
+  State<_DetentPanel> createState() => _DetentPanelState();
+}
+
+class _DetentPanelState extends State<_DetentPanel> {
+  final controller = DraggableScrollableController();
+  double start = 0;
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void settle(double velocity) {
+    if (!controller.isAttached) return;
+    final h = widget.heights;
+    final nearest = h.reduce(
+      (a, b) => (a - start).abs() < (b - start).abs() ? a : b,
+    );
+    final next = OhosSheetSpec.resolveDetentIndex(
+      current: h.indexOf(nearest),
+      delta: start - controller.pixels,
+      velocity: velocity,
+      heights: h,
+    );
+    final duration = OhosTheme.of(
+      context,
+    ).policy.scaleMotion(const Duration(milliseconds: 200));
+    start = 0;
+    final goal = h[next] / widget.room;
+    if (duration == Duration.zero) {
+      controller.jumpTo(goal);
+    } else {
+      controller.animateTo(goal, duration: duration, curve: Curves.easeOut);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stops = widget.heights.map((h) => h / widget.room).toList();
+    return DraggableScrollableSheet(
+      controller: controller,
+      initialChildSize: widget.initial / widget.room,
+      minChildSize: stops.first,
+      maxChildSize: stops.last,
+      snap: true,
+      snapSizes: stops,
+      shouldCloseOnMinExtent: false,
+      builder: (context, scroll) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragStart: (_) => start = controller.pixels,
+        onVerticalDragUpdate: (d) => controller.jumpTo(
+          (controller.size - d.delta.dy / widget.room).clamp(
+            stops.first,
+            stops.last,
+          ),
+        ),
+        onVerticalDragEnd: (d) => settle(d.primaryVelocity ?? 0),
+        onVerticalDragCancel: () {
+          if (start > 0 && controller.isAttached) {
+            controller.jumpTo(
+              (start / widget.room).clamp(stops.first, stops.last),
+            );
+            start = 0;
+          }
+        },
+        child: LayoutBuilder(
+          builder: (context, bounds) =>
+              SizedBox(height: bounds.maxHeight, child: widget.builder(scroll)),
+        ),
+      ),
+    );
+  }
 }
