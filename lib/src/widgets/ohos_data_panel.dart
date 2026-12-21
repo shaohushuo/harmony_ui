@@ -462,20 +462,76 @@ class _OhosDataPanelPainter extends CustomPainter {
       _paintShadow(canvas, rect, thickness, fractions, isCircle: true);
     }
 
-    double cursor = ohosCanvasAngle(0);
-    for (int i = 0; i < fractions.length; i++) {
-      final double sweep = fractions[i] * 2 * math.pi;
-      if (sweep <= 0) {
-        continue;
+    _paintRing(canvas, rect, thickness, fractions, colors);
+  }
+
+  // 只给开放圆环的两端留出端帽。内部色段共用一条径向边，
+  // 正片和投影都按相同的累计占比截断，避免超额数据绕回覆盖首段。
+  void _paintRing(
+    Canvas canvas,
+    Rect rect,
+    double thickness,
+    List<double> fractions,
+    List<OhosDataPanelColor> palette, {
+    double? sigma,
+  }) {
+    final portions = <double>[];
+    double total = 0;
+    for (final value in fractions) {
+      final part = math.min(1.0 - total, value);
+      portions.add(part);
+      total += part;
+      if (total >= 1) break;
+    }
+    if (total <= 0) return;
+    final radius = rect.width / 2;
+    final angle = 2 * math.pi * total;
+    final start = ohosCanvasAngle(0);
+    final first = portions.indexWhere((p) => p > 0);
+    final last = portions.lastIndexWhere((p) => p > 0);
+    double inset = 0;
+    if (total < 1 - 1e-9) {
+      // 极小占比缩成一个点，不能为了容纳端帽产生负扫角。
+      inset = math.min(
+        angle / 2,
+        math.asin((thickness / 2 / radius).clamp(0.0, 1.0)),
+      );
+      final capRadius = radius * math.sin(inset);
+      void cap(double at, Color color) {
+        final paint = Paint()..color = color;
+        if (sigma != null) {
+          paint.maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
+        }
+        canvas.drawCircle(
+          rect.center + Offset.fromDirection(at, radius),
+          capRadius,
+          paint,
+        );
       }
+
+      if (first < palette.length) {
+        cap(start + inset, palette[first].color);
+      }
+      if (last < palette.length && angle > 2 * inset) {
+        cap(
+          start + angle - inset,
+          palette[last].endColor ?? palette[last].color,
+        );
+      }
+    }
+    double cursor = start + inset;
+    for (int i = 0; i < portions.length && i < palette.length; i++) {
+      final sweep = portions[i] / total * (angle - 2 * inset);
+      if (sweep <= 0) continue;
       _paintSpan(
         canvas,
         rect,
         thickness,
         cursor,
         sweep,
-        colors[i],
+        palette[i],
         isCircle: true,
+        blurSigma: sigma,
       );
       cursor += sweep;
     }
@@ -582,23 +638,14 @@ class _OhosDataPanelPainter extends CustomPainter {
     canvas.save();
     canvas.translate(options.offsetX, options.offsetY);
     if (isCircle) {
-      double cursor = ohosCanvasAngle(0);
-      for (int i = 0; i < fractions.length && i < shadowColors.length; i++) {
-        final double sweep = fractions[i] * 2 * math.pi;
-        if (sweep > 0) {
-          _paintSpan(
-            canvas,
-            rect,
-            thickness,
-            cursor,
-            sweep,
-            shadowColors[i],
-            isCircle: true,
-            blurSigma: sigma,
-          );
-        }
-        cursor += sweep;
-      }
+      _paintRing(
+        canvas,
+        rect,
+        thickness,
+        fractions,
+        shadowColors,
+        sigma: sigma,
+      );
     } else {
       double cursor = 0;
       for (int i = 0; i < fractions.length && i < shadowColors.length; i++) {

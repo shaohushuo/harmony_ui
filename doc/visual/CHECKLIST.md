@@ -55,11 +55,11 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/datapanel-0000001956815481) · [图 03](../reference/design/img/datapanel_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-datapanel) · [示例 L271](../reference/api/ts-basic-components-datapanel.md#L271) · [`OhosDataPanel`](../../lib/src/widgets/ohos_data_panel.dart#L138)
 
 - **对照**　图 03 的环有圆端和分段色，样本外端平切，原墨屏仍会画投影。
-- **本轮**　绘制器同时尊重 closeEffect 和允许投影策略。
-- **待办**　圆环端帽、相邻色段衔接和渐变投影有差别。
+- **本轮**　绘制器同时尊重 closeEffect 和允许投影策略。 P1 · 对照图 03 和 DataPanel 分段示例。开放圆环只画首尾圆端，中间共边，满环无端帽，超额在一圈处截断。投影复用几何，极小占比缩为单点。
+- **待办**　多色渐变和模糊叠加在不同 GPU 上的接缝仍待实机放大核验。
 - **验收**　实现首尾圆端与接缝处理，检查极小占比、总量满环、零段和墨屏无模糊。
 
-[浅色](current/light/datapanel.png) · [深色](current/dark/datapanel.png) · [墨屏](current/ink/datapanel.png) · [改前 ink](before/ink/datapanel.png)
+[浅色](current/light/datapanel.png) · [深色](current/dark/datapanel.png) · [墨屏](current/ink/datapanel.png) · [改前 light](before/light/datapanel.png) · [改前 dark](before/dark/datapanel.png) · [改前 ink](before/ink/datapanel.png)
 
 ### 弹出框 · dialog · 组件
 

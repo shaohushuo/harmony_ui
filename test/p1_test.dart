@@ -491,4 +491,38 @@ void main() {
     await t.pumpAndSettle();
     expect(results, isEmpty);
   });
+
+  testWidgets('数据面板开放环两端圆帽，单点、零值、满环和超额边界', (t) async {
+    Future<Finder> draw(List<double> values) async {
+      await t.pumpWidget(
+        host(
+          SizedBox.square(
+            dimension: 180,
+            child: OhosDataPanel(values: values, max: 100, closeEffect: true),
+          ),
+        ),
+      );
+      return find
+          .descendant(
+            of: find.byType(OhosDataPanel),
+            matching: find.byType(CustomPaint),
+          )
+          .first;
+    }
+
+    expect(
+      await draw([0, 30, 0, 20, 0]),
+      paints
+        ..circle()
+        ..circle(),
+    );
+    expect(await draw([.01]), paints..circle());
+    for (final values in <List<double>>[
+      [0],
+      [70, 30],
+      [80, 50],
+    ]) {
+      expect(await draw(values), isNot(paints..circle()));
+    }
+  });
 }
