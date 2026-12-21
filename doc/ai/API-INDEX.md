@@ -429,7 +429,7 @@
 
 ## `lib/src/widgets/ohos_snack_bar.dart`
 
-- `showOhosSnackBar` | function | (context, duration=const Duration(seconds: 3), bool resident = false, Widget? icon, String? title, String? content, Color? backgroundColor, ScaffoldMessengerState? customMessenger, }) | ✓ | `lib/src/widgets/ohos_snack_bar.dart:22`
+- `showOhosSnackBar` | function | (context, duration=const Duration(seconds: 5), bool showActionArrow = false, bool showCloseButton = false, /// 定时浮条可关联页面的滚动控制器，滚动后自动收起。常驻模式忽略。 ScrollController? dismissOnScroll, bool resident = false, Widget? icon, String? title, String? content, Color? backgroundColor, ScaffoldMessengerState? customMessenger, }) | ✓ | `lib/src/widgets/ohos_snack_bar.dart:22`
 
 ## `lib/src/widgets/ohos_stat_grid.dart`
 

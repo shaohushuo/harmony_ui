@@ -24,7 +24,12 @@ void showOhosSnackBar(
   String? message,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration duration = const Duration(seconds: 3),
+  Duration duration = const Duration(seconds: 5),
+  bool showActionArrow = false,
+  bool showCloseButton = false,
+
+  /// 定时浮条可关联页面的滚动控制器，滚动后自动收起。常驻模式忽略。
+  ScrollController? dismissOnScroll,
   bool resident = false,
   Widget? icon,
   String? title,
@@ -51,9 +56,10 @@ void showOhosSnackBar(
   final available = host is RenderBox && host.hasSize
       ? host.size.width
       : MediaQuery.sizeOf(context).width;
-  messenger.showSnackBar(
+  final sticky = resident || duration <= Duration.zero;
+  final current = messenger.showSnackBar(
     SnackBar(
-      duration: resident ? const Duration(days: 365) : duration,
+      duration: sticky ? const Duration(days: 365) : duration,
       behavior: SnackBarBehavior.floating,
       width: available >= 432 ? 400 : null,
       backgroundColor: surface,
@@ -120,20 +126,7 @@ void showOhosSnackBar(
                             .copyWith(color: theme.textPrimaryColor),
                   ),
           ),
-          if (resident)
-            OhosPressFeedback(
-              onTap: () => messenger.hideCurrentSnackBar(),
-              borderRadius: BorderRadius.circular(15),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: theme.textSecondaryColor,
-                ),
-              ),
-            )
-          else if (actionLabel != null)
+          if (actionLabel != null)
             // 不用 `TextButton`：它自带 Material 的 splash、`overlayColor`
             // 与最小的 8vp 内边距，浮条里那一小块按下去会闪一圈圆光。
             Flexible(
@@ -148,23 +141,67 @@ void showOhosSnackBar(
                     horizontal: 8,
                     vertical: 4,
                   ),
-                  child: Text(
-                    actionLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        (theme.typography.labelMedium ??
-                                const TextStyle(fontSize: 14))
-                            .copyWith(
-                              color: theme.highlightColor,
-                              fontWeight: FontWeight.w600,
-                            ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          actionLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              (theme.typography.labelMedium ??
+                                      const TextStyle(fontSize: 14))
+                                  .copyWith(
+                                    color: theme.highlightColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                        ),
+                      ),
+                      if (showActionArrow)
+                        Icon(
+                          Icons.chevron_right,
+                          size: 16,
+                          color: theme.highlightColor,
+                        ),
+                    ],
                   ),
+                ),
+              ),
+            ),
+          if (sticky || showCloseButton)
+            OhosPressFeedback(
+              onTap: () => messenger.hideCurrentSnackBar(),
+              borderRadius: BorderRadius.circular(15),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  Icons.close_rounded,
+                  semanticLabel: MaterialLocalizations.of(
+                    context,
+                  ).closeButtonLabel,
+                  size: 18,
+                  color: theme.textSecondaryColor,
                 ),
               ),
             ),
         ],
       ),
     ),
+    snackBarAnimationStyle: AnimationStyle(
+      duration: theme.policy.scaleMotion(const Duration(milliseconds: 250)),
+      reverseDuration: theme.policy.scaleMotion(
+        const Duration(milliseconds: 200),
+      ),
+    ),
   );
+  if (!sticky && dismissOnScroll != null) {
+    void hide() {
+      dismissOnScroll.removeListener(hide);
+      if (messenger.mounted) current.close();
+    }
+
+    dismissOnScroll.addListener(hide);
+    current.closed.whenComplete(() => dismissOnScroll.removeListener(hide));
+  }
 }

@@ -137,10 +137,10 @@ Future<void> _scanOpener(
   }
 
   // 把待处理的定时器走完再收尾。`showOhosToast` 会自动关闭（默认 2s），
-  // `showOhosSnackBar` 3s —— 不推完的话测试框架会以
+  // `showOhosSnackBar` 5s —— 不推完的话测试框架会以
   // 「Pending timers」失败，而那个报错里没有 overflowed 字样，
   // 看起来像布局问题、实际只是收尾没做。
-  await tester.pump(const Duration(seconds: 4));
+  await tester.pump(const Duration(seconds: 6));
 }
 
 void main() {

@@ -338,4 +338,41 @@ void main() {
     expect(find.text('知道了'), findsNothing);
     await t.pump(const Duration(seconds: 3));
   });
+
+  testWidgets('即时操作常驻与撤销共存，定时条滚动消失', (t) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await t.pumpWidget(
+      host(
+        ListView(controller: scroll, children: const [SizedBox(height: 1400)]),
+      ),
+    );
+    final c = t.element(find.byType(ListView));
+    int called = 0;
+    showOhosSnackBar(
+      c,
+      message: '已删除',
+      duration: Duration.zero,
+      actionLabel: '撤销',
+      showActionArrow: true,
+      onAction: () => called++,
+      dismissOnScroll: scroll,
+    );
+    await t.pumpAndSettle();
+    scroll.jumpTo(100);
+    await t.pump();
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    await t.tap(find.text('撤销'));
+    await t.pumpAndSettle();
+    expect(called, 1);
+    showOhosSnackBar(c, message: '已保存', dismissOnScroll: scroll);
+    await t.pumpAndSettle();
+    expect(
+      t.widget<SnackBar>(find.byType(SnackBar)).duration,
+      const Duration(seconds: 5),
+    );
+    scroll.jumpTo(0);
+    await t.pumpAndSettle();
+    expect(find.text('已保存'), findsNothing);
+  });
 }

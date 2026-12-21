@@ -44,8 +44,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/component_snackbar-0000002340726169) · [图 03](../reference/design/img/component_snackbar_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdssnackbar) · [示例 L268](../reference/api/hds-hdssnackbar.md#L268) · [`showOhosSnackBar`](../../lib/src/widgets/ohos_snack_bar.dart#L22)
 
 - **对照**　图 03 同时展示文本操作与关闭键，原浮条在宽屏持续拉伸。
-- **本轮**　大窗限宽 400vp，长操作省略并靠尾侧。
-- **待办**　常驻与操作互斥，缺箭头、操作加关闭及滚动消隐。默认 3 秒与 HDS 默认 5 秒有差异。
+- **本轮**　大窗限宽 400vp，长操作省略并靠尾侧。 P1 · 对照 HDS 示例与图 03 支持同时显示操作和关闭，新增箭头及滚动消隐，动效走策略，默认 5 秒，非正时长常驻。
+- **待办**　常驻通过长时计时模拟。极端大字体的多行高度及光感需真机核验。
 - **验收**　拆分按钮组合与停留策略。验证重排、常驻、滚动及手动关闭互斥，默认时长变更写迁移说明。
 
 [浅色](current/light/component_snackbar.png) · [深色](current/dark/component_snackbar.png) · [墨屏](current/ink/component_snackbar.png)
