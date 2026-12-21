@@ -340,11 +340,11 @@
 
 ### 滚动条 · scrollbar · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/scrollbar-0000001956815473) · [图 02](../reference/design/img/scrollbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-scrollbar) · [示例 L157](../reference/api/ts-basic-components-scrollbar.md#L157) · [`OhosScrollbar`](../../lib/src/widgets/ohos_scrollbar.dart#L82)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/scrollbar-0000001956815473) · [图 02](../reference/design/img/scrollbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-scrollbar) · [示例 L157](../reference/api/ts-basic-components-scrollbar.md#L157) · [`OhosScrollbar`](../../lib/src/widgets/ohos_scrollbar.dart#L72)
 
 - **对照**　图 02 右侧胶囊滚动条贴近边缘，原墨屏默认拇指依赖透明度。
-- **本轮**　默认条色与渐隐时长接入策略。
-- **待办**　使用 RawScrollbar，缺独立的悬停及拖动增宽过渡。
+- **本轮**　默认条色与渐隐时长接入策略。 P2 · 对照图 02、ScrollBar 示例和宽度令牌，expandOnInteraction 通过 RawScrollbarState 判断拇指命中并在 4–8vp 间过渡。松手、取消和移出回落。
+- **待办**　独立于内容的滚动条仍受 RawScrollbar 限制，触屏热区沿用 Flutter。
 - **验收**　在长列表上测显示、拖动、松开和空闲四阶段，拇指位置单调，常驻模式不隐藏。
 
 [浅色](current/light/scrollbar.png) · [深色](current/dark/scrollbar.png) · [墨屏](current/ink/scrollbar.png) · [改前 ink](before/ink/scrollbar.png)

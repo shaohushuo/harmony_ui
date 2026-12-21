@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 
 import '../theme/ohos_theme.dart';
 
@@ -15,7 +16,7 @@ class OhosScrollbarMetrics {
 
   /// 按下 / 拖拽时的条宽（`ohos_id_scroll_bar_active_width = 8vp`）。
   ///
-  /// **本库目前没有实现「激活加粗」**，原因见 [activeWidthUnsupported]。
+  /// 通过 OhosScrollbar.expandOnInteraction 开启。
   static const double activeWidth = 8;
 
   /// 拇指最小长度（`ohos_id_scroll_bar_min_height = 48vp`）。
@@ -34,20 +35,9 @@ class OhosScrollbarMetrics {
   /// 用户来不及确认拖到哪。
   static const Duration timeToFade = Duration(seconds: 2);
 
-  /// 为什么做不到「按下时加粗到 8vp」。
-  ///
-  /// `RawScrollbar` 只对外暴露 `pressDuration`（长按多少毫秒起拖），**没有**
-  /// `onThumbPress` 这类回调可以通知宿主「现在手指在拇指上」。要加粗只能：
-  ///
-  /// 1. 在外面套一层 `Listener`，用 `hitTestOnlyThumbInteractive` 自己判位置
-  ///    —— 那是 `ScrollbarPainter` 的内部状态，拿不到；
-  /// 2. 或者按坐标猜「右侧 30vp 内按下 = 按住滚动条」—— 猜不准，还会把
-  ///    「列表右边缘的按钮」误判成按住滚动条。
-  ///
-  /// 所以本库只实现静止宽度 4vp。**这是明确的功能缺口，不是已经对齐**：
-  /// 表现是「拖拽时拇指不会变粗」，用户感知较弱，优先级低于热区与拇指引脚。
+  /// 兼容旧调用。启用 expandOnInteraction 即可使用动态宽度。
   static const String activeWidthUnsupported =
-      'RawScrollbar 无拇指按压回调，激活加粗（8vp）未实现';
+      '默认固定宽度，可通过 expandOnInteraction 启用';
 
   /// 触屏命中带的实际宽度（官方要求 **32vp**）。
   ///
@@ -90,6 +80,7 @@ class OhosScrollbar extends StatelessWidget {
     this.edgeMargin = OhosScrollbarMetrics.edgeMargin,
     this.thumbRadius,
     this.thumbVisibility,
+    this.expandOnInteraction = false,
   });
 
   /// Scroll controller attached to the scrollable child.
@@ -119,12 +110,29 @@ class OhosScrollbar extends StatelessWidget {
 
   /// 常驻显示（对应官方 `BarState.On`）。null 跟随 `ScrollbarThemeData`。
   final bool? thumbVisibility;
+  final bool expandOnInteraction;
 
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final Color color =
         thumbColor ?? theme.policy.line(theme.textPrimaryColor, 0.30);
+    if (expandOnInteraction) {
+      return _ActiveScrollbar(
+        controller: controller,
+        thumbVisibility: thumbVisibility,
+        thickness: thickness,
+        radius: thumbRadius == null ? null : Radius.circular(thumbRadius!),
+        thumbColor: color,
+        minThumbLength: minThumbLength,
+        timeToFade: OhosScrollbarMetrics.timeToFade,
+        fadeDuration: theme.policy.scaleMotion(
+          const Duration(milliseconds: 300),
+        ),
+        padding: EdgeInsets.only(right: edgeMargin),
+        child: child ?? const SizedBox.shrink(),
+      );
+    }
     return RawScrollbar(
       controller: controller,
       thickness: thickness,
@@ -141,5 +149,103 @@ class OhosScrollbar extends StatelessWidget {
       // 拇指由 controller 关联的（外部）可滚动内容驱动，不影响渲染。
       child: child ?? const SizedBox.shrink(),
     );
+  }
+}
+
+class _ActiveScrollbar extends RawScrollbar {
+  const _ActiveScrollbar({
+    required super.child,
+    super.controller,
+    super.thumbVisibility,
+    super.thickness,
+    super.radius,
+    super.thumbColor,
+    super.minThumbLength,
+    super.timeToFade,
+    super.fadeDuration,
+    super.padding,
+  });
+  @override
+  RawScrollbarState<_ActiveScrollbar> createState() => _ActiveScrollbarState();
+}
+
+class _ActiveScrollbarState extends RawScrollbarState<_ActiveScrollbar> {
+  late final _width = AnimationController(vsync: this)
+    ..addListener(_paintWidth);
+  int? _pointer;
+  bool _hover = false;
+  void _animate() {
+    _width.duration = OhosTheme.of(
+      context,
+    ).policy.scaleMotion(const Duration(milliseconds: 150));
+    if (_hover || _pointer != null) {
+      _width.forward();
+    } else {
+      _width.reverse();
+    }
+  }
+
+  void _paintWidth() {
+    final normal = widget.thickness ?? OhosScrollbarMetrics.width;
+    final value =
+        normal +
+        (OhosScrollbarMetrics.activeWidth - normal).clamp(
+              0.0,
+              double.infinity,
+            ) *
+            _width.value;
+    scrollbarPainter.updateThickness(
+      value,
+      widget.radius ?? Radius.circular(value / 2),
+    );
+  }
+
+  @override
+  void updateScrollbarPainter() {
+    super.updateScrollbarPainter();
+    _paintWidth();
+  }
+
+  @override
+  void handleHover(PointerHoverEvent event) {
+    super.handleHover(event);
+    final over = isPointerOverThumb(event.position, event.kind);
+    if (_hover != over) {
+      _hover = over;
+      _animate();
+    }
+  }
+
+  @override
+  void handleHoverExit(PointerExitEvent event) {
+    super.handleHoverExit(event);
+    _hover = false;
+    _animate();
+  }
+
+  void _end(PointerEvent e) {
+    if (e.pointer == _pointer) {
+      _pointer = null;
+      _hover = false;
+      _animate();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) {
+      if (isPointerOverThumb(e.position, e.kind)) {
+        _pointer = e.pointer;
+        _animate();
+      }
+    },
+    onPointerUp: _end,
+    onPointerCancel: _end,
+    child: super.build(context),
+  );
+  @override
+  void dispose() {
+    _width.dispose();
+    super.dispose();
   }
 }

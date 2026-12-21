@@ -299,4 +299,48 @@ void main() {
     }
     expect(hits.toSet().toList(), letters);
   });
+
+  testWidgets('滚动条按压增宽，取消后复原', (t) async {
+    final ctl = ScrollController();
+    addTearDown(ctl.dispose);
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 220,
+          height: 240,
+          child: OhosScrollbar(
+            controller: ctl,
+            thumbVisibility: true,
+            expandOnInteraction: true,
+            child: ListView(
+              controller: ctl,
+              children: const [SizedBox(height: 1600)],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final painter =
+        t
+                .widget<CustomPaint>(
+                  find.byWidgetPredicate(
+                    (w) =>
+                        w is CustomPaint &&
+                        w.foregroundPainter is ScrollbarPainter,
+                  ),
+                )
+                .foregroundPainter
+            as ScrollbarPainter;
+    expect(painter.thickness, 4);
+    final g = await t.startGesture(
+      t.getTopRight(find.byType(OhosScrollbar)) + const Offset(-6, 20),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 240));
+    expect(painter.thickness, 8);
+    await g.cancel();
+    await t.pumpAndSettle();
+    expect(painter.thickness, 4);
+  });
 }

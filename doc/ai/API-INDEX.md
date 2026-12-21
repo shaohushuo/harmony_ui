@@ -379,8 +379,8 @@
 
 ## `lib/src/widgets/ohos_scrollbar.dart`
 
-- `OhosScrollbarMetrics` | class | () | `lib/src/widgets/ohos_scrollbar.dart:7`
-- `OhosScrollbar` | class | extends StatelessWidget | (key, required controller, child, thumbColor, thickness=OhosScrollbarMetrics.width, minThumbLength=OhosScrollbarMetrics.minThumbLength, edgeMargin=OhosScrollbarMetrics.edgeMargin, thumbRadius, thumbVisibility) | 1 forms | `lib/src/widgets/ohos_scrollbar.dart:82`
+- `OhosScrollbarMetrics` | class | () | `lib/src/widgets/ohos_scrollbar.dart:8`
+- `OhosScrollbar` | class | extends StatelessWidget | (key, required controller, child, thumbColor, thickness=OhosScrollbarMetrics.width, minThumbLength=OhosScrollbarMetrics.minThumbLength, edgeMargin=OhosScrollbarMetrics.edgeMargin, thumbRadius, thumbVisibility, expandOnInteraction=false) | 1 forms | `lib/src/widgets/ohos_scrollbar.dart:72`
 
 ## `lib/src/widgets/ohos_search_bar.dart`
 
