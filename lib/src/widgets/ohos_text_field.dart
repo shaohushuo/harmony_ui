@@ -538,6 +538,16 @@ class _OhosTextFieldState extends State<OhosTextField> {
   void _onFocus() {
     if (mounted && _focused != _focusNode.hasFocus) {
       setState(() => _focused = _focusNode.hasFocus);
+      // 触屏点击会先把插入点放到触点。仅在进入编辑态时全选，第二次点击允许定位。
+      if (_focused &&
+          widget._inlineEffective &&
+          _controller.text.isNotEmpty &&
+          _controller.value.composing.isCollapsed) {
+        _controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _controller.text.length,
+        );
+      }
     }
   }
 
@@ -688,6 +698,13 @@ class _OhosTextFieldState extends State<OhosTextField> {
     final Widget field = TextField(
       controller: widget.controller ?? _controller,
       focusNode: _focusNode,
+      selectAllOnFocus: widget._inlineEffective ? true : null,
+      cursorColor: highlight,
+      cursorErrorColor: theme.dangerColor,
+      cursorOpacityAnimates:
+          theme.policy.scaleMotion(const Duration(milliseconds: 100)) !=
+              Duration.zero &&
+          !MediaQuery.disableAnimationsOf(context),
       enabled: widget.enabled,
       // 密码模式下由 `_passwordVisible` 决定遮蔽：眼睛图标点一下就把内容
       // 摊开，这是「密码模式」相对单纯 `obscureText` 的全部意义。
@@ -853,6 +870,27 @@ class _OhosTextFieldState extends State<OhosTextField> {
     widget.onSecurityStateChange?.call(_passwordVisible);
   }
 
+  // 找到当前输入框所在的已知实色表面，白卡片可能位于灰色页面内。
+  Color? _surfaceColor() {
+    Color? surface;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      final color = switch (widget) {
+        ColoredBox box => box.color,
+        DecoratedBox box
+            when box.decoration is BoxDecoration &&
+                box.position == DecorationPosition.background =>
+          (box.decoration as BoxDecoration).color,
+        Material material => material.color,
+        Scaffold scaffold => scaffold.backgroundColor,
+        _ => null,
+      };
+      if (color != null && color.a == 1) surface = color;
+      return surface == null;
+    });
+    return surface;
+  }
+
   /// Filled / capsule variants: a boxed field whose border only shows while
   /// focused or in error, unless the fill is unavailable (e-ink) — then a
   /// hairline border carries the boundary instead.
@@ -874,9 +912,7 @@ class _OhosTextFieldState extends State<OhosTextField> {
         theme.backgroundSecondaryColor ??
         theme.cardColor;
     // 浅色默认页面与填充令牌均为 F1F3F5。在同色画布上补一条分隔线。
-    final sameSurface =
-        fill == theme.backgroundColor &&
-        Scaffold.maybeOf(context)?.widget.backgroundColor == fill;
+    final sameSurface = fill == _surfaceColor();
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: borderRadius,

@@ -198,4 +198,42 @@ void main() {
     await t.pumpAndSettle();
     expect(result, 2);
   });
+
+  testWidgets('灰页内白卡不误画同色线，内联首焦全选', (t) async {
+    final theme = OhosThemeData.light();
+    for (final color in [theme.backgroundColor, theme.cardColor]) {
+      await t.pumpWidget(
+        host(
+          ColoredBox(
+            color: color,
+            child: OhosTextField(
+              key: ValueKey(color),
+              variant: OhosTextFieldVariant.filled,
+            ),
+          ),
+        ),
+      );
+      final border = t
+          .widget<TextField>(find.byType(TextField))
+          .decoration!
+          .enabledBorder!;
+      expect(border.borderSide.color.a > 0, color == theme.backgroundColor);
+    }
+    await t.pumpWidget(
+      host(
+        const OhosTextField(
+          initialValue: '测试',
+          variant: OhosTextFieldVariant.inline,
+        ),
+      ),
+    );
+    await t.tap(find.byType(TextField));
+    await t.pump();
+    final field = t.widget<TextField>(find.byType(TextField));
+    expect(
+      field.controller!.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 2),
+    );
+    expect(field.cursorColor, theme.highlightColor);
+  });
 }

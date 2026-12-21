@@ -176,8 +176,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textinput-0000001957012557) · [图 02](../reference/design/img/textinput_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-textinput) · [示例 L2286](../reference/api/ts-basic-components-textinput.md#L2286) · [`OhosTextField`](../../lib/src/widgets/ohos_text_field.dart#L281)
 
 - **对照**　图 02 输入框与背景有分层，原浅色填充和页面同为 F1F3F5，边界消失。
-- **本轮**　显式同色 Scaffold 背景上补细线，保留原填充色。
-- **待办**　非 Scaffold 的同色容器和系统选区手柄仍待核对。
+- **本轮**　显式同色 Scaffold 背景上补细线，保留原填充色。 P1 · 内联编辑聚焦全选，光标及错误色与主题联动，光标渐变遵守动效策略。识别 ColoredBox、实色装饰与嵌套卡片。
+- **待办**　系统拖柄、复杂渐变表面和软键盘避让需真机验证。
 - **验收**　在白卡、灰页和深色表面检查聚焦、错误、密码、计数及禁用，键盘弹出后光标仍可见。
 
 [浅色](current/light/textinput.png) · [深色](current/dark/textinput.png) · [墨屏](current/ink/textinput.png) · [改前 light](before/light/textinput.png)
