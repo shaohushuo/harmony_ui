@@ -1,6 +1,6 @@
 # harmony_ui 视觉评审与执行计划
 
-[打开可筛选的对照页](index.html) · [逐项差异、证据和验收条件](CHECKLIST.md) · [可检索的数据](review.json) · [首轮架构评审](../UI-REVIEW-0.6.3.md)
+[打开可筛选的对照页](index.html) · [示例场景与配图对应表](SCENES.md) · [逐项差异、证据和验收条件](CHECKLIST.md) · [可检索的数据](review.json) · [首轮架构评审](../UI-REVIEW-0.6.3.md)
 
 ## 结论和边界
 

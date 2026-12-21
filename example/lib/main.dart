@@ -12,6 +12,7 @@ import 'pages/kit_page.dart';
 import 'pages/layout_page.dart';
 import 'pages/navigation_page.dart';
 import 'pages/selection_page.dart';
+import 'scenes/scene_gallery.dart';
 import 'theme_switch.dart';
 
 void main() {
@@ -65,6 +66,12 @@ class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   static final List<GalleryCategory> categories = <GalleryCategory>[
+    GalleryCategory(
+      title: '场景演示',
+      subtitle: '在完整页面中体验 42 个控件',
+      icon: Icons.dashboard_outlined,
+      builder: (BuildContext context) => const SceneGallery(),
+    ),
     GalleryCategory(
       title: '导航类',
       subtitle: '标题栏 · 子页签 · 底部页签 · 导航点',
