@@ -525,4 +525,37 @@ void main() {
       expect(await draw(values), isNot(paints..circle()));
     }
   });
+
+  testWidgets('方码非就绪态不编码旧载荷，仅过期能刷新', (t) async {
+    int n = 0;
+    for (final state in [
+      OhosQrCodeState.expired,
+      OhosQrCodeState.loading,
+      OhosQrCodeState.unavailable,
+      OhosQrCodeState.ready,
+    ]) {
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 140,
+            height: 100,
+            child: OhosQrCode(
+              data: state == OhosQrCodeState.ready ? 'harmony_ui' : 'a' * 6000,
+              state: state,
+              onRefresh: () => n++,
+            ),
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 80));
+      expect(
+        find.byType(OhosLoadingIndicator),
+        state == OhosQrCodeState.loading ? findsOneWidget : findsNothing,
+      );
+      await t.tapAt(t.getCenter(find.byType(OhosQrCode)));
+      await t.pump();
+      expect(n, 1);
+      expect(t.takeException(), isNull);
+    }
+  });
 }

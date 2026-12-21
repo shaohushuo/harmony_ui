@@ -107,11 +107,11 @@
 
 ### 二维码 · qrcode · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/qrcode-0000001929816020) · [图 02](../reference/design/img/qrcode_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-qrcode) · [示例 L120](../reference/api/ts-basic-components-qrcode.md#L120) · [`OhosQrCode`](../../lib/src/widgets/ohos_qr_code.dart#L8)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/qrcode-0000001929816020) · [图 02](../reference/design/img/qrcode_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-qrcode) · [示例 L120](../reference/api/ts-basic-components-qrcode.md#L120) · [`OhosQrCode`](../../lib/src/widgets/ohos_qr_code.dart#L13)
 
 - **对照**　图 02 为方码加留白，旧实现按请求边长算留白，矩形约束下会拉伸或切边。
-- **本轮**　等比缩放整张方码，保留四模块静区，取消模块额外扩边及抗锯齿。
-- **待办**　缺过期、置灰、刷新加载层。三主题样本已由 Core Image 解码，实拍可扫性待验。
+- **本轮**　等比缩放整张方码，保留四模块静区，取消模块额外扩边及抗锯齿。 P1 · 按图 02、05 和 QRCode 示例区分就绪、加载、过期和不可用。非就绪态仅显示占位纹理，过期可按压刷新，加载使用彗星动效。
+- **待办**　真实扫码仍需低亮度与倾斜拍摄复核。图 03、04 的头像遮挡需配合纠错级别另测。
 - **验收**　在低亮度与倾斜拍摄下验证内容，再叠加失效与刷新状态并核对恢复。
 
 [浅色](current/light/qrcode.png) · [深色](current/dark/qrcode.png) · [墨屏](current/ink/qrcode.png) · [改前 light](before/light/qrcode.png) · [改前 dark](before/dark/qrcode.png) · [改前 ink](before/ink/qrcode.png)
