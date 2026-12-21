@@ -56,6 +56,8 @@ class OhosSlider extends StatefulWidget {
     this.prefix,
     this.suffix,
     this.slideRange,
+    this.direction = Axis.horizontal,
+    this.reverse = false,
   });
 
   /// Current value.
@@ -124,6 +126,10 @@ class OhosSlider extends StatefulWidget {
   /// 传入后滑块被限制在 [OhosSlideRange.from] / [OhosSlideRange.to] 之间，
   /// 区间外的点击与手势不触发；初始 value 超出区间会夹到边界。null 表示不限制。
   final OhosSlideRange? slideRange;
+
+  /// 竖向默认由上向下递增，请由父级提供高度。
+  final Axis direction;
+  final bool reverse;
 
   @override
   State<OhosSlider> createState() => _OhosSliderState();
@@ -389,6 +395,12 @@ class _OhosSliderState extends State<OhosSlider> {
     // 基数是「整行宽」，比真实轨道宽出 prefix+suffix（带后缀时约 36vp）：
     // 气泡跟不上滑块 —— 拖到最右端时气泡还在滑块左边一大截。放进
     // `Expanded` 后基数就是轨道所在的这一格。
+    final vertical = widget.direction == Axis.vertical;
+    final rtl =
+        (vertical || Directionality.of(context) == TextDirection.rtl) !=
+        widget.reverse;
+    Widget upright(Widget child) =>
+        vertical ? RotatedBox(quarterTurns: 1, child: child) : child;
     final Widget row = Row(
       children: <Widget>[
         if (widget.prefix != null)
@@ -396,16 +408,26 @@ class _OhosSliderState extends State<OhosSlider> {
             padding: const EdgeInsets.only(right: 8),
             child: SizedBox(
               height: _hotRegion,
-              child: Center(child: widget.prefix),
+              child: Center(child: upright(widget.prefix!)),
             ),
           ),
-        Expanded(child: _withBubble(slider, bubble, showBubble)),
+        Expanded(
+          child: _withBubble(
+            Directionality(
+              textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+              child: slider,
+            ),
+            upright(bubble),
+            showBubble,
+            rtl,
+          ),
+        ),
         if (widget.suffix != null)
           Padding(
             padding: const EdgeInsets.only(left: 8),
             child: SizedBox(
               height: _hotRegion,
-              child: Center(child: widget.suffix),
+              child: Center(child: upright(widget.suffix!)),
             ),
           ),
       ],
@@ -413,12 +435,19 @@ class _OhosSliderState extends State<OhosSlider> {
 
     // `none` 形态没有可见滑块，给整条一个最小高度，否则父容器按 0 高测量
     // 之后连轨道都画不出来。
-    return widget.style == OhosSliderStyle.none
+    final content = widget.style == OhosSliderStyle.none
         ? ConstrainedBox(
             constraints: BoxConstraints(minHeight: _hotRegion),
             child: Center(child: row),
           )
         : row;
+    if (!vertical) return content;
+    return LayoutBuilder(
+      builder: (context, c) => SizedBox(
+        height: c.hasBoundedHeight ? c.maxHeight : 200,
+        child: RotatedBox(quarterTurns: 3, child: content),
+      ),
+    );
   }
 
   /// 轨道左右两端相对 `Slider` 边界的内缩量。
@@ -443,7 +472,7 @@ class _OhosSliderState extends State<OhosSlider> {
   /// `Positioned` 的子节点不参与 `Stack` 的尺寸计算。
   ///
   /// `clipBehavior: Clip.none` 允许气泡画到 `Stack` 边界之外（往上溢出）。
-  Widget _withBubble(Widget slider, Widget bubble, bool showBubble) {
+  Widget _withBubble(Widget slider, Widget bubble, bool showBubble, bool rtl) {
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
@@ -458,7 +487,10 @@ class _OhosSliderState extends State<OhosSlider> {
             left: _trackInset,
             right: _trackInset,
             child: Align(
-              alignment: Alignment(_bubbleAlignment * 2 - 1, 0),
+              alignment: Alignment(
+                (_bubbleAlignment * 2 - 1) * (rtl ? -1 : 1),
+                0,
+              ),
               child: bubble,
             ),
           ),

@@ -434,4 +434,31 @@ void main() {
     await t.pump();
     expect(value, 7);
   });
+
+  testWidgets('竖向滑条反转与有效区间共用映射', (t) async {
+    for (final reverse in [true, false]) {
+      final calls = <double>[];
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 48,
+            height: 280,
+            child: OhosSlider(
+              direction: Axis.vertical,
+              reverse: reverse,
+              value: 50,
+              slideRange: const OhosSlideRange(from: 20, to: 80),
+              divisions: 6,
+              onChanged: calls.add,
+            ),
+          ),
+        ),
+      );
+      await t.tapAt(
+        t.getTopLeft(find.byType(OhosSlider)) + const Offset(24, 12),
+      );
+      await t.pumpAndSettle();
+      expect(calls.last, reverse ? 80 : 20);
+    }
+  });
 }

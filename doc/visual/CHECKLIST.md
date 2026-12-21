@@ -365,8 +365,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/slider-0000001957012565) · [图 02](../reference/design/img/slider_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-slider) · [示例 L968](../reference/api/ts-basic-components-slider.md#L968) · [`OhosSlider`](../../lib/src/widgets/ohos_slider.dart#L41)
 
 - **对照**　图 02 是媒体进度场景，样本为横向连续滑动条。已有步进、气泡与有效区间。
-- **本轮**　保留 42% 定位样本。
-- **待办**　缺竖向布局，按下拇指过渡沿用 Flutter 行为。
+- **本轮**　保留 42% 定位样本。 P2 · 按 Slider reverse 和竖向示例补方向映射，竖向默认从上到下，使用同一有效区间和步进，提示气泡在左侧。
+- **待办**　边缘自动翻转气泡、系统形变手柄及无障碍方向键映射待复核。
 - **验收**　增加方向映射，验证竖向两端、反向、禁用、离散刻度和有效区间，数值气泡不遮挡指针。
 
 [浅色](current/light/slider.png) · [深色](current/dark/slider.png) · [墨屏](current/ink/slider.png)

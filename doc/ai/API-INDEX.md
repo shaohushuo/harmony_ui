@@ -427,9 +427,9 @@
 ## `lib/src/widgets/ohos_slider.dart`
 
 - `OhosSliderStyle` | enum | {outset, inset, none} | `lib/src/widgets/ohos_slider.dart:9`
-- `OhosSlider` | class | extends StatefulWidget | (key, required value, required onChanged, min=0, max=100, divisions, label, activeColor, enabled=true, showValueBubble=false, style=OhosSliderStyle.outset, showSteps=false, stepSize=4, prefix, +2) | 5 forms | `lib/src/widgets/ohos_slider.dart:41`
-- `OhosSlideRange` | class | (from, to) | `lib/src/widgets/ohos_slider.dart:137`
-- `OhosSliderThumbShape` | class | extends SliderComponentShape | (radius=10, outlineColor, outlineWidth=1, disabledFillColor, elevation=0, shadowColor=const Color(0x33000000)) | `lib/src/widgets/ohos_slider.dart:559`
+- `OhosSlider` | class | extends StatefulWidget | (key, required value, required onChanged, min=0, max=100, divisions, label, activeColor, enabled=true, showValueBubble=false, style=OhosSliderStyle.outset, showSteps=false, stepSize=4, prefix, +4) | 5 forms | `lib/src/widgets/ohos_slider.dart:41`
+- `OhosSlideRange` | class | (from, to) | `lib/src/widgets/ohos_slider.dart:143`
+- `OhosSliderThumbShape` | class | extends SliderComponentShape | (radius=10, outlineColor, outlineWidth=1, disabledFillColor, elevation=0, shadowColor=const Color(0x33000000)) | `lib/src/widgets/ohos_slider.dart:591`
 
 ## `lib/src/widgets/ohos_snack_bar.dart`
 
