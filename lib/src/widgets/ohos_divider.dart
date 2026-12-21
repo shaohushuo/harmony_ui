@@ -141,7 +141,7 @@ class OhosDivider extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(left: indent, right: endIndent),
       child: SizedBox(
-        height: height,
+        height: height < line ? line : height,
         child: Center(
           child: SizedBox(
             height: line,
@@ -179,17 +179,32 @@ class _OhosDividerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final width = strokeWidth.clamp(0.0, size.shortestSide);
+    // 圆端和方端均向外延伸半个线宽，退进相同距离后才落在布局框内。
+    final inset = width / 2;
+    if ((vertical ? size.height : size.width) <= width) {
+      final rect = Offset.zero & size;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          rect,
+          Radius.circular(cap == StrokeCap.round ? inset : 0),
+        ),
+        Paint()..color = color,
+      );
+      return;
+    }
     final Paint paint = Paint()
       ..color = color
-      ..strokeWidth = strokeWidth
+      ..strokeWidth = width
       ..strokeCap = cap
       ..style = PaintingStyle.stroke;
     if (vertical) {
       final double x = size.width / 2;
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+      canvas.drawLine(Offset(x, inset), Offset(x, size.height - inset), paint);
     } else {
       final double y = size.height / 2;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      canvas.drawLine(Offset(inset, y), Offset(size.width - inset, y), paint);
     }
   }
 

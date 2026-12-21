@@ -77,4 +77,44 @@ void main() {
     expect(t.getSize(find.byType(OhosBlank).first).height, 22);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('横竖线整数和分数倍率均为一个物理像素，圆端粗线有足够高度', (t) async {
+    for (final dpr in [1.0, 1.5, 2.0, 3.0]) {
+      for (final vertical in [true, false]) {
+        await t.pumpWidget(
+          host(
+            MediaQuery(
+              data: MediaQueryData(devicePixelRatio: dpr),
+              child: OhosDivider(vertical: vertical, height: 50),
+            ),
+            theme: OhosThemeData.ink(),
+          ),
+        );
+        final size = t.getSize(
+          find.descendant(
+            of: find.byType(OhosDivider),
+            matching: find.byType(ColoredBox),
+          ),
+        );
+        expect((vertical ? size.width : size.height) * dpr, closeTo(1, .0001));
+      }
+    }
+    await t.pumpWidget(
+      host(
+        const SizedBox(
+          width: 180,
+          child: OhosDivider(thickness: 8, lineCap: OhosLineCap.round),
+        ),
+      ),
+    );
+    expect(t.getSize(find.byType(OhosDivider)).height, 8);
+    final paint = find.descendant(
+      of: find.byType(OhosDivider),
+      matching: find.byType(CustomPaint),
+    );
+    expect(
+      paint,
+      paints..line(p1: const Offset(4, 4), p2: const Offset(176, 4)),
+    );
+  });
 }

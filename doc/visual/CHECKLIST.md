@@ -455,8 +455,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/divider-0000001956815469) · [图 03](../reference/design/img/divider_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-divider) · [示例 L142](../reference/api/ts-basic-components-divider.md#L142) · [`OhosDivider`](../../lib/src/widgets/ohos_divider.dart#L69)
 
 - **对照**　图 03 是列表内缩分隔线，样本为独立横线，缩进由父布局控制。
-- **本轮**　保留现有横竖方向和端帽实现。
-- **待办**　暂无独立动效要求。不同像素比上的细线清晰度仍需核对。
+- **本轮**　保留现有横竖方向和端帽实现。 P3 · 按图 03 和 Divider.strokeWidth 示例保留默认 1 物理像素，端点内缩半个线宽，粗横线不再只占 1vp。验证 1、1.5、2、3 倍横竖几何。
+- **待办**　宿主偏移造成的亚像素抗锯齿、墨屏面板残影仍需设备测试。
 - **验收**　用 1、1.5、2、3 倍像素比核对横竖分隔线，圆端不切边，灰阶下不断线。
 
 [浅色](current/light/divider.png) · [深色](current/dark/divider.png) · [墨屏](current/ink/divider.png)
