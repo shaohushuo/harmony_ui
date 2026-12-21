@@ -489,8 +489,8 @@ const rows=[
   "priority": "P1",
   "area": "动效",
   "difference": "图 02 深色底上是亮点，旧实现固定深色且再次降透明度。",
-  "change": "恢复常态点不透明度，根据主题绘制路径和圆点，保留显式颜色。",
-  "gap": "激活圆环为即时绘制，缺点亮扩散过程。",
+  "change": "恢复常态点不透明度，根据主题绘制路径和圆点，保留显式颜色。 P1 · 对照图 02 与 onDotConnect 示例。新增零基落点回调，最后一点扩散，墨屏画实线，系统取消清空且不提交。短边受限时命中区和图形同步缩放。",
+  "gap": "短边缩放后仍需实机评估小触点的容错与快速扫过时的采样密度。",
   "acceptance": "按落点启动可中断动画，错误与复位清空残影，墨屏用实线或静态标记，补短边裁切验证。",
   "slug": "patternlock",
   "imageFile": "patternlock_02.png",
@@ -503,7 +503,7 @@ const rows=[
   "apiUrl": "https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-patternlock",
   "sampleLine": 373,
   "file": "lib/src/widgets/ohos_pattern_lock.dart",
-  "line": 23
+  "line": 25
  },
  {
   "name": "选择器",

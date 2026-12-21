@@ -8,6 +8,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_theme.dart';
+import '../theme/ohos_stroke.dart';
+import '../theme/ohos_geometry.dart';
 
 /// A 3x3 pattern lock input (图案锁 in the HarmonyOS guideline).
 ///
@@ -25,6 +27,7 @@ class OhosPatternLock extends StatefulWidget {
     super.key,
     required this.onCompleted,
     this.onError,
+    this.onDotConnect,
     this.errorPattern,
     this.size = 288,
     this.circleRadius = 6,
@@ -42,6 +45,9 @@ class OhosPatternLock extends StatefulWidget {
 
   /// Called when the drawn pattern equals [errorPattern].
   final VoidCallback? onError;
+
+  /// 每个新点只触发一次，索引按从左到右、从上到下的顺序为 0 到 8。
+  final ValueChanged<int>? onDotConnect;
 
   /// 视为「画错了」的图案序列；`null` 表示组件不自行判错。
   ///
@@ -257,6 +263,7 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
       final int? hit = _hit(d.localPosition);
       if (hit != null) {
         _pattern.add(hit);
+        widget.onDotConnect?.call(hit);
       }
     });
   }
@@ -276,11 +283,12 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
       final int? hit = _hit(d.localPosition);
       if (hit != null) {
         _pattern.add(hit);
+        widget.onDotConnect?.call(hit);
       }
     });
   }
 
-  /// 收尾：抬手 / 手势被取消。
+  /// 只有抬手才提交，系统取消时丢弃本笔。
   void _finish() {
     _activePointer = null;
     _drawing = false;
@@ -315,7 +323,12 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
     if (d.pointer != _activePointer) {
       return;
     }
-    _finish();
+    setState(() {
+      _activePointer = null;
+      _drawing = false;
+      _pattern.clear();
+      _current = null;
+    });
   }
 
   /// 逐位比较；长度不同直接判否（`listEquals` 也可，但这里只比 int 列表，
@@ -353,37 +366,50 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
     // 抢过来**（详见 [_onPointerDown] 的注释）。识别器在 `addPointer` 里就
     // `resolve(accepted)`，因此不需要任何回调；`behavior: opaque` 与内层
     // `Listener` 一致，四周留白也算组件区域。
-    return RawGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      gestures: <Type, GestureRecognizerFactory>{
-        _AcceptImmediatelyRecognizer:
-            GestureRecognizerFactoryWithHandlers<_AcceptImmediatelyRecognizer>(
-              _AcceptImmediatelyRecognizer.new,
-              (_AcceptImmediatelyRecognizer instance) {},
-            ),
-      },
-      child: Listener(
-        // 原始指针事件：按下即判定命中，不等 `kTouchSlop`。`behavior` 必须是
-        // `opaque` —— 默认的 `deferToChild` 会让 `CustomPaint` 之外的透明区域
-        // （九宫格四周 72vp 的留白）收不到事件，而官方是「在组件区域按下」
-        // 就进入输入状态，四周留白也算组件区域。
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,
-        onPointerDown: _onPointerDown,
-        onPointerMove: _onPointerMove,
-        onPointerUp: _onPointerUp,
-        onPointerCancel: _onPointerCancel,
-        child: CustomPaint(
-          size: Size.square(widget.size),
-          painter: _PatternLockPainter(
-            pattern: _pattern,
-            current: _current,
-            centers: <Offset>[for (int i = 0; i < 9; i++) _position(i)],
-            circleRadius: _circleRadius,
-            ringRadius: _ringRadius,
-            strokeWidth: _strokeWidth,
-            pathColor: path,
-            circleColor: circle,
-            ringColor: ring,
+        gestures: <Type, GestureRecognizerFactory>{
+          _AcceptImmediatelyRecognizer:
+              GestureRecognizerFactoryWithHandlers<
+                _AcceptImmediatelyRecognizer
+              >(
+                _AcceptImmediatelyRecognizer.new,
+                (_AcceptImmediatelyRecognizer instance) {},
+              ),
+        },
+        child: Listener(
+          // 原始指针事件：按下即判定命中，不等 `kTouchSlop`。`behavior` 必须是
+          // `opaque` —— 默认的 `deferToChild` 会让 `CustomPaint` 之外的透明区域
+          // （九宫格四周 72vp 的留白）收不到事件，而官方是「在组件区域按下」
+          // 就进入输入状态，四周留白也算组件区域。
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _onPointerDown,
+          onPointerMove: _onPointerMove,
+          onPointerUp: _onPointerUp,
+          onPointerCancel: _onPointerCancel,
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey(_pattern.length),
+            duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+            curve: OhosGeometry.easeOut,
+            tween: Tween(begin: _pattern.isEmpty ? 1.0 : 0.0, end: 1.0),
+            builder: (context, progress, _) => CustomPaint(
+              size: Size.square(widget.size),
+              painter: _PatternLockPainter(
+                pattern: List.of(_pattern),
+                progress: _error ? 1 : progress,
+                outline: theme.usesOutlines ? ohosStrokeWidth(context) : 0,
+                current: _current,
+                centers: <Offset>[for (int i = 0; i < 9; i++) _position(i)],
+                circleRadius: _circleRadius,
+                ringRadius: _ringRadius,
+                strokeWidth: _strokeWidth,
+                pathColor: path,
+                circleColor: circle,
+                ringColor: theme.usesOutlines ? circle : ring,
+              ),
+            ),
           ),
         ),
       ),
@@ -437,6 +463,8 @@ class _AcceptImmediatelyRecognizer extends OneSequenceGestureRecognizer {
 class _PatternLockPainter extends CustomPainter {
   const _PatternLockPainter({
     required this.pattern,
+    required this.progress,
+    required this.outline,
     required this.current,
     required this.centers,
     required this.circleRadius,
@@ -448,6 +476,8 @@ class _PatternLockPainter extends CustomPainter {
   });
 
   final List<int> pattern;
+  final double progress;
+  final double outline;
   final Offset? current;
   final List<Offset> centers;
   final double circleRadius;
@@ -481,7 +511,16 @@ class _PatternLockPainter extends CustomPainter {
     for (int i = 0; i < centers.length; i++) {
       final bool selected = pattern.contains(i);
       if (selected) {
-        canvas.drawCircle(centers[i], ringRadius, Paint()..color = ringColor);
+        final paint = Paint()..color = ringColor;
+        if (outline > 0) {
+          paint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = outline;
+        }
+        final radius = i == pattern.last
+            ? circleRadius + (ringRadius - circleRadius) * progress
+            : ringRadius;
+        canvas.drawCircle(centers[i], radius, paint);
       }
       canvas.drawCircle(centers[i], circleRadius, Paint()..color = circleColor);
     }
@@ -493,7 +532,9 @@ class _PatternLockPainter extends CustomPainter {
     // CustomPaint 不会因为尺寸变化而自动重绘，漏掉就会画旧几何。
     // List 用 listEquals 比内容 —— 引用比较在「同一个 list 被 mutate」
     // （pattern 的 add/clear）时永远判等，会漏刷新。
-    return oldDelegate.current != current ||
+    return oldDelegate.progress != progress ||
+        oldDelegate.outline != outline ||
+        oldDelegate.current != current ||
         !listEquals(oldDelegate.pattern, pattern) ||
         !listEquals(oldDelegate.centers, centers) ||
         oldDelegate.circleRadius != circleRadius ||

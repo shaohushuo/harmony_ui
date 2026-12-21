@@ -300,7 +300,7 @@
 
 ## `lib/src/widgets/ohos_pattern_lock.dart`
 
-- `OhosPatternLock` | class | extends StatefulWidget | (key, required onCompleted, onError, errorPattern, size=288, circleRadius=6, pathStrokeWidth=12, pathColor, circleColor, activeCircleColor) | 1 forms | `lib/src/widgets/ohos_pattern_lock.dart:23`
+- `OhosPatternLock` | class | extends StatefulWidget | (key, required onCompleted, onError, onDotConnect, errorPattern, size=288, circleRadius=6, pathStrokeWidth=12, pathColor, circleColor, activeCircleColor) | 1 forms | `lib/src/widgets/ohos_pattern_lock.dart:25`
 
 ## `lib/src/widgets/ohos_picker.dart`
 

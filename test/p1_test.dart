@@ -463,4 +463,32 @@ void main() {
     }
     expect(calls, [2]);
   });
+
+  testWidgets('短边图案锁逐点反馈，取消不提交', (t) async {
+    final dots = <int>[];
+    final results = <List<int>>[];
+    await t.pumpWidget(
+      host(
+        SizedBox.square(
+          dimension: 160,
+          child: OhosPatternLock(
+            onCompleted: results.add,
+            onDotConnect: dots.add,
+          ),
+        ),
+      ),
+    );
+    final start =
+        t.getTopLeft(find.byType(OhosPatternLock)) + const Offset(40, 40);
+    final g = await t.startGesture(start);
+    await t.pump();
+    await g.moveTo(start + const Offset(40, 0));
+    await t.pump();
+    await g.moveTo(start);
+    await t.pump(const Duration(milliseconds: 40));
+    expect(dots, [0, 1]);
+    await g.cancel();
+    await t.pumpAndSettle();
+    expect(results, isEmpty);
+  });
 }

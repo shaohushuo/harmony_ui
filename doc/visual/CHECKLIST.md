@@ -85,11 +85,11 @@
 
 ### 图案锁 · patternlock · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/patternlock-0000001929853902) · [图 02](../reference/design/img/patternlock_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-patternlock) · [示例 L373](../reference/api/ts-basic-components-patternlock.md#L373) · [`OhosPatternLock`](../../lib/src/widgets/ohos_pattern_lock.dart#L23)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/patternlock-0000001929853902) · [图 02](../reference/design/img/patternlock_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-patternlock) · [示例 L373](../reference/api/ts-basic-components-patternlock.md#L373) · [`OhosPatternLock`](../../lib/src/widgets/ohos_pattern_lock.dart#L25)
 
 - **对照**　图 02 深色底上是亮点，旧实现固定深色且再次降透明度。
-- **本轮**　恢复常态点不透明度，根据主题绘制路径和圆点，保留显式颜色。
-- **待办**　激活圆环为即时绘制，缺点亮扩散过程。
+- **本轮**　恢复常态点不透明度，根据主题绘制路径和圆点，保留显式颜色。 P1 · 对照图 02 与 onDotConnect 示例。新增零基落点回调，最后一点扩散，墨屏画实线，系统取消清空且不提交。短边受限时命中区和图形同步缩放。
+- **待办**　短边缩放后仍需实机评估小触点的容错与快速扫过时的采样密度。
 - **验收**　按落点启动可中断动画，错误与复位清空残影，墨屏用实线或静态标记，补短边裁切验证。
 
 [浅色](current/light/patternlock.png) · [深色](current/dark/patternlock.png) · [墨屏](current/ink/patternlock.png) · [改前 light](before/light/patternlock.png) · [改前 dark](before/dark/patternlock.png) · [改前 ink](before/ink/patternlock.png)
