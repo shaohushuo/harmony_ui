@@ -252,11 +252,11 @@
 
 ### 操作块 · chips · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/chips-0000001929842624) · [图 02](../reference/design/img/chips_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chip) · [示例 L312](../reference/api/ohos-arkui-advanced-Chip.md#L312) · [`OhosChip`](../../lib/src/widgets/ohos_chip.dart#L21) · [chip.ets](../reference/source/chip.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/chips-0000001929842624) · [图 02](../reference/design/img/chips_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chip) · [示例 L312](../reference/api/ohos-arkui-advanced-Chip.md#L312) · [`OhosChip`](../../lib/src/widgets/ohos_chip.dart#L22) · [chip.ets](../reference/source/chip.ets)
 
 - **对照**　图 02 有带图标的实底操作块，本例是可关闭的浅底操作块，已有前后缀与颜色配置。
-- **本轮**　保留调用方颜色配置。
-- **待办**　筛选展开态、浮动光感需组合，缺内建筛选联动。
+- **本轮**　保留调用方颜色配置。 P2 · 按图 02 和 Chip 示例保留前后缀，增加受控展开回调与旋转箭头，长标签单行省略，主操作和展开回调互斥。
+- **待办**　筛选菜单内容与关闭同步由宿主控制，悬浮样式仍需组合。
 - **验收**　增加与菜单配套的筛选示例，验证二次点按收起、删除不误触主操作、长标签省略。
 
 [浅色](current/light/chips.png) · [深色](current/dark/chips.png) · [墨屏](current/ink/chips.png)

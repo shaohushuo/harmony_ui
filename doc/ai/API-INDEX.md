@@ -134,7 +134,7 @@
 
 ## `lib/src/widgets/ohos_chip.dart`
 
-- `OhosChip` | class | extends StatelessWidget | (key, required label, onPressed, selected=false, icon, selectedIcon, suffixIcon, suffixSelectedIcon, allowClose=false, onClose, selectedColor, size=OhosChipSize.normal, backgroundColor, activatedBackgroundColor, +4) | 7 forms | `lib/src/widgets/ohos_chip.dart:21`
+- `OhosChip` | class | extends StatelessWidget | (key, required label, onPressed, selected=false, icon, selectedIcon, suffixIcon, suffixSelectedIcon, allowClose=false, expanded=false, onExpansionChanged, onClose, selectedColor, size=OhosChipSize.normal, +6) | 7 forms | `lib/src/widgets/ohos_chip.dart:22`
 
 ## `lib/src/widgets/ohos_chip_group.dart`
 

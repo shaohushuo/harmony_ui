@@ -179,4 +179,28 @@ void main() {
       expect(calls, enabled ? [false] : <bool>[]);
     }
   });
+
+  testWidgets('长标签筛选操作块二次点击收起', (t) async {
+    var open = false;
+    await t.pumpWidget(
+      host(
+        StatefulBuilder(
+          builder: (context, set) => SizedBox(
+            width: 130,
+            child: OhosChip(
+              label: Text('筛选' * 18),
+              expanded: open,
+              onExpansionChanged: (v) => set(() => open = v),
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final target in [true, false]) {
+      await t.tap(find.byType(OhosChip));
+      await t.pumpAndSettle();
+      expect(open, target);
+      expect(t.takeException(), isNull);
+    }
+  });
 }

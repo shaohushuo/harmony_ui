@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_chip_metrics.dart';
+import '../theme/ohos_geometry.dart';
 import '../theme/ohos_contrast.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
@@ -29,6 +30,8 @@ class OhosChip extends StatelessWidget {
     this.suffixIcon,
     this.suffixSelectedIcon,
     this.allowClose = false,
+    this.expanded = false,
+    this.onExpansionChanged,
     this.onClose,
     this.selectedColor,
     this.size = OhosChipSize.normal,
@@ -87,6 +90,12 @@ class OhosChip extends StatelessWidget {
   /// the standalone default would make every existing chip grow a × on upgrade
   /// (a silent visual break, and a dead one when [onClose] is null). Opt in.
   final bool allowClose;
+
+  /// 筛选型操作块由宿主控制展开状态，可与菜单或内联筛选面板绑定。
+  final bool expanded;
+
+  /// 提供时点击主区域只切换展开状态，不重复调用 onPressed。
+  final ValueChanged<bool>? onExpansionChanged;
 
   /// Called after the close button is tapped.
   ///
@@ -160,7 +169,7 @@ class OhosChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final OhosChipMetrics metrics = OhosChipMetrics.of(size);
-    final bool enabled = onPressed != null;
+    final bool enabled = onPressed != null || onExpansionChanged != null;
     final OhosVisualPolicy policy = theme.policy;
     // 12% 的选中底活不过 16 级灰阶：策略会把它判成透明，这时改走
     // 「反白实底」—— 与 tabs / toolbar 同一条 `selectionMark` 约定。
@@ -206,7 +215,13 @@ class OhosChip extends StatelessWidget {
     // 的默认行为（不传就沿用常态表现）。
     final Widget? leading = selected ? (selectedIcon ?? icon) : icon;
     // 后缀同样双态：官方 `suffixSymbol.normal` / `.activated` 是两个图形。
-    final Widget? trailing = selected
+    final Widget? trailing = onExpansionChanged != null
+        ? AnimatedRotation(
+            turns: expanded ? 0.5 : 0,
+            duration: policy.scaleMotion(OhosGeometry.durationShort),
+            child: const Icon(Icons.expand_more),
+          )
+        : selected
         ? (suffixSelectedIcon ?? suffixIcon)
         : suffixIcon;
     // 官方字重：`chip_text_font_weight = 400`、`chip_activated_text_font_weight
@@ -228,7 +243,9 @@ class OhosChip extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: OhosPressFeedback(
-          onTap: enabled ? onPressed : null,
+          onTap: onExpansionChanged != null
+              ? () => onExpansionChanged!(!expanded)
+              : onPressed,
           borderRadius: radius,
           child: SizedBox(
             // 高度由令牌钉死（36 / 28），不靠 padding + 字阶撑出来：
@@ -254,21 +271,25 @@ class OhosChip extends StatelessWidget {
                     ),
                     SizedBox(width: metrics.iconGap),
                   ],
-                  DefaultTextStyle.merge(
-                    style:
-                        (theme.typography.labelMedium ??
-                                TextStyle(fontSize: fontSize))
-                            .copyWith(
-                              color: labelFg,
-                              fontSize: fontSize,
-                              fontWeight: weight,
-                              // 两个分支都显式给 fontFamily：`merge` 只覆盖非
-                              // null 字段，写 null 等于把祖先的家族放行下来。
-                              fontFamily:
-                                  labelFontFamily ??
-                                  theme.typography.fontFamily,
-                            ),
-                    child: label,
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          (theme.typography.labelMedium ??
+                                  TextStyle(fontSize: fontSize))
+                              .copyWith(
+                                color: labelFg,
+                                fontSize: fontSize,
+                                fontWeight: weight,
+                                // 两个分支都显式给 fontFamily：`merge` 只覆盖非
+                                // null 字段，写 null 等于把祖先的家族放行下来。
+                                fontFamily:
+                                    labelFontFamily ??
+                                    theme.typography.fontFamily,
+                              ),
+                      child: label,
+                    ),
                   ),
                   // 后缀优先级与 ArkUI 一致：自己给的后缀图标压过内置关闭按钮。
                   // `chip.ets` 的 `hasSuffix()` / `isNeedShowCloseIconMargin()`
