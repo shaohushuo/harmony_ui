@@ -76,7 +76,7 @@
 
 - `OhosIndexerMetrics` | class | () | `lib/src/widgets/ohos_alphabet_indexer.dart:15`
 - `OhosIndexerAlign` | enum | {left, right, start, end} | `lib/src/widgets/ohos_alphabet_indexer.dart:45`
-- `OhosAlphabetIndexer` | class | extends StatefulWidget | (key, required indexer, required onSelected, size=const Size(24, 360), selectedIndex, onSelectEnd, showMagnifier=true, magnifierBuilder, textColor, selectedColor, selectedBackgroundColor, alignStyle=OhosIndexerAlign.end, showPopupBubble=false, popupColor, +2) | 1 forms | `lib/src/widgets/ohos_alphabet_indexer.dart:68`
+- `OhosAlphabetIndexer` | class | extends StatefulWidget | (key, required indexer, required onSelected, size=const Size(24, 360), selectedIndex, onSelectEnd, showMagnifier=true, magnifierBuilder, textColor, selectedColor, selectedBackgroundColor, alignStyle=OhosIndexerAlign.end, showPopupBubble=false, popupColor, +3) | 1 forms | `lib/src/widgets/ohos_alphabet_indexer.dart:68`
 
 ## `lib/src/widgets/ohos_app_bar.dart`
 

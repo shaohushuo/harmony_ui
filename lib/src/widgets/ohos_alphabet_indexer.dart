@@ -82,6 +82,7 @@ class OhosAlphabetIndexer extends StatefulWidget {
     this.showPopupBubble = false,
     this.popupColor,
     this.itemSize,
+    this.autoCollapse = false,
     this.padding = const EdgeInsets.all(OhosIndexerMetrics.padding),
   });
 
@@ -188,6 +189,9 @@ class OhosAlphabetIndexer extends StatefulWidget {
   /// 在 360vp 高的条上每格只有 13vp。宽度方向夹到「条宽 − 左右 padding」。
   final double? itemSize;
 
+  /// 短屏把中间索引分组，每组可按触摸位置连续选取原始字母。
+  final bool autoCollapse;
+
   /// 索引条内边距（官方默认 4vp）。
   final EdgeInsets padding;
 
@@ -278,11 +282,11 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
     }
   }
 
-  void _startDrag(DragStartDetails details, double slot) {
+  void _startDrag(DragStartDetails details, double slot, double dy) {
     _dragging = true;
     // 越过 slop 的位置往往已经不是落指那一点：先按当前位置更新一次，泡泡
     // 才不会先闪一个上一个字母。
-    _selectAt(details.localPosition.dy, slot);
+    _selectAt(dy, slot);
     _showMagnifier(details.globalPosition);
   }
 
@@ -540,14 +544,40 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
         // 锁死 16 会让「5 个字母、160vp 高」的条只画 80vp 高、下面留白。
         // 想严格对齐官方方形索引项：传 `itemSize: OhosIndexerMetrics.itemSize`。
         final double? cap = widget.itemSize;
+        final preferred = cap != null && cap > 0 ? cap : 16.0;
+        final n = widget.autoCollapse && count > 3
+            ? (height / preferred).floor().clamp(3, count)
+            : count;
+        // 首尾独占一格。显示和命中共用同一组边界，组内按位置细分。
+        int boundary(int i) {
+          if (i == n) return count;
+          if (n == count || i == 0) return i;
+          return 1 + ((i - 1) * (count - 2) ~/ (n - 2));
+        }
+
+        int letter(int i) {
+          final start = boundary(i), end = boundary(i + 1);
+          if (_current >= start && _current < end) return _current;
+          return (start + end - 1) ~/ 2;
+        }
+
         final double slot = cap == null
-            ? height / count
-            : math.min(cap <= 0 ? height / count : cap, height / count);
+            ? height / n
+            : math.min(cap <= 0 ? height / n : cap, height / n);
         // 字号按槽位高度摊分：索引条高度小于 letters × 12vp 时（手机竖屏）
         // 原来 26 个字母会撑破 Column，出斑马线。系统字体放大（如 Mate 60 Pro
         // 默认 1.15）会把文字等比撑高，只按 vp 摊分还会溢出 27px —— 先把缩放
         // 折算回设计字号再取 95% 留余量。下限 1 而不是 5：槽位小到 5vp 以下时
         // 宁可字更小，也不要把 Column 撑破。
+        double map(double y) {
+          if (n == count || slot <= 0) return y;
+          final row = (y / slot).floor().clamp(0, n - 1);
+          final offset = (y / slot - row).clamp(0.0, .999999);
+          return (boundary(row) +
+                  offset * (boundary(row + 1) - boundary(row))) *
+              slot;
+        }
+
         final double scaled = MediaQuery.textScalerOf(context).scale(12);
         final double textScale = scaled <= 0 ? 1 : scaled / 12;
         final double fontSize = (slot / textScale * 0.95).clamp(1, 12);
@@ -563,25 +593,33 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
             // deferToChild 只认字形本身，点偏一点就漏给下层，拖动也起不了手。
             behavior: HitTestBehavior.opaque,
             onTapDown: (TapDownDetails d) =>
-                _selectAt(d.localPosition.dy, slot, force: true),
+                _selectAt(map(d.localPosition.dy), slot, force: true),
             // tap 也要有收尾：`onSelected` 是过程（落指即报），`onSelectEnd`
             // 是结果（抬手一次），两者并存调用方才会只订阅一个通道。
             onTapUp: (TapUpDetails _) => _selectEnd(),
             onVerticalDragUpdate: (DragUpdateDetails d) {
-              _selectAt(d.localPosition.dy, slot);
+              _selectAt(map(d.localPosition.dy), slot);
               _updateMagnifier(d.globalPosition);
             },
-            onVerticalDragStart: (DragStartDetails d) => _startDrag(d, slot),
+            onVerticalDragStart: (DragStartDetails d) =>
+                _startDrag(d, slot, map(d.localPosition.dy)),
             onVerticalDragEnd: (DragEndDetails _) => _finishDrag(),
             onVerticalDragCancel: _finishDrag,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                for (int i = 0; i < count; i++)
+                for (int i = 0; i < n; i++)
                   SizedBox(
                     height: slot,
                     child: Center(
-                      child: _letter(theme, base, i, fontSize, dot, paint),
+                      child: _letter(
+                        theme,
+                        base,
+                        letter(i),
+                        fontSize,
+                        dot,
+                        paint,
+                      ),
                     ),
                   ),
               ],

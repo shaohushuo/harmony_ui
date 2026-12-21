@@ -222,8 +222,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/alphabetindexer-0000001956975265) · [图 02](../reference/design/img/alphabetindexer_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-alphabet-indexer) · [示例 L679](../reference/api/ts-container-alphabet-indexer.md#L679) · [`OhosAlphabetIndexer`](../../lib/src/widgets/ohos_alphabet_indexer.dart#L68)
 
 - **对照**　右侧 D 高亮成立。图 02 还呈现滑动时的浮窗，本图只取静止态。
-- **本轮**　保留现有放大镜与气泡。
-- **待办**　短视口靠缩小字形容纳全部项，缺自动折叠的分组索引。
+- **本轮**　保留现有放大镜与气泡。 P2 · 按图 02、AlphabetIndexer autoCollapse 示例提供可选折叠，首尾独立、组内显示当前项，显示与命中使用同一边界。
+- **待办**　分组以中间字母代表，弹层的 3 秒驻留及快捷操作仍需补齐。
 - **验收**　按可用高度折叠，保留首尾与当前项。26 项短屏往返拖动时逐项核对弹字与落点。
 
 [浅色](current/light/alphabetindexer.png) · [深色](current/dark/alphabetindexer.png) · [墨屏](current/ink/alphabetindexer.png)

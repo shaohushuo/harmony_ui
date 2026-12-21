@@ -276,4 +276,27 @@ void main() {
     expect(taps, 0);
     expect(result, 1);
   });
+
+  testWidgets('字母表短屏折叠仍能遍历 26 个字母', (t) async {
+    final letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    final hits = <String>[];
+    await t.pumpWidget(
+      host(
+        OhosAlphabetIndexer(
+          indexer: letters,
+          size: const Size(24, 128),
+          autoCollapse: true,
+          onSelected: hits.add,
+        ),
+      ),
+    );
+    final rect = t.getRect(find.byType(OhosAlphabetIndexer));
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('Z'), findsOneWidget);
+    for (int y = 1; y < 128; y += 2) {
+      await t.tapAt(rect.topLeft + Offset(12, y.toDouble()));
+      await t.pump();
+    }
+    expect(hits.toSet().toList(), letters);
+  });
 }
