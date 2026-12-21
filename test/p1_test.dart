@@ -89,4 +89,37 @@ void main() {
     }
     expect(calls, [2, 3, 0]);
   });
+
+  testWidgets('开关中间帧混色，取消后恢复原色', (t) async {
+    await t.pumpWidget(
+      host(
+        OhosSwitch(
+          value: false,
+          size: const Size(100, 30),
+          activeColor: Colors.blue,
+          inactiveColor: Colors.black,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    final bar = find.byType(OhosSwitch);
+    Color? track() =>
+        (t
+                    .widget<AnimatedContainer>(
+                      find.descendant(
+                        of: bar,
+                        matching: find.byType(AnimatedContainer),
+                      ),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color;
+    final g = await t.startGesture(t.getCenter(bar) - const Offset(40, 0));
+    await g.moveBy(const Offset(40, 0));
+    await t.pump();
+    expect(track(), Color.lerp(Colors.black, Colors.blue, .5));
+    await g.cancel();
+    await t.pumpAndSettle();
+    expect(track(), Colors.black);
+  });
 }

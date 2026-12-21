@@ -198,10 +198,20 @@ class _OhosSwitchState extends State<OhosSwitch> {
     // （反白色）。本位参数 → style.pointColor → 主题的反白色 → 纯白兜底。
     final Color point =
         widget.pointColor ?? widget.style.pointColor ?? theme.onHighlightColor;
+    final progress = _drag ?? (widget.value ? 1.0 : 0.0);
+    // 手柄在轨道中部略微拉伸，两端恢复圆形。比例为 Flutter 近似。
+    final stretch =
+        policy.allowsGlow && !MediaQuery.disableAnimationsOf(context)
+        ? 0.14 * 4 * progress * (1 - progress)
+        : 0.0;
+    final duration = _drag != null || MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : policy.scaleMotion(OhosGeometry.durationShort);
     return Semantics(
       toggled: widget.value,
       enabled: enabled,
       child: OhosInteractionRegion(
+        focusPadding: 3,
         enabled: enabled,
         onActivate: enabled ? () => widget.onChanged!(!widget.value) : null,
         borderRadius: BorderRadius.circular(trackRadius),
@@ -238,14 +248,16 @@ class _OhosSwitchState extends State<OhosSwitch> {
                 ? () => _finish(commit: false)
                 : null,
             child: AnimatedContainer(
-              duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+              duration: duration,
               curve: OhosGeometry.spring,
               width: trackWidth,
               height: trackHeight,
               decoration: BoxDecoration(
                 color: choiceColor(
                   theme,
-                  widget.value ? active : inactive,
+                  _drag == null
+                      ? (widget.value ? active : inactive)
+                      : Color.lerp(inactive, active, progress)!,
                   enabled,
                 ),
                 borderRadius: BorderRadius.circular(trackRadius),
@@ -263,38 +275,40 @@ class _OhosSwitchState extends State<OhosSwitch> {
                     ),
               padding: EdgeInsets.all((trackHeight - thumb) / 2),
               child: AnimatedAlign(
-                duration: _drag != null
-                    ? Duration.zero
-                    : theme.policy.scaleMotion(OhosGeometry.durationShort),
+                duration: duration,
                 curve: OhosGeometry.spring,
                 alignment: _drag != null
                     ? Alignment(_drag! * 2 - 1, 0)
                     : widget.value
                     ? Alignment.centerRight
                     : Alignment.centerLeft,
-                child: Container(
-                  width: thumb,
-                  height: thumb,
-                  decoration: BoxDecoration(
-                    color: point,
-                    shape: BoxShape.circle,
-                    // 白滑块贴在白页面上等于没有滑块，靠描边读出来
-                    border: outlineWidth == null
-                        ? null
-                        : Border.all(
-                            color: lineColor,
-                            width: ohosStrokeWidth(context, outlineWidth),
-                          ),
-                    // 阴影在墨水屏上不存在，别占一层刷新
-                    boxShadow: policy.allowsShadow
-                        ? const <BoxShadow>[
-                            BoxShadow(
-                              color: Color(0x33000000),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
+                child: Transform.scale(
+                  scaleX: 1 + stretch,
+                  scaleY: 1 - stretch / 3,
+                  child: Container(
+                    width: thumb,
+                    height: thumb,
+                    decoration: BoxDecoration(
+                      color: point,
+                      shape: BoxShape.circle,
+                      // 白滑块贴在白页面上等于没有滑块，靠描边读出来
+                      border: outlineWidth == null
+                          ? null
+                          : Border.all(
+                              color: lineColor,
+                              width: ohosStrokeWidth(context, outlineWidth),
                             ),
-                          ]
-                        : null,
+                      // 阴影在墨水屏上不存在，别占一层刷新
+                      boxShadow: policy.allowsShadow
+                          ? const <BoxShadow>[
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                blurRadius: 4,
+                                offset: Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
                   ),
                 ),
               ),

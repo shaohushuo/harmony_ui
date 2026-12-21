@@ -209,8 +209,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toggleswitch-0000001956852745) · [图 02](../reference/design/img/toggleswitch_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle) · [示例 L243](../reference/api/ts-basic-components-toggle.md#L243) · [`OhosSwitch`](../../lib/src/widgets/ohos_switch.dart#L107)
 
 - **对照**　图 02 含禁用、焦点与按压。原关闭禁用色不变且只能点击。
-- **本轮**　补双向拖动、取消回退、禁用色和动效降级。
-- **待办**　缺焦点外环、光感手柄形变及原生速度曲线。
+- **本轮**　补双向拖动、取消回退、禁用色和动效降级。 P1 · 按图 02 补外焦点环，拖动时轨道颜色随手柄连续变化，中心段近似形变，关闭动效时不拉伸。
+- **待办**　曲线及光学折射仍需原生录帧标定。
 - **验收**　用不同长度的轨道测半程松手、系统取消与快速反向，录制手柄中心和轨道颜色随时间的变化。
 
 [浅色](current/light/toggleswitch.png) · [深色](current/dark/toggleswitch.png) · [墨屏](current/ink/toggleswitch.png) · [改前 light](before/light/toggleswitch.png) · [改前 dark](before/dark/toggleswitch.png)
