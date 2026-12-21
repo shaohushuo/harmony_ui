@@ -235,9 +235,11 @@ Future<void> _showPanel({
               padding: EdgeInsets.only(bottom: keyboard),
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: SizedBox(
-                  width: panelWidth,
-                  height: room,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints.tightFor(
+                    width: panelWidth,
+                    height: room,
+                  ),
                   child: _DetentPanel(
                     room: room,
                     heights: stops,
@@ -687,6 +689,7 @@ class _DetentPanelState extends State<_DetentPanel> {
   Widget build(BuildContext context) {
     final stops = widget.heights.map((h) => h / widget.room).toList();
     return DraggableScrollableSheet(
+      expand: false,
       controller: controller,
       initialChildSize: widget.initial / widget.room,
       minChildSize: stops.first,
