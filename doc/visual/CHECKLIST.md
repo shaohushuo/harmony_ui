@@ -143,8 +143,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/segmentbutton-0000001929853292) · [图 02](../reference/design/img/segmentbutton_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-segmentbutton) · [示例 L764](../reference/api/ohos-arkui-advanced-SegmentButton.md#L764) · [`OhosSegmentedButton`](../../lib/src/widgets/ohos_segmented_button.dart#L84) · [segmentbutton.ets](../reference/source/segmentbutton.ets)
 
 - **对照**　图 02 胶囊应紧凑且为实色，原样本撑满 184vp 高的空间，选中文字对比弱。
-- **本轮**　按内容收高，胶囊使用强调色，显式高度保留，动效走策略。
-- **待办**　缺横滑跟手的选中背板和连续跨段形变。
+- **本轮**　按内容收高，胶囊使用强调色，显式高度保留，动效走策略。 P1 · 对照 SegmentButton 单选示例及 PanGesture，背板跟手预览，松手一次提交，取消恢复，多选保持点选。
+- **待办**　跨段文字反色和非线性形变仍需逐帧比对。
 - **验收**　补可取消滑动，单选背板连续移动，多选保持独立。图文、纯图、纯字均检查 448vp 上限。
 
 [浅色](current/light/segmentbutton.png) · [深色](current/dark/segmentbutton.png) · [墨屏](current/ink/segmentbutton.png) · [改前 light](before/light/segmentbutton.png) · [改前 dark](before/dark/segmentbutton.png) · [改前 ink](before/ink/segmentbutton.png)

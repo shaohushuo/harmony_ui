@@ -188,7 +188,7 @@ class OhosSegmentedButton<T> extends StatelessWidget {
     final OhosVisualPolicy policy = theme.policy;
     final Set<T> selection = _currentSelection;
 
-    final Widget row = Row(
+    Widget row(double? position) => Row(
       // 官方 `Row({ space: 1 })`：段与段之间留 1vp，让相邻两段的圆角各自
       // 成立。留 0 的话两个 999 半径的圆角会贴在一起，接缝处出现一道
       // 凭空生成的「沙漏」暗线。
@@ -206,7 +206,10 @@ class OhosSegmentedButton<T> extends StatelessWidget {
                 segment: segments[i],
                 index: i,
                 count: segments.length,
-                isSelected: selection.contains(segments[i].value),
+                sliding: position != null,
+                isSelected: position == null
+                    ? selection.contains(segments[i].value)
+                    : position.round() == i,
               ),
             ),
           ),
@@ -230,7 +233,14 @@ class OhosSegmentedButton<T> extends StatelessWidget {
               )
             : null,
       ),
-      child: row,
+      child: isMultiple || !enabled || onSelected == null
+          ? row(null)
+          : _SlidingRow(
+              count: segments.length,
+              color: _fillColor(theme: theme, isSelected: true),
+              onCommit: (i) => _handleTap(segments[i].value),
+              builder: row,
+            ),
     );
 
     // 官方最大宽度 448vp（设计规范：「在更大屏幕上，按钮保持最大 448vp 的
@@ -283,6 +293,7 @@ class OhosSegmentedButton<T> extends StatelessWidget {
     required OhosSegment<T> segment,
     required int index,
     required int count,
+    required bool sliding,
     required bool isSelected,
   }) {
     final Color textColor = _textColor(theme: theme, isSelected: isSelected);
@@ -291,7 +302,9 @@ class OhosSegmentedButton<T> extends StatelessWidget {
         : segment.icon;
 
     return AnimatedContainer(
-      duration: policy.scaleMotion(OhosGeometry.durationShort),
+      duration: sliding
+          ? Duration.zero
+          : policy.scaleMotion(OhosGeometry.durationShort),
       curve: OhosGeometry.easeOut,
       alignment: height == null ? null : Alignment.center,
       padding: EdgeInsets.symmetric(
@@ -299,11 +312,13 @@ class OhosSegmentedButton<T> extends StatelessWidget {
         vertical: _itemVerticalPadding,
       ),
       decoration: BoxDecoration(
-        color: _fillColor(theme: theme, isSelected: isSelected),
+        color: sliding
+            ? Colors.transparent
+            : _fillColor(theme: theme, isSelected: isSelected),
         borderRadius: _itemRadius(index: index, count: count),
         // 彩屏选中段靠色差浮起，墨屏色差不存在 —— 与基底一样补 1px 实线，
         // 否则「选中」只剩字重 w400 → w500 这一档差别，远看等于没有。
-        border: theme.usesOutlines && isSelected
+        border: theme.usesOutlines && isSelected && !sliding
             ? Border.fromBorderSide(
                 ohosBorderSide(
                   context,
@@ -413,6 +428,103 @@ class _SegmentTapTarget extends StatelessWidget {
       borderRadius: BorderRadius.circular(OhosGeometry.radiusCapsule),
       pressedColor: theme.policy.tint(theme.textPrimaryColor, 0.06),
       child: child,
+    );
+  }
+}
+
+/// 单选时只预览拖动位置，松手才写入受控值。多选保持逐项切换。
+class _SlidingRow extends StatefulWidget {
+  const _SlidingRow({
+    required this.count,
+    required this.color,
+    required this.onCommit,
+    required this.builder,
+  });
+  final int count;
+  final Color color;
+  final ValueChanged<int> onCommit;
+  final Widget Function(double?) builder;
+  @override
+  State<_SlidingRow> createState() => _SlidingRowState();
+}
+
+class _SlidingRowState extends State<_SlidingRow> {
+  double? position;
+  void move(double x) {
+    final width = context.size!.width;
+    if (width <= 0) return;
+    final unit = Directionality.of(context) == TextDirection.rtl
+        ? 1 - x / width
+        : x / width;
+    final next = (unit * widget.count - .5).clamp(0.0, widget.count - 1.0);
+    final policy = OhosTheme.of(context).policy;
+    setState(
+      () => position =
+          policy.scaleMotion(OhosGeometry.durationShort) == Duration.zero
+          ? next.roundToDouble()
+          : next,
+    );
+  }
+
+  void cancel() {
+    if (position != null) setState(() => position = null);
+  }
+
+  @override
+  void didUpdateWidget(_SlidingRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.count != widget.count) position = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pos = position;
+    final theme = OhosTheme.of(context);
+    return Listener(
+      onPointerCancel: (_) => cancel(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragStart: (d) => move(d.localPosition.dx),
+        onHorizontalDragUpdate: (d) => move(d.localPosition.dx),
+        onHorizontalDragCancel: cancel,
+        onHorizontalDragEnd: (_) {
+          final index = position?.round();
+          cancel();
+          if (index != null) widget.onCommit(index);
+        },
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            if (pos != null)
+              Positioned.fill(
+                child: FractionallySizedBox(
+                  widthFactor: 1 / widget.count,
+                  alignment: AlignmentDirectional(
+                    pos * 2 / (widget.count - 1) - 1,
+                    0,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: widget.color,
+                      borderRadius: BorderRadius.circular(
+                        OhosGeometry.radiusCapsule,
+                      ),
+                      border: theme.usesOutlines
+                          ? Border.fromBorderSide(
+                              ohosBorderSide(context, theme.dividerColor),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            KeyedSubtree(
+              key: const ValueKey('segments'),
+              child: widget.builder(pos),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

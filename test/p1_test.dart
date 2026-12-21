@@ -122,4 +122,33 @@ void main() {
     await t.pumpAndSettle();
     expect(track(), Colors.black);
   });
+
+  testWidgets('分段拖动只预览，取消不提交', (t) async {
+    final changes = <int>[];
+    await t.pumpWidget(
+      host(
+        OhosSegmentedButton<int>(
+          segments: [
+            for (int i = 0; i < 3; i++) OhosSegment(value: i, label: '项$i'),
+          ],
+          selected: 0,
+          onSelected: changes.add,
+        ),
+      ),
+    );
+    for (final cancel in [true, false]) {
+      final g = await t.startGesture(t.getCenter(find.text('项0')));
+      await g.moveTo(t.getCenter(find.text('项2')));
+      await t.pump();
+      expect(find.byType(FractionallySizedBox), findsOneWidget);
+      expect(changes, isEmpty);
+      if (cancel) {
+        await g.cancel();
+      } else {
+        await g.up();
+      }
+      await t.pumpAndSettle();
+    }
+    expect(changes, [2]);
+  });
 }
