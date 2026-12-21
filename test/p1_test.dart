@@ -280,4 +280,36 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('下载中'), findsNothing);
   });
+
+  testWidgets('右侧子菜单翻向，返回保留父层，选择仅返回叶子', (t) async {
+    await t.pumpWidget(host(const Text('菜单入口')));
+    final result = showOhosMenu<int>(
+      context: t.element(find.text('菜单入口')),
+      position: const RelativeRect.fromLTRB(550, 100, 20, 500),
+      items: const [
+        OhosMenuItem(
+          label: '编辑',
+          value: 0,
+          children: [OhosMenuItem(label: '复制', value: 7)],
+        ),
+      ],
+    );
+    await t.pumpAndSettle();
+    for (int i = 0; i < 2; i++) {
+      await t.tap(find.text('编辑'));
+      await t.pumpAndSettle();
+      expect(
+        t.getCenter(find.text('复制')).dx,
+        lessThan(t.getCenter(find.text('编辑')).dx),
+      );
+      if (i == 0) {
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
+    }
+    await t.tap(find.text('复制'));
+    await t.pumpAndSettle();
+    expect(await result, 7);
+    expect(find.text('编辑'), findsNothing);
+  });
 }

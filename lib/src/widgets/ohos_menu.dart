@@ -212,44 +212,47 @@ Future<T?> showOhosMenu<T>({
               indent: OhosMenuMetrics.contentPaddingHorizontal,
               endIndent: OhosMenuMetrics.contentPaddingHorizontal,
             ),
-          PopupMenuItem<T>(
-            value: item.value,
-            enabled: item.enabled,
-            // 左右 16vp 是设计稿规格；不吃框架默认（实测 12，会把内容挤窄）。
-            padding: const EdgeInsets.symmetric(
-              horizontal: OhosMenuMetrics.contentPaddingHorizontal,
-              vertical: OhosMenuMetrics.contentPaddingVertical,
-            ),
-            child: Row(
-              children: <Widget>[
-                if (item.icon != null) ...<Widget>[
-                  Icon(
-                    item.icon,
-                    size: 18,
-                    color: item.danger
-                        ? theme.dangerColor
-                        : theme.textSecondaryColor,
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                // 菜单宽度是固定的（手机 224vp），条目文案长度不可控 —— 必须
-                // 省略号收尾。裸 `Text` 会 `RenderFlex overflowed`，而且溢出
-                // 是 4vp 级的，肉眼几乎看不出来，只有断言能抓住。
-                Expanded(
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.bodyMedium?.copyWith(
+          if (item.children.isNotEmpty)
+            _Branch<T>(item: item, theme: theme)
+          else
+            PopupMenuItem<T>(
+              value: item.value,
+              enabled: item.enabled,
+              // 左右 16vp 是设计稿规格；不吃框架默认（实测 12，会把内容挤窄）。
+              padding: const EdgeInsets.symmetric(
+                horizontal: OhosMenuMetrics.contentPaddingHorizontal,
+                vertical: OhosMenuMetrics.contentPaddingVertical,
+              ),
+              child: Row(
+                children: <Widget>[
+                  if (item.icon != null) ...<Widget>[
+                    Icon(
+                      item.icon,
+                      size: 18,
                       color: item.danger
                           ? theme.dangerColor
-                          : theme.textPrimaryColor,
+                          : theme.textSecondaryColor,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  // 菜单宽度是固定的（手机 224vp），条目文案长度不可控 —— 必须
+                  // 省略号收尾。裸 `Text` 会 `RenderFlex overflowed`，而且溢出
+                  // 是 4vp 级的，肉眼几乎看不出来，只有断言能抓住。
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.bodyMedium?.copyWith(
+                        color: item.danger
+                            ? theme.dangerColor
+                            : theme.textPrimaryColor,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
     ],
   );
@@ -283,11 +286,15 @@ class OhosMenuItem<T> {
     required this.value,
     this.icon,
     this.danger = false,
+    this.children = const [],
     this.enabled = true,
   });
 
   /// Display label.
   final String label;
+
+  /// 列表菜单的下一级选项。返回叶子值，返回键只关闭当前一级。
+  final List<OhosMenuItem<T>> children;
 
   /// Value returned when the item is selected.
   final T value;
@@ -300,4 +307,75 @@ class OhosMenuItem<T> {
 
   /// When false the item cannot be selected.
   final bool enabled;
+}
+
+class _Branch<T> extends PopupMenuItem<T> {
+  _Branch({required this.item, required OhosThemeData theme})
+    : super(
+        enabled: item.enabled,
+        child: Row(
+          children: [
+            if (item.icon != null) ...[
+              Icon(item.icon, size: 18, color: theme.textSecondaryColor),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.typography.bodyMedium?.copyWith(
+                  color: theme.textPrimaryColor,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: theme.textSecondaryColor,
+            ),
+          ],
+        ),
+      );
+  final OhosMenuItem<T> item;
+  @override
+  PopupMenuItemState<T, _Branch<T>> createState() => _BranchState<T>();
+}
+
+class _BranchState<T> extends PopupMenuItemState<T, _Branch<T>> {
+  bool opening = false;
+  @override
+  Future<void> handleTap() async {
+    if (opening) return;
+    final navigator = Navigator.of(context);
+    final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+    final rect = anchorRect(overlayAnchor(context), overlay);
+    if (rect == null) return;
+    opening = true;
+    try {
+      // 优先向阅读方向展开，临边改向另一侧，窄屏由路由夹回窗口。
+      const space = OhosMenuMetrics.mobileWidth + 8;
+      final right = overlay.size.width - rect.right;
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final left = rtl
+          ? rect.left >= space || right < rect.left
+          : right < space && rect.left > right;
+      final x = left ? rect.left - OhosMenuMetrics.mobileWidth : rect.right;
+      final result = await showOhosMenu<T>(
+        context: context,
+        items: widget.item.children,
+        position: RelativeRect.fromSize(
+          Rect.fromLTWH(x, rect.top, OhosMenuMetrics.mobileWidth, 0),
+          overlay.size,
+        ),
+      );
+      if (mounted &&
+          result != null &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        navigator.pop(result);
+      }
+    } finally {
+      opening = false;
+    }
+  }
 }

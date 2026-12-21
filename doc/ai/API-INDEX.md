@@ -265,7 +265,7 @@
 - `OhosMenuStyle` | enum | {list, grid} | `lib/src/widgets/ohos_menu.dart:9`
 - `OhosMenuMetrics` | class | () | `lib/src/widgets/ohos_menu.dart:12`
 - `showOhosMenu` | function | (required context, required items, position, style=OhosMenuStyle.list, anchor, width, minWidth) | ✓ | `lib/src/widgets/ohos_menu.dart:77`
-- `OhosMenuItem` | class | (required label, required value, icon, danger=false, enabled=true) | `lib/src/widgets/ohos_menu.dart:280`
+- `OhosMenuItem` | class | (required label, required value, icon, danger=false, children=const [], enabled=true) | `lib/src/widgets/ohos_menu.dart:283`
 
 ## `lib/src/widgets/ohos_mini_bar.dart`
 

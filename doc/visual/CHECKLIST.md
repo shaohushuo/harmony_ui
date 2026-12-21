@@ -77,8 +77,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/menu-0000001957001877) · [图 03](../reference/design/img/menu_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-menu) · [示例 L227](../reference/api/ts-basic-components-menu.md#L227) · [`showOhosMenu`](../../lib/src/widgets/ohos_menu.dart#L77)
 
 - **对照**　图 03 列表项之间有内缩分隔线，原列表菜单未画。
-- **本轮**　添加内缩项间线，首尾不加外线，网格保持原样。
-- **待办**　缺多级子菜单和长按预览，材质仍用弹层表面。
+- **本轮**　添加内缩项间线，首尾不加外线，网格保持原样。 P1 · 按多级菜单示例为列表项新增 children。子菜单优先向阅读方向展开，空间不足翻向，返回仅收起当前层，沿用弹出动效。
+- **待办**　网格子菜单和长按内容预览尚未接入。
 - **验收**　增加级联定位与返回栈。左右边缘自动翻向，键盘可逐级返回，选中后仅回调一次。
 
 [浅色](current/light/menu.png) · [深色](current/dark/menu.png) · [墨屏](current/ink/menu.png) · [改前 light](before/light/menu.png) · [改前 dark](before/dark/menu.png) · [改前 ink](before/ink/menu.png)
