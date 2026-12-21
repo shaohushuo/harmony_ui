@@ -324,9 +324,9 @@
 
 ## `lib/src/widgets/ohos_popup.dart`
 
-- `OhosPopupMetrics` | class | () | `lib/src/widgets/ohos_popup.dart:11`
-- `OhosPopupPlacement` | enum | {bottom, top} | `lib/src/widgets/ohos_popup.dart:60`
-- `showOhosPopup` | function | (required context, required content, required targetKey, duration=const Duration(seconds: 2), placement=OhosPopupPlacement.bottom, showArrow=true, maxWidth) | ✓ | `lib/src/widgets/ohos_popup.dart:92`
+- `OhosPopupMetrics` | class | () | `lib/src/widgets/ohos_popup.dart:12`
+- `OhosPopupPlacement` | enum | {bottom, top} | `lib/src/widgets/ohos_popup.dart:61`
+- `showOhosPopup` | function | (required context, required content, required targetKey, contentBuilder, dismissSignal, duration=const Duration(seconds: 2), placement=OhosPopupPlacement.bottom, showArrow=true, maxWidth) | ✓ | `lib/src/widgets/ohos_popup.dart:93`
 
 ## `lib/src/widgets/ohos_press_feedback.dart`
 

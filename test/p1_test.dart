@@ -312,4 +312,30 @@ void main() {
     expect(await result, 7);
     expect(find.text('编辑'), findsNothing);
   });
+
+  testWidgets('交互气泡可点，重复关闭与超时不会误删下个浮层', (t) async {
+    final key = GlobalKey();
+    int calls = 0;
+    await t.pumpWidget(host(Text('按钮', key: key)));
+    final closed = showOhosPopup(
+      context: key.currentContext!,
+      targetKey: key,
+      content: '提示',
+      contentBuilder: (c, dismiss) => TextButton(
+        onPressed: () {
+          calls++;
+          dismiss();
+          dismiss();
+        },
+        child: const Text('知道了'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('知道了'));
+    await t.pumpAndSettle();
+    await closed;
+    expect(calls, 1);
+    expect(find.text('知道了'), findsNothing);
+    await t.pump(const Duration(seconds: 3));
+  });
 }

@@ -96,11 +96,11 @@
 
 ### 气泡提示 · popup · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/popup-0000001956975269) · [图 02](../reference/design/img/popup_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-popup) · [示例 L362](../reference/api/ts-universal-attributes-popup.md#L362) · [`showOhosPopup`](../../lib/src/widgets/ohos_popup.dart#L92) · [popup.ets](../reference/source/popup.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/popup-0000001956975269) · [图 02](../reference/design/img/popup_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-popup) · [示例 L362](../reference/api/ts-universal-attributes-popup.md#L362) · [`showOhosPopup`](../../lib/src/widgets/ohos_popup.dart#L93) · [popup.ets](../reference/source/popup.ets)
 
 - **对照**　图 02 箭头指向锚点，原极窄气泡会挤占圆角。
-- **本轮**　宽度不足两个 20vp 圆角加 16vp 箭头时隐藏箭头。
-- **待办**　当前是不可操作的短文本提示，缺自定义内容、操作区及悬停触发。
+- **本轮**　宽度不足两个 20vp 圆角加 16vp 箭头时隐藏箭头。 P1 · 参照 bindPopup 操作型示例新增 contentBuilder 和幂等关闭回调。支持外部点按关闭、鼠标离开信号及按策略淡入，原文本仍可穿透。
+- **待办**　宿主负责悬停触发时机，未覆盖系统子窗口。
 - **验收**　分离交互型与提示型气泡。四角定位、键盘弹出、窄至 55vp、锚点卸载时无越界和残留。
 
 [浅色](current/light/popup.png) · [深色](current/dark/popup.png) · [墨屏](current/ink/popup.png)

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -93,6 +94,12 @@ Future<void> showOhosPopup({
   required BuildContext context,
   required String content,
   required GlobalKey targetKey,
+
+  /// 自定义交互区。第二个参数用于主动关闭，点击外部也会关闭。
+  Widget Function(BuildContext context, VoidCallback dismiss)? contentBuilder,
+
+  /// 可由宿主在鼠标离开或页面退出时触发。
+  Listenable? dismissSignal,
   Duration duration = const Duration(seconds: 2),
   OhosPopupPlacement placement = OhosPopupPlacement.bottom,
   bool showArrow = true,
@@ -102,13 +109,29 @@ Future<void> showOhosPopup({
   final OhosThemeData theme = OhosTheme.of(context);
   final surface = overlay.context.findRenderObject()! as RenderBox;
   final anchor = overlayAnchor(targetKey);
-  final entry = OverlayEntry(
+  final done = Completer<void>();
+  Timer? timer;
+  late final OverlayEntry entry;
+  void dismiss() {
+    if (done.isCompleted) return;
+    timer?.cancel();
+    dismissSignal?.removeListener(dismiss);
+    entry.remove();
+    entry.dispose();
+    done.complete();
+  }
+
+  entry = OverlayEntry(
     builder: (context) => Positioned.fill(
       child: IgnorePointer(
+        ignoring: contentBuilder == null,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final target = anchorRect(anchor, surface);
-            if (target == null) return const SizedBox.shrink();
+            if (target == null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => dismiss());
+              return const SizedBox.shrink();
+            }
             final insets =
                 MediaQuery.paddingOf(context) +
                 MediaQuery.viewInsetsOf(context);
@@ -138,7 +161,32 @@ Future<void> showOhosPopup({
             );
             return CustomSingleChildLayout(
               delegate: layout,
-              child: _PopupBody(content: content, theme: theme, layout: layout),
+              child: TweenAnimationBuilder<double>(
+                duration: theme.policy.scaleMotion(
+                  const Duration(milliseconds: 150),
+                ),
+                tween: Tween(begin: 0, end: 1),
+                builder: (_, value, child) =>
+                    Opacity(opacity: value, child: child),
+                child: _PopupBody(
+                  content: content,
+                  theme: theme,
+                  layout: layout,
+                  custom: contentBuilder == null
+                      ? null
+                      : TapRegion(
+                          onTapOutside: (_) => dismiss(),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: SingleChildScrollView(
+                              child: Builder(
+                                builder: (c) => contentBuilder(c, dismiss),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              ),
             );
           },
         ),
@@ -146,10 +194,9 @@ Future<void> showOhosPopup({
     ),
   );
   overlay.insert(entry);
-  return Future<void>.delayed(duration, () {
-    entry.remove();
-    entry.dispose();
-  });
+  dismissSignal?.addListener(dismiss);
+  timer = Timer(duration, dismiss);
+  return done.future;
 }
 
 /// 约束、定位与绘制共用 Overlay 局部坐标。上下各预留一条透明箭头带，
@@ -229,11 +276,13 @@ class _PopupLayout extends SingleChildLayoutDelegate {
 class _PopupBody extends StatelessWidget {
   const _PopupBody({
     required this.content,
+    this.custom,
     required this.theme,
     required this.layout,
   });
 
   final String content;
+  final Widget? custom;
   final OhosThemeData theme;
   final _PopupLayout layout;
 
@@ -261,20 +310,22 @@ class _PopupBody extends StatelessWidget {
                 ),
               ],
       ),
-      child: Text(
-        content,
-        overflow: TextOverflow.ellipsis,
-        softWrap: true,
-        // 这条提示挂在根 Overlay 上，没有 `Material` 祖先，
-        // `MaterialApp` 的兜底 `DefaultTextStyle` 会带来黄色双下划线与
-        // monospace 字体。`inherit: false` 断掉继承，字体族仍跟随主题。
-        style: (theme.typography.bodySmall ?? const TextStyle(fontSize: 14))
-            .copyWith(
-              color: theme.textPrimaryColor,
-              decoration: TextDecoration.none,
-              inherit: false,
-            ),
-      ),
+      child:
+          custom ??
+          Text(
+            content,
+            overflow: TextOverflow.ellipsis,
+            softWrap: true,
+            // 这条提示挂在根 Overlay 上，没有 `Material` 祖先，
+            // `MaterialApp` 的兜底 `DefaultTextStyle` 会带来黄色双下划线与
+            // monospace 字体。`inherit: false` 断掉继承，字体族仍跟随主题。
+            style: (theme.typography.bodySmall ?? const TextStyle(fontSize: 14))
+                .copyWith(
+                  color: theme.textPrimaryColor,
+                  decoration: TextDecoration.none,
+                  inherit: false,
+                ),
+          ),
     );
     if (layout.arrow == 0) return bubble;
     return CustomPaint(
