@@ -395,11 +395,11 @@
 
 ### 即时反馈 · toast · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648) · [图 02](../reference/design/img/toast_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction) · [示例 L346](../reference/api/hds-arkts-apis-uicontext-promptaction.md#L346) · [`showOhosToast`](../../lib/src/widgets/ohos_toast.dart#L80)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648) · [图 02](../reference/design/img/toast_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction) · [示例 L346](../reference/api/hds-arkts-apis-uicontext-promptaction.md#L346) · [`showOhosToast`](../../lib/src/widgets/ohos_toast.dart#L85)
 
 - **对照**　图 02 浅色悬浮提示，样本为深色短提示，底部留白可见。
-- **本轮**　保留现有纯色与灰阶表面。
-- **待办**　缺光感背板、入退场过渡和长文渐进缩字。
+- **本轮**　保留现有纯色与灰阶表面。 P2 · 对照图 02 和 showToast systemMaterial 示例增加可选材质，进退场在指定时长内完成，同一 Overlay 只保留最新提示，关闭时回收定时器。
+- **待办**　长文本沿用最多三行省略，逐级缩字与实机高对比度仍待核验。
 - **验收**　先做可切换表面与过渡，测连续提示、超长内容及横屏安全区，结束后 Overlay 无残留。
 
 [浅色](current/light/toast.png) · [深色](current/dark/toast.png) · [墨屏](current/ink/toast.png)

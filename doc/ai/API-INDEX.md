@@ -492,10 +492,10 @@
 
 ## `lib/src/widgets/ohos_toast.dart`
 
-- `OhosToastMetrics` | class | () | `lib/src/widgets/ohos_toast.dart:9`
-- `OhosToastPosition` | enum | {top, bottom, center} | `lib/src/widgets/ohos_toast.dart:62`
-- `showOhosToast` | function | (context, message, duration=const Duration(seconds: 2), OhosToastPosition position = OhosToastPosition.bottom, IconData? icon, }) | ✓ | `lib/src/widgets/ohos_toast.dart:80`
-- `OhosToast` | class | extends StatelessWidget | (key, required message, icon, maxWidth) | `lib/src/widgets/ohos_toast.dart:226`
+- `OhosToastMetrics` | class | () | `lib/src/widgets/ohos_toast.dart:14`
+- `OhosToastPosition` | enum | {top, bottom, center} | `lib/src/widgets/ohos_toast.dart:67`
+- `showOhosToast` | function | (context, message, duration=const Duration(seconds: 2), OhosToastPosition position = OhosToastPosition.bottom, IconData? icon, bool lightMaterial = false, }) | ✓ | `lib/src/widgets/ohos_toast.dart:85`
+- `OhosToast` | class | extends StatelessWidget | (key, required message, icon, maxWidth, lightMaterial=false) | `lib/src/widgets/ohos_toast.dart:274`
 
 ## `lib/src/widgets/ohos_toggle_button.dart`
 

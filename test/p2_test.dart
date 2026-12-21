@@ -231,4 +231,20 @@ void main() {
       expect(node.hasFocus, enabled);
     }
   });
+
+  testWidgets('连续提示替换并按总时长摘除', (t) async {
+    await t.pumpWidget(host(const Text('页面')));
+    final c = t.element(find.text('页面'));
+    showOhosToast(c, '旧消息');
+    await t.pump();
+    showOhosToast(c, '新消息', lightMaterial: true);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 420));
+    expect(find.text('旧消息'), findsNothing);
+    expect(find.text('新消息'), findsOneWidget);
+    expect(find.byType(OhosLightMaterial), findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    expect(find.byType(OhosToast), findsNothing);
+  });
 }

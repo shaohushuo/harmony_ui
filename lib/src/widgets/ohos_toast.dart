@@ -1,8 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_theme.dart';
+import '../theme/ohos_geometry.dart';
+import 'ohos_light_material.dart';
+
+final _dismissToast = Expando<VoidCallback>();
 
 /// 即时反馈的官方几何，出处分三层：设计规范《即时反馈》、系统资源表
 /// `float.json` 的 `ohos_toast_pattern` 一组、参考文档 `ShowToastOptions`。
@@ -83,25 +88,55 @@ void showOhosToast(
   Duration duration = const Duration(seconds: 2),
   OhosToastPosition position = OhosToastPosition.bottom,
   IconData? icon,
+  bool lightMaterial = false,
 }) {
   final OverlayState overlay = Overlay.of(context);
   final OhosThemeData theme = OhosTheme.of(context);
-  late final OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (BuildContext context) {
-      return _OhosToastOverlay(
-        message: message,
-        icon: icon,
-        theme: theme,
-        position: position,
-        onDismissed: () => entry.remove(),
-      );
-    },
+  _dismissToast[overlay]?.call();
+  final transition = theme.policy.scaleMotion(OhosGeometry.durationShort);
+  final fade = duration > transition * 2 ? transition : Duration.zero;
+  bool leaving = false;
+  final entry = OverlayEntry(
+    builder: (context) => OhosTheme(
+      data: theme,
+      child: TweenAnimationBuilder<double>(
+        duration: fade,
+        tween: Tween(
+          begin: fade == Duration.zero ? 1.0 : 0.0,
+          end: leaving ? 0.0 : 1.0,
+        ),
+        builder: (context, t, child) => Opacity(opacity: t, child: child),
+        child: _OhosToastOverlay(
+          message: message,
+          icon: icon,
+          theme: theme,
+          position: position,
+          lightMaterial: lightMaterial,
+        ),
+      ),
+    ),
   );
   overlay.insert(entry);
-  Future<void>.delayed(duration, () {
-    if (entry.mounted) entry.remove();
-  });
+  Timer? exit;
+  if (fade > Duration.zero) {
+    exit = Timer(duration - fade, () {
+      leaving = true;
+      if (entry.mounted) entry.markNeedsBuild();
+    });
+  }
+  late final Timer expiry;
+  void dismiss() {
+    expiry.cancel();
+    exit?.cancel();
+    _dismissToast[overlay] = null;
+    if (overlay.mounted) {
+      entry.remove();
+      entry.dispose();
+    }
+  }
+
+  expiry = Timer(duration, dismiss);
+  _dismissToast[overlay] = dismiss;
 }
 
 class _OhosToastOverlay extends StatelessWidget {
@@ -110,14 +145,14 @@ class _OhosToastOverlay extends StatelessWidget {
     required this.icon,
     required this.theme,
     required this.position,
-    required this.onDismissed,
+    required this.lightMaterial,
   });
 
   final String message;
   final IconData? icon;
   final OhosThemeData theme;
   final OhosToastPosition position;
-  final VoidCallback onDismissed;
+  final bool lightMaterial;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +181,12 @@ class _OhosToastOverlay extends StatelessWidget {
           child: IgnorePointer(
             // 浮层形态与页面内形态是**同一个组件**：两处的宽度上限、内边距、
             // 圆角都只有一份实现，不会各自漂移。
-            child: OhosToast(message: message, icon: icon, maxWidth: maxWidth),
+            child: OhosToast(
+              message: message,
+              icon: icon,
+              maxWidth: maxWidth,
+              lightMaterial: lightMaterial,
+            ),
           ),
         ),
       ),
@@ -158,11 +198,13 @@ class _OhosToastOverlay extends StatelessWidget {
 class _ToastSurface extends StatelessWidget {
   const _ToastSurface({
     required this.theme,
+    required this.lightMaterial,
     required this.icon,
     required this.message,
   });
 
   final OhosThemeData theme;
+  final bool lightMaterial;
   final IconData? icon;
   final String message;
 
@@ -176,15 +218,21 @@ class _ToastSurface extends StatelessWidget {
     // 问的是策略真正管的事 —— **这个颜色能否在你那块屏上原样表达**。彩屏
     // `quantize` 原样返回（相等），灰阶屏要合成到纸面并去饱和（必然不等）。
     const Color scrim = Color(0xE61A1A1A);
-    final bool floats = theme.policy.quantize(scrim) == scrim;
+    final bool floats = !lightMaterial && theme.policy.quantize(scrim) == scrim;
     // 托得住就白字压深底；托不住换实底 `cardColor`（浅纸上的白）配正文色。
     final Color textColor = floats ? Colors.white : theme.textPrimaryColor;
     return Container(
       padding: OhosToastMetrics.padding,
       decoration: BoxDecoration(
-        color: floats ? scrim : theme.cardColor,
+        color: lightMaterial
+            ? Colors.transparent
+            : floats
+            ? scrim
+            : theme.cardColor,
         borderRadius: BorderRadius.circular(OhosToastMetrics.radius),
-        border: floats ? null : Border.all(color: theme.dividerColor),
+        border: floats || lightMaterial
+            ? null
+            : Border.all(color: theme.dividerColor),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -224,7 +272,14 @@ class _ToastSurface extends StatelessWidget {
 /// 与浮层形态共用 [OhosToastMetrics]：宽度上限、内边距、圆角都一致，区别只在
 /// 「谁来摆位置」。
 class OhosToast extends StatelessWidget {
-  const OhosToast({super.key, required this.message, this.icon, this.maxWidth});
+  const OhosToast({
+    super.key,
+    required this.message,
+    this.icon,
+    this.maxWidth,
+    this.lightMaterial = false,
+  });
+  final bool lightMaterial;
 
   /// Message text.
   final String message;
@@ -240,6 +295,14 @@ class OhosToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = OhosTheme.of(context);
+    final light = lightMaterial && theme.policy.allowsBlur;
+    final surface = _ToastSurface(
+      theme: theme,
+      lightMaterial: light,
+      icon: icon,
+      message: message,
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth:
@@ -247,11 +310,13 @@ class OhosToast extends StatelessWidget {
             OhosToastMetrics.maxWidthFor(MediaQuery.sizeOf(context)),
         minHeight: OhosToastMetrics.minHeight,
       ),
-      child: _ToastSurface(
-        theme: OhosTheme.of(context),
-        icon: icon,
-        message: message,
-      ),
+      child: light
+          ? OhosLightMaterial(
+              borderRadius: BorderRadius.circular(OhosToastMetrics.radius),
+              showShadow: theme.policy.allowsShadow,
+              child: surface,
+            )
+          : surface,
     );
   }
 }
