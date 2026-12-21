@@ -119,14 +119,14 @@
 
 ## `lib/src/widgets/ohos_checkbox_group.dart`
 
-- `OhosSelectStatus` | enum | {all, part, none} | `lib/src/widgets/ohos_checkbox_group.dart:10`
-- `OhosCheckboxGroupResult` | class | (required names, required status, required total) | `lib/src/widgets/ohos_checkbox_group.dart:28`
-- `ohosSelectStatusOf` | function | (required allNames, required selected) | `lib/src/widgets/ohos_checkbox_group.dart:79`
-- `OhosCheckboxGroup` | class | extends StatelessWidget | (key, required selectedCount, required total, onChanged, activeColor, size=24, round=true) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox_group.dart:127`
-- `OhosCheckboxGroupController` | class | extends ChangeNotifier | (required allNames, selected) | ✓ | `lib/src/widgets/ohos_checkbox_group.dart:271`
-- `OhosCheckboxGroupScope` | class | (key, required controller, required child) | `lib/src/widgets/ohos_checkbox_group.dart:375`
-- `OhosCheckboxGroupHeader` | class | extends StatelessWidget | (key, required title, controller, enabled=true, activeColor, size=24, round=true, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:403`
-- `OhosCheckboxGroupTile` | class | extends StatelessWidget | (key, required name, required title, controller, enabled=true, activeColor, size=24, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:471`
+- `OhosSelectStatus` | enum | {all, part, none} | `lib/src/widgets/ohos_checkbox_group.dart:11`
+- `OhosCheckboxGroupResult` | class | (required names, required status, required total) | `lib/src/widgets/ohos_checkbox_group.dart:29`
+- `ohosSelectStatusOf` | function | (required allNames, required selected) | `lib/src/widgets/ohos_checkbox_group.dart:80`
+- `OhosCheckboxGroup` | class | extends StatelessWidget | (key, required selectedCount, required total, onChanged, activeColor, size=24, round=true) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox_group.dart:128`
+- `OhosCheckboxGroupController` | class | extends ChangeNotifier | (required allNames, selected) | ✓ | `lib/src/widgets/ohos_checkbox_group.dart:284`
+- `OhosCheckboxGroupScope` | class | (key, required controller, required child) | `lib/src/widgets/ohos_checkbox_group.dart:388`
+- `OhosCheckboxGroupHeader` | class | extends StatelessWidget | (key, required title, controller, enabled=true, activeColor, size=24, round=true, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:416`
+- `OhosCheckboxGroupTile` | class | extends StatelessWidget | (key, required name, required title, controller, enabled=true, activeColor, size=24, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:484`
 
 ## `lib/src/widgets/ohos_chip.dart`
 

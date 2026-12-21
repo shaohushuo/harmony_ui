@@ -5,6 +5,7 @@ import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
 import 'ohos_checkbox.dart';
+import 'ohos_interaction_region.dart';
 
 /// 群组的选中状态，对应官方 `SelectStatus` 枚举。
 enum OhosSelectStatus {
@@ -204,41 +205,53 @@ class OhosCheckboxGroup extends StatelessWidget {
       // 听起来像没点过。
       mixed: partial,
       enabled: enabled,
-      child: GestureDetector(
-        onTap: enabled ? () => onChanged!(state != OhosSelectStatus.all) : null,
-        child: AnimatedContainer(
-          duration: OhosGeometry.durationShort,
-          curve: OhosGeometry.spring,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            // 与 OhosCheckbox 同一条规则：只有禁用态才铺那层 15% 灰底。
-            color: enabled && checked
-                ? active
-                : (enabled
-                      ? Colors.transparent
-                      : policy.tint(theme.textTertiaryColor, 0.15)),
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: checked && enabled
-                  ? active
-                  : policy.line(theme.textTertiaryColor, 0.5),
-              width: ohosStrokeWidth(context, 1.5),
-            ),
-          ),
-          child: checked
-              ? Icon(
-                  // 半选是一横，不是勾。16 级灰上「浅一点的勾」与勾分不开。
-                  partial ? Icons.remove_rounded : Icons.check_rounded,
-                  size: size * 0.72,
-                  // 与 OhosCheckbox 同一条规则：反白勾走 onHighlightColor
-                  // （对应 ohos_id_color_foreground_contrary），不写死白——
-                  // 自定义高亮色或非标准背景下，纯白会失去对比度。
-                  color: enabled
-                      ? theme.onHighlightColor
-                      : theme.textTertiaryColor,
-                )
+      child: OhosInteractionRegion(
+        // checkbox_focus_paint_padding
+        focusPadding: 3,
+        pressFeedback: true,
+        enabled: enabled,
+        borderRadius: BorderRadius.circular(radius),
+        onActivate: enabled
+            ? () => onChanged!(state != OhosSelectStatus.all)
+            : null,
+        child: GestureDetector(
+          onTap: enabled
+              ? () => onChanged!(state != OhosSelectStatus.all)
               : null,
+          child: AnimatedContainer(
+            duration: policy.scaleMotion(OhosGeometry.durationShort),
+            curve: OhosGeometry.spring,
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              // 与 OhosCheckbox 同一条规则：只有禁用态才铺那层 15% 灰底。
+              color: enabled && checked
+                  ? active
+                  : (enabled
+                        ? Colors.transparent
+                        : policy.tint(theme.textTertiaryColor, 0.15)),
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: checked && enabled
+                    ? active
+                    : policy.line(theme.textTertiaryColor, 0.5),
+                width: ohosStrokeWidth(context, 1.5),
+              ),
+            ),
+            child: checked
+                ? Icon(
+                    // 半选是一横，不是勾。16 级灰上「浅一点的勾」与勾分不开。
+                    partial ? Icons.remove_rounded : Icons.check_rounded,
+                    size: size * 0.72,
+                    // 与 OhosCheckbox 同一条规则：反白勾走 onHighlightColor
+                    // （对应 ohos_id_color_foreground_contrary），不写死白——
+                    // 自定义高亮色或非标准背景下，纯白会失去对比度。
+                    color: enabled
+                        ? theme.onHighlightColor
+                        : theme.textTertiaryColor,
+                  )
+                : null,
+          ),
         ),
       ),
     );

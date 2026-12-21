@@ -28,6 +28,8 @@ class OhosInteractionRegion extends StatefulWidget {
     this.borderRadius,
     this.hoverColor,
     this.focusColor,
+    this.focusPadding = 0,
+    this.pressFeedback = false,
   });
 
   /// 被包裹的控件；它自己负责绘制与手势。
@@ -47,13 +49,31 @@ class OhosInteractionRegion extends StatefulWidget {
 
   /// 聚焦色；默认取主题 `interactiveFocusColor`。
   final Color? focusColor;
+  final double focusPadding;
+  final bool pressFeedback;
 
   @override
   State<OhosInteractionRegion> createState() => _OhosInteractionRegionState();
 }
 
 class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
+  int? _pressed;
   bool _hovered = false;
+
+  @override
+  void didUpdateWidget(OhosInteractionRegion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled) {
+      _pressed = null;
+      _hovered = false;
+      _focused = false;
+    }
+  }
+
+  void _release(PointerEvent event) {
+    if (_pressed == event.pointer) setState(() => _pressed = null);
+  }
+
   bool _focused = false;
 
   void _setHovered(bool value) {
@@ -83,7 +103,10 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
 
     final Color hover =
         widget.hoverColor ?? theme.interactiveHoverColor ?? Colors.transparent;
-    final Color hoverOverlay = theme.policy.tint(hover, hover.a);
+    final overlay = _pressed != null
+        ? (theme.interactivePressedColor ?? hover)
+        : hover;
+    final Color hoverOverlay = theme.policy.tint(overlay, overlay.a);
     final bool showHover = widget.enabled && hoverOverlay.a > 0;
 
     final Color focus =
@@ -110,14 +133,28 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
             : null,
         child: Stack(
           fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
           children: <Widget>[
-            widget.child,
+            if (widget.pressFeedback)
+              Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: widget.enabled
+                    ? (event) => setState(() => _pressed ??= event.pointer)
+                    : null,
+                onPointerCancel: _release,
+                onPointerUp: _release,
+                child: widget.child,
+              )
+            else
+              widget.child,
             if (showHover)
               Positioned.fill(
                 child: IgnorePointer(
                   child: AnimatedOpacity(
-                    opacity: _hovered ? 1 : 0,
-                    duration: OhosGeometry.durationPress,
+                    opacity: _hovered || _pressed != null ? 1 : 0,
+                    duration: theme.policy.scaleMotion(
+                      OhosGeometry.durationPress,
+                    ),
                     curve: OhosGeometry.easeOut,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -130,12 +167,17 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
               ),
             if (showFocus)
               Positioned.fill(
+                left: -widget.focusPadding,
+                top: -widget.focusPadding,
+                right: -widget.focusPadding,
+                bottom: -widget.focusPadding,
                 child: IgnorePointer(
                   child: CustomPaint(
                     painter: OhosFocusRingPainter(
                       color: focus,
                       gapColor: theme.cardColor,
-                      borderRadius: radius,
+                      borderRadius:
+                          radius + BorderRadius.circular(widget.focusPadding),
                       strokeWidth: ohosStrokeWidth(context, 2),
                     ),
                   ),

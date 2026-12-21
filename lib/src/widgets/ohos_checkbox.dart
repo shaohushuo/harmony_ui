@@ -137,6 +137,9 @@ class OhosCheckbox extends StatelessWidget {
       checked: value,
       enabled: enabled,
       child: OhosInteractionRegion(
+        // checkbox_focus_paint_padding
+        focusPadding: 3,
+        pressFeedback: true,
         enabled: enabled,
         onActivate: enabled ? () => onChanged!(!value) : null,
         borderRadius: shape == OhosCheckboxShape.circle

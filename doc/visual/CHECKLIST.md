@@ -22,8 +22,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/checkbox-0000001957012561) · [图 02](../reference/design/img/checkbox_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-checkbox) · [示例 L381](../reference/api/ts-basic-components-checkbox.md#L381) · [`OhosCheckbox`](../../lib/src/widgets/ohos_checkbox.dart#L83)
 
 - **对照**　图 02 的禁用已选仍保留蓝底白勾，原实现变成灰底灰勾。
-- **本轮**　恢复选中底色，彩屏禁用系数 0.4，墨屏降档，动效走策略。
-- **待办**　图示焦点外环与按下态缺少独立绘制。
+- **本轮**　恢复选中底色，彩屏禁用系数 0.4，墨屏降档，动效走策略。 P1 · 按图 02 和 checkbox_focus_paint_padding 将光圈外扩 3vp，加入按压与取消过渡，半选组支持空格。
+- **待办**　待真机验证焦点环对比度及宫格触控距离。
 - **验收**　复用焦点层，键盘遍历圆形、方形和组内半选，焦点环不改选区尺寸，空格只提交一次。
 
 [浅色](current/light/checkbox.png) · [深色](current/dark/checkbox.png) · [墨屏](current/ink/checkbox.png) · [改前 light](before/light/checkbox.png) · [改前 dark](before/dark/checkbox.png) · [改前 ink](before/ink/checkbox.png)
