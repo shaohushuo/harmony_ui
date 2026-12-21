@@ -105,6 +105,31 @@ enum OhosAppBarTitleAlignment {
 /// left, and [OhosAppBarTitleAlignment.start] flushes against whichever side
 /// the leading slot took.
 class OhosAppBar extends StatelessWidget implements PreferredSizeWidget {
+  /// 编辑标题栏，取消与确认共用原有插槽和键盘反馈。
+  factory OhosAppBar.editable({
+    Key? key,
+    required Widget title,
+    required VoidCallback onCancel,
+    VoidCallback? onSave,
+  }) {
+    return OhosAppBar(
+      key: key,
+      title: title,
+      leading: OhosIconButton(
+        icon: const Icon(Icons.close),
+        tooltip: '取消',
+        onPressed: onCancel,
+      ),
+      actions: [
+        OhosIconButton(
+          icon: const Icon(Icons.check),
+          tooltip: '确认',
+          onPressed: onSave,
+        ),
+      ],
+    );
+  }
+
   const OhosAppBar({
     super.key,
     this.title,
@@ -701,6 +726,154 @@ class _ScrollEffectBar extends StatelessWidget {
         }
       },
       child: child,
+    );
+  }
+}
+
+/// 对应 HdsNavigationTitleMode。高度不含系统安全区。
+enum OhosTitleMode { free, full, mini, modal }
+
+/// 放入 CustomScrollView.slivers，外层可用 SafeArea 处理系统栏。
+/// FREE 跟随内容滚动折叠，FULL 固定大标题，MODAL 保留 8vp 顶部间距。
+class OhosSliverAppBar extends StatelessWidget {
+  const OhosSliverAppBar({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.actions,
+    this.mode = OhosTitleMode.free,
+  });
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final List<Widget>? actions;
+  final OhosTitleMode mode;
+  @override
+  Widget build(BuildContext context) =>
+      SliverPersistentHeader(pinned: true, delegate: _TitleHeader(this));
+}
+
+class _TitleHeader extends SliverPersistentHeaderDelegate {
+  _TitleHeader(this.bar);
+  final OhosSliverAppBar bar;
+  bool get hasSubtitle => bar.subtitle?.isNotEmpty == true;
+  bool get modal => bar.mode == OhosTitleMode.modal;
+  @override
+  double get maxExtent => switch (bar.mode) {
+    OhosTitleMode.modal => hasSubtitle ? 80 : 64,
+    OhosTitleMode.mini => 56,
+    _ => hasSubtitle ? 138 : 112,
+  };
+  @override
+  double get minExtent => bar.mode == OhosTitleMode.free ? 56 : maxExtent;
+  @override
+  bool shouldRebuild(_TitleHeader oldDelegate) => bar != oldDelegate.bar;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final theme = OhosTheme.of(context);
+    final large =
+        bar.mode == OhosTitleMode.free || bar.mode == OhosTitleMode.full;
+    final t = bar.mode == OhosTitleMode.free
+        ? (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0)
+        : large
+        ? 0.0
+        : 1.0;
+    final reduced =
+        MediaQuery.disableAnimationsOf(context) ||
+        theme.policy.scaleMotion(const Duration(milliseconds: 200)) ==
+            Duration.zero;
+    final progress = reduced ? (t < .5 ? 0.0 : 1.0) : t;
+    final sub = Text(
+      bar.subtitle ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 14, color: theme.textSecondaryColor),
+    );
+    final compact = Text(
+      bar.title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    return ColoredBox(
+      color: theme.backgroundColor,
+      child: Stack(
+        children: [
+          Positioned(
+            top: modal ? 8 : 0,
+            left: 0,
+            right: 0,
+            child: OhosAppBar(
+              primary: false,
+              height: modal && hasSubtitle ? 72 : 56,
+              backgroundColor: theme.backgroundColor,
+              titleAlignment: OhosAppBarTitleAlignment.start,
+              leading: bar.leading,
+              actions: bar.actions,
+              title: ExcludeSemantics(
+                excluding: progress < .5,
+                child: Opacity(
+                  opacity: progress,
+                  child: modal && hasSubtitle
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(child: compact),
+                            Flexible(child: sub),
+                          ],
+                        )
+                      : compact,
+                ),
+              ),
+            ),
+          ),
+          if (large && progress < 1)
+            PositionedDirectional(
+              start: 16,
+              end: 16,
+              top: 56,
+              bottom: 0,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topLeft,
+                  minHeight: 0,
+                  maxHeight: maxExtent - 56,
+                  child: ExcludeSemantics(
+                    excluding: progress >= .5,
+                    child: Opacity(
+                      opacity: 1 - progress,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Flexible(
+                            flex: 2,
+                            child: Text(
+                              bar.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: theme.textPrimaryColor,
+                                fontSize: 32 - 12 * progress,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (hasSubtitle) Flexible(child: sub),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

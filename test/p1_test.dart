@@ -399,4 +399,44 @@ void main() {
     await t.tap(find.text('翻译'));
     expect(count, 1);
   });
+
+  testWidgets('大标题 138 到 56，回顶恢复，半模态保留 8vp', (t) async {
+    final c = ScrollController();
+    addTearDown(c.dispose);
+    for (final mode in [OhosTitleMode.free, OhosTitleMode.modal]) {
+      await t.pumpWidget(
+        host(
+          CustomScrollView(
+            controller: c,
+            slivers: [
+              OhosSliverAppBar(title: '设置', subtitle: '设备', mode: mode),
+              const SliverToBoxAdapter(child: SizedBox(height: 1500)),
+            ],
+          ),
+        ),
+      );
+      double h() => t
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(OhosSliverAppBar),
+                  matching: find.byType(ColoredBox),
+                )
+                .first,
+          )
+          .height;
+      expect(h(), mode == OhosTitleMode.free ? 138 : 80);
+      if (mode == OhosTitleMode.free) {
+        c.jumpTo(41);
+        await t.pump();
+        expect(h(), 97);
+        c.jumpTo(120);
+        await t.pump();
+        expect(h(), 56);
+        c.jumpTo(0);
+        await t.pump();
+        expect(h(), 138);
+      }
+    }
+  });
 }
