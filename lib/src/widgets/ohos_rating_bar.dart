@@ -90,7 +90,7 @@ class OhosRatingBar extends StatelessWidget {
   /// 单颗星的边长；null 时按 [indicator] 取 28 或 12。
   final double? starSize;
 
-  /// 已选中星的颜色；默认主题警告色。
+  /// 已选中星的颜色；默认取官方 rating_02 配图星体主色，墨屏按策略反相。
   final Color? activeColor;
 
   /// 未选中星的颜色；彩屏默认淡色实心星，墨屏保留空心轮廓。
@@ -157,7 +157,9 @@ class OhosRatingBar extends StatelessWidget {
             ? OhosRatingMetrics.indicatorStarSize
             : OhosRatingMetrics.starSize);
     final bool interactive = _interactive;
-    final Color active = activeColor ?? theme.warningColor;
+    // pattern.json 只提供 rating_icon_active_color 引用。此值为配图 sRGB 采样。
+    final Color active =
+        activeColor ?? theme.policy.litFill(const Color(0xfff9d500));
     final Color inactive =
         inactiveColor ??
         (theme.usesOutlines
@@ -197,7 +199,17 @@ class OhosRatingBar extends StatelessWidget {
           ),
       ],
     );
-    if (!interactive || count <= 0 || size <= 0) return stars;
+    if (count <= 0 || size <= 0) return stars;
+    if (!interactive) {
+      return Semantics(
+        value: '$normalized / $count',
+        excludeSemantics: true,
+        child: stars,
+      );
+    }
+    final step = stepSize < 0.1 ? OhosRatingMetrics.stepSize : stepSize;
+    final higher = _normalize(normalized + step);
+    final lower = _normalize(normalized - step);
     void update(double dx) {
       final x =
           (Directionality.of(context) == TextDirection.rtl
@@ -208,10 +220,18 @@ class OhosRatingBar extends StatelessWidget {
       _select(index + 1, x - index * size, size);
     }
 
-    return GestureDetector(
-      onHorizontalDragStart: (details) => update(details.localPosition.dx),
-      onHorizontalDragUpdate: (details) => update(details.localPosition.dx),
-      child: stars,
+    return Semantics(
+      excludeSemantics: true,
+      value: '$normalized / $count',
+      increasedValue: higher > normalized ? '$higher / $count' : null,
+      decreasedValue: lower < normalized ? '$lower / $count' : null,
+      onIncrease: higher > normalized ? () => onChanged!(higher) : null,
+      onDecrease: lower < normalized ? () => onChanged!(lower) : null,
+      child: GestureDetector(
+        onHorizontalDragStart: (details) => update(details.localPosition.dx),
+        onHorizontalDragUpdate: (details) => update(details.localPosition.dx),
+        child: stars,
+      ),
     );
   }
 }
@@ -271,10 +291,18 @@ class _Star extends StatelessWidget {
       // 图标外接框里的留白会漏给下层，触点略偏就变成「点了没反应」。
       behavior: HitTestBehavior.opaque,
       onTapUp: (TapUpDetails d) => onTapUp!(d.localPosition.dx),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Semantics(label: semanticLabel, child: star),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: fill > 0 ? 1.0 : 0.0),
+        duration: OhosTheme.of(
+          context,
+        ).policy.scaleMotion(const Duration(milliseconds: 160)),
+        builder: (_, v, child) =>
+            Transform.scale(scale: 1 + 0.32 * v * (1 - v), child: child),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Semantics(label: semanticLabel, child: star),
+        ),
       ),
     );
   }

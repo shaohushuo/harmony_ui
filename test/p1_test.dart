@@ -151,4 +151,28 @@ void main() {
     }
     expect(changes, [2]);
   });
+
+  testWidgets('评分 0.1 步进与反向布局', (t) async {
+    final values = <double>[];
+    await t.pumpWidget(
+      host(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: OhosRatingBar(
+            value: 2.3,
+            stepSize: 0.1,
+            onChanged: values.add,
+          ),
+        ),
+      ),
+    );
+    final bar = find.byType(OhosRatingBar);
+    final semantics = t.widget<Semantics>(
+      find.descendant(of: bar, matching: find.byType(Semantics)).first,
+    );
+    semantics.properties.onIncrease!();
+    semantics.properties.onDecrease!();
+    await t.tapAt(t.getRect(bar).centerRight - const Offset(4, 0));
+    expect(values, [2.4, 2.2, 0.2]);
+  });
 }

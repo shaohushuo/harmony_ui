@@ -132,8 +132,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/rating-0000001929853906) · [图 02](../reference/design/img/rating_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-rating) · [示例 L358](../reference/api/ts-basic-components-rating.md#L358) · [`OhosRatingBar`](../../lib/src/widgets/ohos_rating_bar.dart#L48)
 
 - **对照**　图 02 为黄色实星和浅色未选星，旧 3.5 星看起来像 4 星，未选为描边。
-- **本轮**　仅裁切前景，彩屏改浅色实星，补横向跟手评分和只读保护。
-- **待办**　当前仍用主题警告色和 Flutter 星形，未核实原生资源色值与星形路径。
+- **本轮**　仅裁切前景，彩屏改浅色实星，补横向跟手评分和只读保护。 P1 · 图 02 的实心星体主色采样为 sRGB F9D500，保留自定义与墨屏覆盖。合并读屏节点并按步长增减，点亮时轻微回弹。
+- **待办**　星形路径和原生动画时长仍为近似，采样色不是官方令牌。
 - **验收**　提取有出处的图形和颜色，验证整星、半星、0.1 步长、反向布局及滑出边界。
 
 [浅色](current/light/rating.png) · [深色](current/dark/rating.png) · [墨屏](current/ink/rating.png) · [改前 light](before/light/rating.png) · [改前 dark](before/dark/rating.png) · [改前 ink](before/ink/rating.png)

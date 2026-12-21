@@ -4178,7 +4178,7 @@ void main() {
       (w) =>
           w is Icon &&
           w.icon == Icons.star_rounded &&
-          (w.color == OhosThemeData.light().warningColor) == active,
+          (w.color == const Color(0xfff9d500)) == active,
     );
     testWidgets('拖过多颗星，展示态不响应', (tester) async {
       final changes = <double>[];
