@@ -272,30 +272,39 @@ class OhosSubheader extends StatelessWidget {
       padding: margin,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: _resolvedHeight),
-        child: Row(
-          // ArkUI 用 `Flex(alignItems: End)` + 左右各 8 的下边距，让内容贴着
-          // 行底：上方多出来的高度就是与上一区块的间距。居中会把这个间距
-          // 一分为二，看不出「这一段从哪开始」。
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Expanded(child: content),
-            if (loading)
-              const Padding(
-                padding: EdgeInsets.all(10),
-                child: OhosLoadingIndicator(size: 20),
-              )
-            else if (actions.isNotEmpty)
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+        child: LayoutBuilder(
+          builder: (context, c) => Row(
+            // ArkUI 用 `Flex(alignItems: End)` + 左右各 8 的下边距，让内容贴着
+            // 行底：上方多出来的高度就是与上一区块的间距。居中会把这个间距
+            // 一分为二，看不出「这一段从哪开始」。
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Expanded(child: content),
+              if (loading)
+                const Padding(
+                  padding: EdgeInsets.all(10),
+                  child: OhosLoadingIndicator(size: 20),
+                )
+              else if (actions.isNotEmpty)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: c.maxWidth / 2),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: actions,
+                    ),
+                  ),
+                )
+              else if (trailing != null) ...<Widget>[
+                const SizedBox(width: _contentMarginEnd),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: c.maxWidth / 2),
+                  child: _buildTrailing(theme),
                 ),
-              )
-            else if (trailing != null) ...<Widget>[
-              const SizedBox(width: _contentMarginEnd),
-              Flexible(child: _buildTrailing(theme)),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

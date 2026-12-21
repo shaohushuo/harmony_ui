@@ -371,4 +371,15 @@ void main() {
       expect(t.takeException(), isNull);
     }
   });
+  testWidgets('子标题短操作仍靠右', (t) async {
+    await t.pumpWidget(
+      host(
+        const SizedBox(
+          width: 320,
+          child: OhosSubheader(title: '最近', trailing: '更多'),
+        ),
+      ),
+    );
+    expect(t.getTopRight(find.text('更多')).dx, greaterThan(500));
+  });
 }
