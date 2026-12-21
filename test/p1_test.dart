@@ -175,4 +175,27 @@ void main() {
     await t.tapAt(t.getRect(bar).centerRight - const Offset(4, 0));
     expect(values, [2.4, 2.2, 0.2]);
   });
+
+  testWidgets('紧凑下拉在搜索框旁省空间并可选长项', (t) async {
+    int? result;
+    await t.pumpWidget(
+      host(
+        OhosSelect<int>(
+          compact: true,
+          options: [
+            const OhosSelectOption(value: 1, label: '年'),
+            OhosSelectOption(value: 2, label: '第二项' * 12),
+          ],
+          value: 1,
+          onChanged: (i) => result = i,
+        ),
+      ),
+    );
+    expect(t.getSize(find.byType(OhosSelect<int>)).width, lessThan(110));
+    await t.tap(find.text('年'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('第二项' * 12));
+    await t.pumpAndSettle();
+    expect(result, 2);
+  });
 }

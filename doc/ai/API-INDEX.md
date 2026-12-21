@@ -389,11 +389,11 @@
 
 ## `lib/src/widgets/ohos_select.dart`
 
-- `OhosSelectMenuAlign` | enum | {start, center, end} | `lib/src/widgets/ohos_select.dart:14`
-- `OhosSelectArrowPosition` | enum | {end, start} | `lib/src/widgets/ohos_select.dart:30`
-- `OhosSelectMetrics` | class | () | `lib/src/widgets/ohos_select.dart:39`
-- `OhosSelectOption` | class | (required label, required value, icon) | `lib/src/widgets/ohos_select.dart:68`
-- `OhosSelect` | class | extends StatelessWidget | (key, required options, required value, required onChanged, label, enabled=true, style=OhosButtonStyle.plain, selectedOptionBgColor, selectedOptionFontColor, optionBgColor, optionFontColor, showDefaultSelectedIcon=false, menuAlign=OhosSelectMenuAlign.start, arrowPosition=OhosSelectArrowPosition.end, +4) | 1 forms ⚠12 S | `lib/src/widgets/ohos_select.dart:112`
+- `OhosSelectMenuAlign` | enum | {start, center, end} | `lib/src/widgets/ohos_select.dart:15`
+- `OhosSelectArrowPosition` | enum | {end, start} | `lib/src/widgets/ohos_select.dart:31`
+- `OhosSelectMetrics` | class | () | `lib/src/widgets/ohos_select.dart:40`
+- `OhosSelectOption` | class | (required label, required value, icon) | `lib/src/widgets/ohos_select.dart:69`
+- `OhosSelect` | class | extends StatelessWidget | (key, required options, required value, required onChanged, label, enabled=true, style=OhosButtonStyle.plain, compact=false, selectedOptionBgColor, selectedOptionFontColor, optionBgColor, optionFontColor, showDefaultSelectedIcon=false, menuAlign=OhosSelectMenuAlign.start, +5) | 1 forms ⚠12 S | `lib/src/widgets/ohos_select.dart:102`
 
 ## `lib/src/widgets/ohos_selection_toolbar.dart`
 

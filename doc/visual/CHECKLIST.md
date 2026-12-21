@@ -151,11 +151,11 @@
 
 ### 下拉按钮 · select · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/select-0000001957001873) · [图 03](../reference/design/img/select_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-select) · [示例 L1228](../reference/api/ts-basic-components-select.md#L1228) · [`OhosSelect`](../../lib/src/widgets/ohos_select.dart#L112)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/select-0000001957001873) · [图 03](../reference/design/img/select_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-select) · [示例 L1228](../reference/api/ts-basic-components-select.md#L1228) · [`OhosSelect`](../../lib/src/widgets/ohos_select.dart#L102)
 
 - **对照**　图 03 箭头在文字后，原 END 仍显示在左侧，START 误改为朝上。
-- **本轮**　按阅读方向移动箭头，弹层与本地 Overlay 共用坐标，修正三种对齐。
-- **待办**　样本默认描边，配图为浅底紧凑形态。菜单仍用 Flutter 弹出路由。
+- **本轮**　按阅读方向移动箭头，弹层与本地 Overlay 共用坐标，修正三种对齐。 P1 · 增加 compact 浅底胶囊，保留默认样式。菜单重排时重新计算局部锚点，入退场遵守动效策略。
+- **待办**　菜单宽度取打开时的触发器宽度，仍需验证跨窗口移动及原生弹出轨迹。
 - **验收**　增加紧凑组合例，核对嵌套导航、左右阅读方向、超长项、开窗后旋转和菜单动效。
 
 [浅色](current/light/select.png) · [深色](current/dark/select.png) · [墨屏](current/ink/select.png) · [改前 light](before/light/select.png) · [改前 dark](before/dark/select.png) · [改前 ink](before/ink/select.png)

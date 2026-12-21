@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_button.dart';
+import 'ohos_press_feedback.dart';
 import 'overlay_anchor.dart';
 
 /// 下拉菜单相对触发按钮的对齐方式，对应官方 `MenuAlignType`（API 10+）。
@@ -97,18 +98,7 @@ class OhosSelectOption<T> {
 /// | 箭头位置 | **END** | 文档 `arrowPosition` 默认 `ArrowPosition.END` |
 /// | 默认选中图标 | **不显示** | 文档 `showDefaultSelectedIcon` 默认 `false` |
 ///
-/// 三处**有意偏离**：
-///
-/// 1. **[menuAlign] 是近似实现**。`showMenu` 的定位先于布局，拿不到菜单实际
-///    宽度，只能用按钮宽度推左边缘。`start` 是精确的，`center` / `end` 会
-///    偏半个菜单宽 —— 写成精确的对齐要绕开 `showMenu` 自己算，代价远大于
-///    收益（官方这三个档位在真机上的差别也很小）。
-/// 2. **分割线用 Flutter 的 `PopupMenuDivider`**，它只有颜色与高度，没有官方
-///    `DividerStyleOptions` 的 `startMargin` / `endMargin`。缩进差一两档，
-///    结构上补不了。
-/// 3. **[optionWidth] 的下限**取资源表的 136vp 而不是文档说的 56vp：56 是
-///    「属性失效的门槛」，136 是「菜单默认最小宽」，两个数在文档里分属不同
-///    句子。用 136 更接近真机观感。
+/// 默认菜单宽度跟随按钮，至少 136vp。显式 optionWidth 低于 56vp 时回落默认。
 class OhosSelect<T> extends StatelessWidget {
   const OhosSelect({
     super.key,
@@ -118,6 +108,7 @@ class OhosSelect<T> extends StatelessWidget {
     this.label,
     this.enabled = true,
     this.style = OhosButtonStyle.plain,
+    this.compact = false,
     this.selectedOptionBgColor,
     this.selectedOptionFontColor,
     this.optionBgColor,
@@ -145,6 +136,9 @@ class OhosSelect<T> extends StatelessWidget {
 
   /// When false the select is disabled.
   final bool enabled;
+
+  /// 在搜索框旁使用紧凑浅底胶囊，见 select_03。仅替换默认 plain 样式。
+  final bool compact;
 
   /// Emphasis style of the trigger button.
   final OhosButtonStyle style;
@@ -220,96 +214,139 @@ class OhosSelect<T> extends StatelessWidget {
 
     const triggerIcon = Icon(Icons.expand_more_rounded, size: 20);
 
-    return OhosButton(
-      onPressed: enabled
-          ? () async {
-              final T? result = await showMenu<T>(
-                context: context,
-                position: _menuPosition(context),
-                color: theme.popupColor,
-                elevation: policy.allowsShadow ? null : 0,
-                constraints: _menuConstraints(context),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    OhosSelectMetrics.popupRadius,
-                  ),
-                  // 墨水屏：下拉面板与页面同为纯白，阴影不存在 → 1px 实线
-                  side: theme.usesOutlines
-                      ? ohosBorderSide(
-                          context,
-                          theme.dividerColor,
-                          width: theme.outlineWidth,
-                        )
-                      : BorderSide.none,
-                ),
-                items: <PopupMenuEntry<T>>[
-                  for (
-                    int i = 0;
-                    i < options.length;
-                    i++
-                  ) ...<PopupMenuEntry<T>>[
-                    PopupMenuItem<T>(
-                      value: options[i].value,
-                      height: OhosSelectMetrics.optionMinHeight,
-                      padding: EdgeInsets.zero,
-                      child: _OptionRow(
-                        theme: theme,
-                        option: options[i],
-                        isSelected: options[i].value == value,
-                        background: options[i].value == value
-                            ? selectedBg
-                            : normalBg,
-                        foreground: options[i].value == value
-                            ? selectedFg
-                            : normalFg,
-                        // 勾必须与字色同源：墨屏上「白勾 + 白字」都压不住，
-                        // 「黑勾 + 黑字」才一致；写死品牌色会让勾在墨屏上消失。
-                        showCheck:
-                            options[i].value == value &&
-                            showDefaultSelectedIcon,
-                      ),
-                    ),
-                    // 分割线插在两项之间，最后一项后面不画 —— 与官方 `divider`
-                    // 「项间分隔」的语义一致，也不是上下边框。
-                    if (showDivider && i != options.length - 1)
-                      PopupMenuDivider(
-                        height: ohosStrokeWidth(
-                          context,
-                          OhosSelectMetrics.dividerWidthPx,
-                        ),
-                        color: dividerColor ?? OhosSelectMetrics.dividerColor,
-                      ),
-                  ],
-                ],
-              );
-              if (result != null) onChanged(result);
-            }
-          : null,
-      style: style,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 88, maxWidth: 200),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (arrowPosition == OhosSelectArrowPosition.start) ...[
-              triggerIcon,
-              const SizedBox(width: 8),
-            ],
-            Flexible(
-              child: Text(
-                label == null ? selected.label : '$label ${selected.label}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.start,
+    Future<void> open() async {
+      final overlay =
+          Navigator.of(context).overlay!.context.findRenderObject()!
+              as RenderBox;
+      final box = overlayAnchor(context);
+      final bounds = _menuConstraints(context);
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      RelativeRect last = const RelativeRect.fromLTRB(0, 0, 0, 0);
+      final T? result = await showMenu<T>(
+        context: context,
+        positionBuilder: (_, constraints) {
+          final rect = anchorRect(box, overlay);
+          if (rect != null) {
+            last = _menuPosition(
+              rect,
+              constraints.biggest,
+              bounds.maxWidth,
+              rtl,
+            );
+          }
+          return last;
+        },
+        popUpAnimationStyle: AnimationStyle(
+          duration: policy.scaleMotion(const Duration(milliseconds: 200)),
+          reverseDuration: policy.scaleMotion(
+            const Duration(milliseconds: 150),
+          ),
+        ),
+        color: theme.popupColor,
+        elevation: policy.allowsShadow ? null : 0,
+        constraints: bounds,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(OhosSelectMetrics.popupRadius),
+          // 墨水屏：下拉面板与页面同为纯白，阴影不存在 → 1px 实线
+          side: theme.usesOutlines
+              ? ohosBorderSide(
+                  context,
+                  theme.dividerColor,
+                  width: theme.outlineWidth,
+                )
+              : BorderSide.none,
+        ),
+        items: <PopupMenuEntry<T>>[
+          for (int i = 0; i < options.length; i++) ...<PopupMenuEntry<T>>[
+            PopupMenuItem<T>(
+              value: options[i].value,
+              height: OhosSelectMetrics.optionMinHeight,
+              padding: EdgeInsets.zero,
+              child: _OptionRow(
+                theme: theme,
+                option: options[i],
+                isSelected: options[i].value == value,
+                background: options[i].value == value ? selectedBg : normalBg,
+                foreground: options[i].value == value ? selectedFg : normalFg,
+                // 勾必须与字色同源：墨屏上「白勾 + 白字」都压不住，
+                // 「黑勾 + 黑字」才一致；写死品牌色会让勾在墨屏上消失。
+                showCheck: options[i].value == value && showDefaultSelectedIcon,
               ),
             ),
-            if (arrowPosition == OhosSelectArrowPosition.end) ...[
-              const SizedBox(width: 8),
-              triggerIcon,
-            ],
+            // 分割线插在两项之间，最后一项后面不画 —— 与官方 `divider`
+            // 「项间分隔」的语义一致，也不是上下边框。
+            if (showDivider && i != options.length - 1)
+              PopupMenuDivider(
+                height: ohosStrokeWidth(
+                  context,
+                  OhosSelectMetrics.dividerWidthPx,
+                ),
+                color: dividerColor ?? OhosSelectMetrics.dividerColor,
+              ),
           ],
-        ),
+        ],
+      );
+      if (context.mounted && result != null) onChanged(result);
+    }
+
+    final content = ConstrainedBox(
+      constraints: BoxConstraints(minWidth: compact ? 0 : 88, maxWidth: 200),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (arrowPosition == OhosSelectArrowPosition.start) ...[
+            triggerIcon,
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              label == null ? selected.label : '$label ${selected.label}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.start,
+            ),
+          ),
+          if (arrowPosition == OhosSelectArrowPosition.end) ...[
+            const SizedBox(width: 8),
+            triggerIcon,
+          ],
+        ],
       ),
+    );
+    if (compact && style == OhosButtonStyle.plain) {
+      final color = enabled ? theme.textPrimaryColor : theme.textTertiaryColor;
+      final radius = BorderRadius.circular(24);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: policy.tint(theme.textPrimaryColor, .06),
+          borderRadius: radius,
+          border: theme.usesOutlines
+              ? Border.fromBorderSide(
+                  ohosBorderSide(context, theme.dividerColor),
+                )
+              : null,
+        ),
+        child: OhosPressFeedback(
+          enabled: enabled,
+          onTap: enabled ? open : null,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: IconTheme.merge(
+              data: IconThemeData(color: color),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: color),
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return OhosButton(
+      onPressed: enabled ? open : null,
+      style: style,
+      child: content,
     );
   }
 
@@ -342,13 +379,7 @@ class OhosSelect<T> extends StatelessWidget {
   }
 
   /// Anchors the dropdown below the trigger button according to [menuAlign].
-  RelativeRect _menuPosition(BuildContext context) {
-    final overlay =
-        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final rect = anchorRect(overlayAnchor(context), overlay);
-    if (rect == null) return const RelativeRect.fromLTRB(0, 0, 0, 0);
-    final width = _menuConstraints(context).maxWidth;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+  RelativeRect _menuPosition(Rect rect, Size overlay, double width, bool rtl) {
     final left = switch (menuAlign) {
       OhosSelectMenuAlign.start => rtl ? rect.right - width : rect.left,
       OhosSelectMenuAlign.center => rect.center.dx - width / 2,
@@ -357,7 +388,7 @@ class OhosSelect<T> extends StatelessWidget {
     // 以整个菜单宽度作定位区域，防止 showMenu 按屏幕半区反向对齐。
     return RelativeRect.fromSize(
       Rect.fromLTWH(left, rect.bottom + OhosSelectMetrics.space, width, 0),
-      overlay.size,
+      overlay,
     );
   }
 }
