@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
@@ -149,6 +150,16 @@ class OhosSwitch extends StatefulWidget {
 }
 
 class _OhosSwitchState extends State<OhosSwitch> {
+  double? _drag;
+
+  void _finish({required bool commit}) {
+    final value = _drag;
+    setState(() => _drag = null);
+    if (commit && value != null && (value >= 0.5) != widget.value) {
+      widget.onChanged?.call(value >= 0.5);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
@@ -194,61 +205,97 @@ class _OhosSwitchState extends State<OhosSwitch> {
         enabled: enabled,
         onActivate: enabled ? () => widget.onChanged!(!widget.value) : null,
         borderRadius: BorderRadius.circular(trackRadius),
-        child: GestureDetector(
-          onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
-          child: AnimatedContainer(
-            duration: OhosGeometry.durationShort,
-            curve: OhosGeometry.spring,
-            width: trackWidth,
-            height: trackHeight,
-            decoration: BoxDecoration(
-              // 禁用 + 选中时轨道不再是实色，跟着描边一起降档
-              color: widget.value
-                  ? (enabled ? active : policy.tint(active, 0.35))
-                  : inactive,
-              borderRadius: BorderRadius.circular(trackRadius),
-            ),
-            // 边框走 `foregroundDecoration`：`BoxDecoration.border` 会占掉内边距，
-            // 26vp 的滑块被压成 26×24 的椭圆（轨道高 30、padding 2、边框 1）。
-            foregroundDecoration: outlineWidth == null
-                ? null
-                : BoxDecoration(
-                    borderRadius: BorderRadius.circular(trackRadius),
-                    border: Border.all(
-                      color: lineColor,
-                      width: ohosStrokeWidth(context, outlineWidth),
-                    ),
-                  ),
-            padding: EdgeInsets.all((trackHeight - thumb) / 2),
-            child: AnimatedAlign(
-              duration: OhosGeometry.durationShort,
+        // Flutter 在已接受的水平拖动被系统取消时仍可能发送 dragEnd。
+        // 先接收原始取消事件，防止误提交。
+        child: Listener(
+          onPointerCancel: (_) {
+            if (_drag != null) _finish(commit: false);
+          },
+          child: GestureDetector(
+            onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
+            onHorizontalDragStart: enabled
+                ? (details) {
+                    setState(
+                      () => _drag = (details.localPosition.dx / trackWidth)
+                          .clamp(0.0, 1.0),
+                    );
+                  }
+                : null,
+            onHorizontalDragUpdate: enabled
+                ? (details) {
+                    final travel = trackWidth - trackHeight;
+                    if (travel <= 0) return;
+                    setState(
+                      () => _drag =
+                          ((details.localPosition.dx - trackHeight / 2) /
+                                  travel)
+                              .clamp(0.0, 1.0),
+                    );
+                  }
+                : null,
+            onHorizontalDragEnd: enabled ? (_) => _finish(commit: true) : null,
+            onHorizontalDragCancel: enabled
+                ? () => _finish(commit: false)
+                : null,
+            child: AnimatedContainer(
+              duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
               curve: OhosGeometry.spring,
-              alignment: widget.value
-                  ? Alignment.centerRight
-                  : Alignment.centerLeft,
-              child: Container(
-                width: thumb,
-                height: thumb,
-                decoration: BoxDecoration(
-                  color: point,
-                  shape: BoxShape.circle,
-                  // 白滑块贴在白页面上等于没有滑块，靠描边读出来
-                  border: outlineWidth == null
-                      ? null
-                      : Border.all(
-                          color: lineColor,
-                          width: ohosStrokeWidth(context, outlineWidth),
-                        ),
-                  // 阴影在墨水屏上不存在，别占一层刷新
-                  boxShadow: policy.allowsShadow
-                      ? const <BoxShadow>[
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
+              width: trackWidth,
+              height: trackHeight,
+              decoration: BoxDecoration(
+                color: choiceColor(
+                  theme,
+                  widget.value ? active : inactive,
+                  enabled,
+                ),
+                borderRadius: BorderRadius.circular(trackRadius),
+              ),
+              // 边框走 `foregroundDecoration`：`BoxDecoration.border` 会占掉内边距，
+              // 26vp 的滑块被压成 26×24 的椭圆（轨道高 30、padding 2、边框 1）。
+              foregroundDecoration: outlineWidth == null
+                  ? null
+                  : BoxDecoration(
+                      borderRadius: BorderRadius.circular(trackRadius),
+                      border: Border.all(
+                        color: lineColor,
+                        width: ohosStrokeWidth(context, outlineWidth),
+                      ),
+                    ),
+              padding: EdgeInsets.all((trackHeight - thumb) / 2),
+              child: AnimatedAlign(
+                duration: _drag != null
+                    ? Duration.zero
+                    : theme.policy.scaleMotion(OhosGeometry.durationShort),
+                curve: OhosGeometry.spring,
+                alignment: _drag != null
+                    ? Alignment(_drag! * 2 - 1, 0)
+                    : widget.value
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
+                child: Container(
+                  width: thumb,
+                  height: thumb,
+                  decoration: BoxDecoration(
+                    color: point,
+                    shape: BoxShape.circle,
+                    // 白滑块贴在白页面上等于没有滑块，靠描边读出来
+                    border: outlineWidth == null
+                        ? null
+                        : Border.all(
+                            color: lineColor,
+                            width: ohosStrokeWidth(context, outlineWidth),
                           ),
-                        ]
-                      : null,
+                    // 阴影在墨水屏上不存在，别占一层刷新
+                    boxShadow: policy.allowsShadow
+                        ? const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ]
+                        : null,
+                  ),
                 ),
               ),
             ),

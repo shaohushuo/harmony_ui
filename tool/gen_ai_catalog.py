@@ -247,8 +247,10 @@ def parse_params(raw: str, types: dict[str, str], docs: dict[str, str]) -> list[
             body = body[1:end]
     params: list[dict] = []
     for chunk in split_top_level(body):
-        piece = chunk.strip()
-        if not piece or piece.startswith("//"):
+        # Inline documentation belongs to the next parameter. Strip just the
+        # leading comments, keeping string literals in default values intact.
+        piece = re.sub(r"^(?:(?://[^\n]*|/\*.*?\*/)\s*)+", "", chunk.strip(), flags=re.S)
+        if not piece:
             continue
         required = bool(re.search(r"\brequired\b", piece))
         default_match = re.search(r"\s=\s(.+)$", piece, re.S)
@@ -362,7 +364,10 @@ def parse_file(rel: str) -> list[dict]:
                 body_lines = body_src.splitlines()
                 if kind == "enum":
                     vals = []
-                    for piece in split_top_level(body_src):
+                    # Comments obscure the leading identifier. Enhanced enum
+                    # members after the semicolon can also contain switch arms.
+                    constants = masked[brace + 1:body_end].partition(";")[0]
+                    for piece in split_top_level(constants):
                         vm = re.match(r"^(\w+)", piece.strip())
                         if vm:
                             vals.append(vm.group(1))
@@ -648,9 +653,11 @@ def build() -> tuple[dict, dict[str, str]]:
             "Prefer `python3 tool/ai_lookup.py <Symbol>` over loading this whole file when working on one control.",
         ],
         "counts": counts,
-        "designSlugs": sorted(
-            p.name.split("-")[0] for p in (ROOT / "doc" / "reference" / "design").glob("*.md")
-        ),
+        # The mirror under doc/reference/design is ignored by git. Use
+        # its checked-in index so a clean CI checkout emits the same slugs.
+        "designSlugs": sorted(json.loads(
+            (ROOT / "doc" / "ux-images.index.json").read_text(encoding="utf-8")
+        )),
         "uxSpecSlugs": sorted(
             p.stem for p in (ROOT / "doc" / "ux-specs").glob("*.md")
         ),

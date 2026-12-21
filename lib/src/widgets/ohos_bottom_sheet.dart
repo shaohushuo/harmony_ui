@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_stroke.dart';
@@ -18,7 +20,7 @@ import 'ohos_sheet_type.dart';
 /// | BOTTOM | 仅上面两角 | 有 | 有 | 有 | 有 | 内容高 |
 /// | CENTER | 四角 | 有 | 有 | 有 | 有 | 默认 480 宽 / 夹取高 |
 /// | POPUP | 四角 | 有 | 有 | 有 | 有 | 同上 |
-/// | SIDE | 四角 | 有 | 有 | **无** | **无** | 固定宽 / 全屏高 |
+/// | SIDE | 四角 | 有 | 有 | **无** | **无** | 半宽或 400 / 全屏高 |
 /// | CONTENT_COVER | **无** | **无** | **无** | **无** | **无** | 全屏 |
 ///
 /// ```dart
@@ -51,42 +53,20 @@ Future<void> showOhosBottomSheet({
   int initialDetent = 0,
   EdgeInsetsGeometry? coverPadding,
 }) {
-  // 没传形态就按窗口宽度取默认（官方 `preferType` 的三档规则）。
-  // 这里读 `MediaQuery` 是因为 `showModalBottomSheet` 在**新路由**里建面板，
-  // 调用点拿不到面板自己的约束 —— 与组件内部 `LayoutBuilder` 的判据不同，
-  // 那处必须用约束宽度。两者各自正确，别互相套用。
-  final double windowWidth = MediaQuery.sizeOf(context).width;
-  final OhosSheetType resolved =
-      type ?? OhosSheetSpec.defaultTypeFor(windowWidth);
-
-  final double windowHeight = MediaQuery.sizeOf(context).height;
-  final double shortSide = windowWidth < windowHeight
-      ? windowWidth
-      : windowHeight;
-
-  // 状态栏高度取**视图原始 padding**，不走 `MediaQuery.paddingOf` —— 后者
-  // 会被 `SafeArea` 逐层吃掉。调用点常常在 `OhosScaffold` 的 SafeArea 内部，
-  // 那里 `paddingOf` 已经是 0，量出来面板会直接顶到窗口顶（这正是本轮修的缺陷）。
-  final view = View.of(context);
-  final double statusBarHeight = view.padding.top / view.devicePixelRatio;
-
-  switch (resolved) {
+  switch (type) {
+    case null:
     case OhosSheetType.bottom:
     case OhosSheetType.center:
     case OhosSheetType.popup:
       return _showPanel(
         context: context,
-        type: resolved,
+        type: type,
         title: title,
         content: content,
         dismissLabel: dismissLabel,
         showCloseButton: showCloseButton,
         level: level,
         lightMaterial: lightMaterial,
-        windowWidth: windowWidth,
-        windowHeight: windowHeight,
-        shortSide: shortSide,
-        statusBarHeight: statusBarHeight,
         requestedHeight: height,
         requestedWidth: width,
         detents: detents,
@@ -95,15 +75,13 @@ Future<void> showOhosBottomSheet({
     case OhosSheetType.side:
       return _showSide(
         context: context,
-        type: resolved,
+        type: type,
         title: title,
         content: content,
         dismissLabel: dismissLabel,
         showCloseButton: showCloseButton,
         level: level,
         lightMaterial: lightMaterial,
-        windowWidth: windowWidth,
-        windowHeight: windowHeight,
       );
     case OhosSheetType.contentCover:
       return _showContentCover(
@@ -119,99 +97,145 @@ Future<void> showOhosBottomSheet({
 /// BOTTOM / CENTER / POPUP 三者共用一版面板：差别只在圆角、宽度与高度。
 Future<void> _showPanel({
   required BuildContext context,
-  required OhosSheetType type,
+  required OhosSheetType? type,
   required String title,
   required Widget content,
   required String? dismissLabel,
   required bool showCloseButton,
   required OhosLightMaterialLevel level,
   required bool lightMaterial,
-  required double windowWidth,
-  required double windowHeight,
-  required double shortSide,
-  required double statusBarHeight,
   required double? requestedHeight,
   required double? requestedWidth,
   required List<OhosSheetDetent>? detents,
   required int initialDetent,
 }) {
-  final BorderRadius shape = _shapeFor(type);
+  // Flutter 在路由创建时确定拖动手势。形态和几何则随路由约束持续更新。
+  final overlay =
+      Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+  final initialType = type ?? OhosSheetSpec.defaultTypeFor(overlay.size.width);
+  final policy = OhosTheme.of(context).policy;
   return showModalBottomSheet<void>(
     context: context,
     // CENTER / POPUP 是「悬浮在中间」，不能贴底；用 `isScrollControlled`
     // + 外部 `Align` 表达位置，而不是靠 bottom sheet 默认的贴底行为。
     isScrollControlled: true,
+    // 覆盖 Material 3 默认的 640 宽上限，断点依据本级 Navigator 的完整宽度。
+    constraints: const BoxConstraints(),
+    enableDrag: initialType != OhosSheetType.popup,
+    showDragHandle: false,
+    sheetAnimationStyle: AnimationStyle(
+      duration: policy.scaleMotion(const Duration(milliseconds: 250)),
+      reverseDuration: policy.scaleMotion(const Duration(milliseconds: 200)),
+    ),
     backgroundColor: Colors.transparent,
+    elevation: 0,
     // CENTER / POPUP 需要蒙层；BOTTOM 也要。`showModalBottomSheet` 默认带
     // 蒙层，这里只在真不需要时关掉（CONTENT_COVER 那个分支单独处理）。
     barrierColor: Colors.black54,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-    builder: (BuildContext context) {
-      final OhosThemeData theme = OhosTheme.of(context);
-      final Widget panel = _panelBody(
-        context: context,
-        theme: theme,
-        title: title,
-        content: content,
-        dismissLabel: dismissLabel,
-        showCloseButton: showCloseButton,
-        type: type,
-      );
+    builder: (context) => LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        final resolved = type ?? OhosSheetSpec.defaultTypeFor(size.width);
+        final centered = resolved != OhosSheetType.bottom;
+        final shape = _shapeFor(resolved);
+        final view = View.of(context);
+        // showModalBottomSheet 移除了顶部 padding。按视图读回，再扣掉分栏自身偏移。
+        final top = overlay.localToGlobal(Offset.zero).dy;
+        final status = (view.padding.top / view.devicePixelRatio - top).clamp(
+          0.0,
+          size.height,
+        );
+        final maxHeight = OhosSheetSpec.maxPanelHeight(
+          type: resolved,
+          viewportHeight: size.height,
+          statusBarHeight: status,
+        );
+        final resolvedHeight = _resolvePanelHeight(
+          type: resolved,
+          detents: detents,
+          requestedHeight: requestedHeight,
+          viewportHeight: size.height,
+          shortSide: size.shortestSide,
+          statusBarHeight: status,
+          initialDetent: initialDetent,
+        );
+        final OhosThemeData theme = OhosTheme.of(context);
+        final Widget panel = _panelBody(
+          context: context,
+          theme: theme,
+          title: title,
+          content: content,
+          dismissLabel: dismissLabel,
+          showCloseButton: showCloseButton,
+          type: resolved,
+        );
 
-      // 三型的共同点：宽度与高度都不一样，所以外面套一层定位。
-      final bool centered =
-          type == OhosSheetType.center || type == OhosSheetType.popup;
-      final double panelWidth =
-          requestedWidth ??
-          (centered ? OhosSheetSpec.centerDefaultWidth : windowWidth);
+        final Widget shell = _shell(
+          context: context,
+          theme: theme,
+          level: level,
+          lightMaterial: lightMaterial,
+          shape: shape,
+          child: panel,
+        );
 
-      // 高度：detents 生效时 `height` 失效（官方原文），取首挡。
-      final double? resolvedHeight = _resolvePanelHeight(
-        type: type,
-        detents: detents,
-        requestedHeight: requestedHeight,
-        viewportHeight: windowHeight,
-        shortSide: shortSide,
-        statusBarHeight: statusBarHeight,
-        initialDetent: initialDetent,
-      );
-
-      final Widget shell = _shell(
-        context: context,
-        theme: theme,
-        level: level,
-        lightMaterial: lightMaterial,
-        shape: shape,
-        child: panel,
-      );
-
-      // CENTER / POPUP 的 480vp 是「最大宽度」而非必然值：手机竖屏窗口容不
-      // 下 480 时，还要与「窗口宽 − 两侧留白」取小，否则面板占满整屏、两侧
-      // 没有空隙（本轮缺陷）。BOTTOM 贴底、本来就占满整宽，不夹这层留白。
-      final double widthLimit = centered
-          ? windowWidth - OhosSheetSpec.centeredSideMargin * 2
-          : windowWidth;
-      final double effectiveWidth = panelWidth > widthLimit
-          ? widthLimit
-          : panelWidth;
-
-      final Widget sized = SizedBox(
-        width: effectiveWidth,
-        height: resolvedHeight,
-        child: shell,
-      );
-
-      if (type == OhosSheetType.bottom) {
-        // BOTTOM 贴底、宽度占满。
-        return Align(alignment: Alignment.bottomCenter, child: sized);
-      }
-      // CENTER / POPUP 居中悬浮。
-      return Center(child: sized);
-    },
+        final limit = centered
+            ? (size.width - OhosSheetSpec.centeredSideMargin * 2).clamp(
+                0.0,
+                size.width,
+              )
+            : size.width;
+        final width =
+            requestedWidth ??
+            (centered ? OhosSheetSpec.centerDefaultWidth : limit);
+        // fitContent 也必须受上限约束，否则长内容会覆盖状态栏。
+        final cap = centered
+            ? OhosSheetSpec.clampHeight(
+                height: maxHeight,
+                type: resolved,
+                viewportHeight: size.height,
+                shortSide: size.shortestSide,
+                statusBarHeight: status,
+              )
+            : maxHeight;
+        return CustomSingleChildLayout(
+          delegate: _PanelPosition(centered, size.height - maxHeight),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: cap),
+            child: SizedBox(
+              width: width.clamp(0.0, limit),
+              height: resolvedHeight,
+              child: shell,
+            ),
+          ),
+        );
+      },
+    ),
   );
 }
 
-/// SIDE：右侧抽屉，高度恒全屏、固定宽度、无控制条与挡位。
+/// 高度上限只能保证面板有地方放。横屏居中后还要检查顶边，
+/// 否则 320 高的窗口里，288 高的面板会压住 24 高的状态栏。
+class _PanelPosition extends SingleChildLayoutDelegate {
+  const _PanelPosition(this.centered, this.minTop);
+
+  final bool centered;
+  final double minTop;
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final free = size.height - childSize.height;
+    final y = centered ? math.max(minTop, free / 2) : free;
+    return Offset((size.width - childSize.width) / 2, y);
+  }
+
+  @override
+  bool shouldRelayout(_PanelPosition oldDelegate) =>
+      minTop != oldDelegate.minTop || centered != oldDelegate.centered;
+}
+
+/// SIDE：右侧抽屉，高度恒全屏、宽度随断点调整、无控制条与挡位。
 Future<void> _showSide({
   required BuildContext context,
   required OhosSheetType type,
@@ -221,47 +245,57 @@ Future<void> _showSide({
   required bool showCloseButton,
   required OhosLightMaterialLevel level,
   required bool lightMaterial,
-  required double windowWidth,
-  required double windowHeight,
 }) {
-  // 官方宽度规格：md 断点（600vp）为窗口 1/2，大于 md 恒 400vp。
-  final double panelWidth = windowWidth <= OhosSheetSpec.breakpointMedium
-      ? windowWidth / 2
-      : OhosSheetSpec.sideWideWidth;
+  // showGeneralDialog 不会像 showDialog 那样自动捕获局部主题。
+  final themes = InheritedTheme.capture(
+    from: context,
+    to: Navigator.of(context, rootNavigator: true).context,
+  );
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'dismiss',
     barrierColor: Colors.black54,
-    transitionDuration: const Duration(milliseconds: 250),
-    pageBuilder: (BuildContext context, _, __) {
-      final OhosThemeData theme = OhosTheme.of(context);
-      final Widget panel = _panelBody(
-        context: context,
-        theme: theme,
-        title: title,
-        content: content,
-        dismissLabel: dismissLabel,
-        showCloseButton: showCloseButton,
-        type: type,
-      );
-      return Align(
-        alignment: Alignment.centerRight,
-        child: SizedBox(
-          width: panelWidth,
-          height: windowHeight,
-          child: _shell(
+    transitionDuration: OhosTheme.of(
+      context,
+    ).policy.scaleMotion(const Duration(milliseconds: 250)),
+    pageBuilder: (_, __, ___) => themes.wrap(
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final windowWidth = constraints.maxWidth;
+          // md 是 [600, 840) 整段。显式指定 SIDE 的窄窗也沿用半宽。
+          final panelWidth = windowWidth < OhosSheetSpec.breakpointLarge
+              ? windowWidth / 2
+              : OhosSheetSpec.sideWideWidth;
+          final OhosThemeData theme = OhosTheme.of(context);
+          final Widget panel = _panelBody(
             context: context,
             theme: theme,
-            level: level,
-            lightMaterial: lightMaterial,
-            shape: _shapeFor(type),
-            child: panel,
-            sideEdge: true,
-          ),
-        ),
-      );
-    },
+            title: title,
+            content: content,
+            dismissLabel: dismissLabel,
+            showCloseButton: showCloseButton,
+            type: type,
+          );
+          return Align(
+            alignment: Alignment.centerRight,
+            child: SizedBox(
+              width: panelWidth,
+              height: constraints.maxHeight,
+              child: _shell(
+                context: context,
+                theme: theme,
+                level: level,
+                lightMaterial: lightMaterial,
+                shape: _shapeFor(type),
+                child: panel,
+                sideEdge: true,
+              ),
+            ),
+          );
+        },
+      ),
+    ),
     transitionBuilder:
         (BuildContext context, Animation<double> a, _, Widget child) {
           // 官方：侧边「从右向左进入，原地向右退出」，不支持自定义转场。
@@ -289,6 +323,11 @@ Future<void> _showContentCover({
 }) {
   final EdgeInsetsGeometry resolvedPadding =
       coverPadding ?? const EdgeInsets.all(16);
+  // showGeneralDialog 不会像 showDialog 那样自动捕获局部主题。
+  final themes = InheritedTheme.capture(
+    from: context,
+    to: Navigator.of(context, rootNavigator: true).context,
+  );
   return showGeneralDialog<void>(
     context: context,
     // **无蒙层**是官方的硬规格（「不支持蒙层效果」），不是省略。
@@ -297,18 +336,24 @@ Future<void> _showContentCover({
     barrierDismissible: true,
     barrierLabel: 'dismiss',
     barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 250),
-    pageBuilder: (BuildContext context, _, __) {
-      final OhosThemeData theme = OhosTheme.of(context);
-      return SizedBox.expand(
-        child: Material(
-          color: theme.cardColor,
-          child: SafeArea(
-            child: Padding(padding: resolvedPadding, child: content),
-          ),
-        ),
-      );
-    },
+    transitionDuration: OhosTheme.of(
+      context,
+    ).policy.scaleMotion(const Duration(milliseconds: 250)),
+    pageBuilder: (_, __, ___) => themes.wrap(
+      Builder(
+        builder: (context) {
+          final OhosThemeData theme = OhosTheme.of(context);
+          return SizedBox.expand(
+            child: Material(
+              color: theme.cardColor,
+              child: SafeArea(
+                child: Padding(padding: resolvedPadding, child: content),
+              ),
+            ),
+          );
+        },
+      ),
+    ),
     transitionBuilder:
         (BuildContext context, Animation<double> a, _, Widget child) {
           final Animation<Offset> slide = Tween<Offset>(
@@ -355,7 +400,7 @@ Widget _panelBody({
               height: 4,
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: theme.textTertiaryColor.withValues(alpha: 0.4),
+                color: theme.policy.line(theme.textTertiaryColor, 0.4),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -365,6 +410,8 @@ Widget _panelBody({
                 Expanded(
                   child: Text(
                     title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.typography.titleMedium?.copyWith(
                       color: theme.textPrimaryColor,
                       fontWeight: FontWeight.w600,
@@ -374,13 +421,27 @@ Widget _panelBody({
                 if (showCloseButton)
                   OhosPressFeedback(
                     onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(15),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Icon(
-                        Icons.close_rounded,
-                        size: 22,
-                        color: theme.textSecondaryColor,
+                    borderRadius: BorderRadius.circular(17),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.policy.tint(theme.textPrimaryColor, 0.06),
+                        border: theme.usesOutlines
+                            ? Border.fromBorderSide(
+                                ohosBorderSide(context, theme.dividerColor),
+                              )
+                            : null,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.close_rounded,
+                          semanticLabel: MaterialLocalizations.of(
+                            context,
+                          ).closeButtonLabel,
+                          size: 22,
+                          color: theme.textSecondaryColor,
+                        ),
                       ),
                     ),
                   ),

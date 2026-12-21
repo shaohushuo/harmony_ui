@@ -1,0 +1,84 @@
+# harmony_ui 视觉评审与执行计划
+
+[打开可筛选的对照页](index.html) · [逐项差异、证据和验收条件](CHECKLIST.md) · [可检索的数据](review.json) · [首轮架构评审](../UI-REVIEW-0.6.3.md)
+
+## 结论和边界
+
+评审覆盖 [华为控件概览](https://developer.huawei.com/consumer/cn/doc/design-guides/general_overview-0000001929599380) 的 42 个设计主题。每项关联一张代表图、一份主要开发参考及其中的示例代码位置、一个公开入口和一个 Flutter 场景。部分主题有多个相关组件，例如子页签同时涉及 TabBar 和 ChipGroup，列表项也不能代表列表的全部交互。完整图库入口见 [配图索引](../UX-IMAGES-INDEX.md)。
+
+- 官方资料采用仓库 [镜像清单](../reference/manifest.json) 标记的 2026-11-07 快照，已用 upstream.sh verify 校验。部分官网页面需要 JavaScript，正文、示例和配图以本地镜像为准。没有逐页验证线上最新版、运行全部 ArkTS 示例或逐张审核整个图库。
+- 样本为固定内容的 Flutter Widget 测试渲染。浅色、深色、墨屏各 42 图，共 126 图。16 个控件的 37 张画面有静态变化，保留对应改前图。其余变化包含触摸、宽屏和减少动画等无法用该静态场景证明的行为。改前图取自本轮专项开始时的工作区，已含首轮架构调整。
+- 三主题取 360vp 宽、2 倍像素比，裁成 208、248 或 432vp 高的局部窗口。另测 320×640、1.3 倍字和 840×640、标准字的浅色布局。共 210 个控件场景，按 5 组测试执行。按场景检查可见目标、非空尺寸、左右边界和异常，弹层在展开后取样。
+- 使用 Hiragino Sans GB 和 Material Icons。官方图的字体、内容、DPR、背景和视口通常不同。只能据此判断结构与状态，不能计算原生像素一致率。墨屏为视觉策略模拟。未连接设备，系统字体、动态材质、触控震动、残影和实机帧率均待验。
+
+## 已落地的修复
+
+| 范围 | 复现与修复 | 核对依据 |
+| --- | --- | --- |
+| 分段按钮 | 松约束下占满 184vp 高度，胶囊浅底配白字。改为按内容定高，选中用强调色 | [对照](index.html#segmentbutton) · [segmentbutton.ets 第 79 行](../reference/source/segmentbutton.ets#L79) |
+| 评分 | 原先裁切整个叠层，半星仍露出整星。现在裁前景，28vp 星的半星实际宽 14vp，并支持横向滑动 | [对照](index.html#rating) · [Rating 第 311 行](../reference/api/ts-basic-components-rating.md#L311) |
+| 下拉按钮 | 修复箭头始末位置和嵌套弹层坐标，验证宽度 210vp 时三种对齐 | [对照](index.html#select) · [ArrowPosition](../reference/api/ts-basic-components-select.md#L1086) |
+| 弹出框、菜单、半模态、气泡、即时操作 | 短双操作横排，长文回退纵排。补菜单内缩分隔线和关闭键圆底。气泡在 55vp 隐藏箭头、56vp 保留。大窗即时操作限宽 400vp | [双操作测量](../reference/source/dialog.ets#L1672) · [箭头](../reference/api/ts-universal-attributes-popup.md#L77) · [即时操作](../reference/design/component_snackbar-0000002340726169.md#L38) |
+| 勾选、单选、开关 | 恢复禁用态强度及已选标记。开关可以拖动，取消手势不会提交 | [透明度令牌](../reference/resources/float.json#L52) · [开关设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toggleswitch-0000001956852745) |
+| 文本框、图案锁、二维码 | 同色填充框补边界，深底九宫格改亮点，二维码等比留白。独立使用 macOS Core Image 扫描三主题样本，均读出 harmony_ui | [文本框](index.html#textinput) · [图案锁](index.html#patternlock) · [二维码](index.html#qrcode) |
+| 动效与灰阶 | 页签、搜索清空键、操作栏、选择控件、滚动条和导航点接入时长策略。数据面板关闭墨屏投影，状态按钮选中反相 | [数据面板](index.html#datapanel) · [状态按钮](index.html#togglebutton) |
+
+**升级注意**　未新增必填参数。评分条明确传 indicator 为 true 时，即使带回调也只展示。需要小星可点击时请保留 indicator 为 false 并设置 starSize 为 12。评分点击在抬手确认，横拖可连续回调。下拉选项默认宽度跟随触发器且至少 136vp，长项会省略。依赖固定纵排双按钮的页面需复看。旧矩阵中的长按连发、分隔线端帽、滑条有效区间、列表选中及组尾吸底已能在当前代码找到，未重复列为缺失。
+
+## 后续如何逐个执行
+
+P1 优先处理影响状态识别、手势正确性或整类常用形态缺失的问题。P2 处理补充形态与视觉细节。P3 补证据和边界用例。优先级由本次评审建议，按控件归组，每项可能含多处差异。下表给出建议顺序，每行从左至右，每个控件的具体验收条件以 [逐项清单](CHECKLIST.md) 为准。
+
+| 批次 | 顺序 | 开发与验收重点 |
+| --- | --- | --- |
+| P1.1 选择与输入 | 勾选 → 单选框 → 开关 → 分段按钮 → 评分条 → 下拉按钮 → 文本框 | 先做不占布局空间的键盘焦点环和按压层。分离拖动预览与提交，覆盖取消、禁用、反向、焦点迁移和大字回退 |
+| P1.2 浮层 | 半模态面板 → 弹出框 → 菜单 → 气泡提示 → 即时操作 → 文本选择菜单 | 复用 Overlay 局部坐标与安全区，先处理档位和滚动仲裁，再做选择与加载模板、子菜单、交互气泡及多操作组合。逐个验证退出、键盘、旋转和锚点消失 |
+| P1.3 导航和状态 | 标题栏 → 导航点 → 图案锁 → 数据可视化 → 二维码 → 色彩选择器 | 共享可中断的滚动进度和手势输入，分别实现标题折叠、超长导航点、点亮反馈、圆端、多状态方码与透明度编辑。外部取色单独接入 |
+| P2.1 导航和操作 | 底部页签 → 子页签 → 核心操作栏 → 工具栏 → 按钮 → 状态按钮 → 操作块 → 搜索框 → 即时反馈 | 建立悬浮、平铺和滚动背景样例，复用材质与降级逻辑。覆盖操作溢出、弱对比、压下和入退场 |
+| P2.2 内容和布局 | 列表 → 索引条 → 滚动条 → 子标题 → 选择器 → 数字加减 → 滑动条 → 进度条 → 图片 → 文本 | 先完成列表、索引、滚动联动，再补图标组、月历、数字编辑、竖滑、进度过渡、图片适配与长文本策略 |
+| P3 回归 | 新事件标记 → 空白 → 分隔器 → 文本时钟 | 验证临界数字、无界约束、分数像素比、跨日和国际化。发现可复现异常时提升优先级 |
+
+### 跨组件视觉能力
+
+| 能力 | 当前边界 | 下一步和退出条件 |
+| --- | --- | --- |
+| 沉浸光感 | OhosLightMaterial、OhosPointLight、OhosPressShadow 已有近似效果，各控件接入程度不同 | 固定同一亮暗背景和触点路径，在悬浮页签、按钮、菜单和提示上对照高光、边缘、阴影与背景模糊。关闭特效后轮廓仍可读 |
+| 非线性形变 | 未实现原生同等能力。缩放和颜色插值只能表示部分反馈 | 先给开关、分段按钮建立按下、拖动、取消、松手时间轴。依据实机录帧拟合形变，保持命中区和语义位置不变 |
+| 运动与触觉 | 动效时长已部分策略化，加载状态与装饰动效需要分开。无逐帧原生基线 | 每个手势采集起点、25%、50%、75%、终点和打断回退。记录原生时长、位移、过冲和刷新率。减少动画时静态可辨，加载仍有状态信号 |
+| 平台能力 | 屏幕取色、系统扩展菜单、HDR、折叠悬停、子窗口需要逐项确认平台可用性。空间计算没有实现 | 通过可选适配层做能力探测、拒绝和取消回退。空间计算单独立项，不计入手机、平板、大屏的 42 项验收 |
+
+每个控件先建立可失败样本，再改实现。录制相同设备、系统、字体、语言、比例与文案的 ArkUI 和 Flutter 版本。记录逻辑尺寸、字重、间距、圆角和状态时间轴。建议几何差超过 1vp 逐个说明，令牌有精确值时按令牌核对。检查灰阶、减弱动画、横屏与分栏。回填验证环境、剩余差异和截图后再关闭该项。真机缺席时保留待验标记。
+
+## 知识库维护
+
+- [review.json](review.json) 是人工维护的判断和计划，每个 slug 一条。设计稿、API、示例关键字、相关 ETS、公开符号分别记录。示例表示关联用法，不能把示例自定义颜色当默认令牌。
+- [生成工具](../../tool/visual_review.py) 从配图索引、API 目录和本地镜像推导行号与链接，校验 42 项键集合、示例、源文件和图片，生成对照页和清单。新机器如缺官方原文，用仓库的 `./tool/upstream.sh` 恢复。镜像不入库。色彩选择器的参考文档按 sources.json 补链。
+- 数值依次核对 pattern.json、float_sys.json、float.json、相关 ETS 和对应设备的标注图。不要把穿戴标注用于手机。图标、主题颜色与字号未能从资源解析时单列差异。
+- 仅搜索不需要官方镜像。更新时先重新生成 AI 目录，然后运行下列命令。控件名、优先级、动效名都可检索。
+
+```sh
+python3 tool/visual_review.py 分段按钮
+python3 tool/visual_review.py 形变
+python3 tool/token_lookup.py --grep ohos_id_alpha_disabled
+./tool/upstream.sh verify
+python3 tool/gen_ai_catalog.py --check
+python3 tool/visual_review.py
+python3 tool/visual_review.py --check
+```
+
+### 复现本机基线
+
+库在 OHOS Flutter 3.35.8 和 3.47.5 各通过 923 条测试，示例在 3.47.5 通过 410 条。两套库环境与示例分别分析。截图用 .fvmrc 指向的 oh-3.35.7-release 目录，实际 Flutter 为 3.35.8-ohos-1.0.4，框架修订 04d2008b35。默认测试不读外部字体也不写图。精确 PNG 检查仅供相同 SDK、字体及渲染环境使用，执行 126 张截图的字节比较。
+
+```sh
+sdk="$HOME/fvm/versions/ohos/oh-3.35.7-release"
+env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
+  "$sdk/bin/flutter" test --no-pub -r expanded \
+  --dart-define=VISUAL_OUT=doc/visual/current \
+  --dart-define=VISUAL_CHECK=true \
+  --dart-define=VISUAL_FONT="/System/Library/Fonts/Hiragino Sans GB.ttc" \
+  --dart-define=ICON_FONT="$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf" \
+  test/visual_review_test.dart
+```
+
+更新基线时移除 VISUAL_CHECK，先把 VISUAL_OUT 指向临时目录。确认变动符合预期后再替换 current 中的对应图并重新生成对照页。before 只保留本轮改前有差异的图，避免丢失历史证据。

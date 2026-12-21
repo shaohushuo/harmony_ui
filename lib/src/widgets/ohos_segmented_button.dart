@@ -291,9 +291,9 @@ class OhosSegmentedButton<T> extends StatelessWidget {
         : segment.icon;
 
     return AnimatedContainer(
-      duration: OhosGeometry.durationShort,
+      duration: policy.scaleMotion(OhosGeometry.durationShort),
       curve: OhosGeometry.easeOut,
-      alignment: Alignment.center,
+      alignment: height == null ? null : Alignment.center,
       padding: EdgeInsets.symmetric(
         horizontal: 8,
         vertical: _itemVerticalPadding,
@@ -349,14 +349,8 @@ class OhosSegmentedButton<T> extends StatelessWidget {
     if (type == OhosSegmentType.tab) {
       return theme.cardColor;
     }
-    // 墨屏上 highlightColor 与 textPrimaryColor 都是纯黑，实底 + 反白字才是
-    // 稳的（见 OhosVisualPolicy.selectionMark 的文档）。这里不判 policy 类型，
-    // 只判「选中项怎么表达」。
-    return switch (theme.policy.selectionMark) {
-      OhosSelectionMark.inverse => theme.highlightColor,
-      OhosSelectionMark.tint || OhosSelectionMark.emphasis =>
-        theme.emphasizeTertiaryColor ?? theme.highlightColor,
-    };
+    // segmentbutton.ets 的 CAPSULE_SELECTED_BACKGROUND_COLOR 为强调色。
+    return theme.highlightColor;
   }
 
   Color _textColor({required OhosThemeData theme, required bool isSelected}) {

@@ -105,7 +105,7 @@ class OhosPageIndicator extends StatelessWidget {
     final double gap = spacing ?? _spacing;
     final Color active = activeColor ?? theme.highlightColor;
     final Color inactive =
-        inactiveColor ?? theme.textTertiaryColor.withValues(alpha: 0.4);
+        inactiveColor ?? theme.policy.line(theme.textTertiaryColor, 0.4);
     // 墨水屏上 `highlightColor` 与 `textPrimaryColor` 都是纯黑，靠颜色区分当前
     // 项等于什么都没做。圆点没有文字可以加粗，也没有边框可借 —— 长度是唯一
     // 剩下的线索，所以墨屏把选中点拉得更长（由 policy 给出比例）。
@@ -185,6 +185,7 @@ class _OhosPressableDotState extends State<_OhosPressableDot> {
 
   @override
   Widget build(BuildContext context) {
+    final policy = OhosTheme.of(context).policy;
     return GestureDetector(
       // 不设 onTap：内置导航点默认不负责翻页（翻页要 IndicatorComponentController
       // 绑定），但按压反馈独立成立，手指按下仍要放大。
@@ -193,10 +194,10 @@ class _OhosPressableDotState extends State<_OhosPressableDot> {
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? pressedScale : 1.0,
-        duration: OhosGeometry.durationPress,
+        duration: policy.scaleMotion(OhosGeometry.durationPress),
         curve: OhosGeometry.easeOut,
         child: AnimatedContainer(
-          duration: OhosGeometry.durationShort,
+          duration: policy.scaleMotion(OhosGeometry.durationShort),
           curve: OhosGeometry.spring,
           width: widget.width,
           height: widget.height,
@@ -314,16 +315,28 @@ class _OhosSwiperState extends State<OhosSwiper> {
     }
   }
 
+  void _moveTo(int page) {
+    if (!_controller.hasClients) return;
+    final duration = OhosTheme.of(
+      context,
+    ).policy.scaleMotion(OhosGeometry.durationMedium);
+    if (duration == Duration.zero) {
+      _controller.jumpToPage(page);
+    } else {
+      _controller.animateToPage(
+        page,
+        duration: duration,
+        curve: OhosGeometry.easeOut,
+      );
+    }
+  }
+
   void _tick() {
     if (!mounted || widget.children.isEmpty) {
       return;
     }
     final int next = (_index + 1) % widget.children.length;
-    _controller.animateToPage(
-      widget.loop ? (_controller.page ?? 0).round() + 1 : next,
-      duration: OhosGeometry.durationMedium,
-      curve: OhosGeometry.easeOut,
-    );
+    _moveTo(widget.loop ? (_controller.page ?? 0).round() + 1 : next);
   }
 
   void _step(int delta) {
@@ -331,22 +344,14 @@ class _OhosSwiperState extends State<OhosSwiper> {
       return;
     }
     if (widget.loop) {
-      _controller.animateToPage(
-        (_controller.page ?? 0).round() + delta,
-        duration: OhosGeometry.durationMedium,
-        curve: OhosGeometry.easeOut,
-      );
+      _moveTo((_controller.page ?? 0).round() + delta);
       return;
     }
     final int target = (_index + delta).clamp(0, widget.children.length - 1);
     if (target == _index) {
       return;
     }
-    _controller.animateToPage(
-      target,
-      duration: OhosGeometry.durationMedium,
-      curve: OhosGeometry.easeOut,
-    );
+    _moveTo(target);
   }
 
   @override

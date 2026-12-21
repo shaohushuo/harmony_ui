@@ -298,7 +298,9 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
                     // 就是 40vp，这是手指够得着的下限。原来是 32，真机上偏窄
                     // 到「点两次才中一次」。
                     return AnimatedSwitcher(
-                      duration: OhosGeometry.durationShort,
+                      duration: theme.policy.scaleMotion(
+                        OhosGeometry.durationShort,
+                      ),
                       child: value.text.isEmpty
                           ? const SizedBox(
                               width: 40,

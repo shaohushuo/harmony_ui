@@ -7,7 +7,7 @@ import 'ohos_theme_data.dart';
 
 /// Inherited widget that provides an [OhosThemeData] to the subtree, the
 /// `ohos_ui` counterpart of Flutter's [Theme].
-class OhosTheme extends InheritedWidget {
+class OhosTheme extends InheritedTheme {
   const OhosTheme({super.key, required this.data, required super.child});
 
   /// Design tokens for the subtree.
@@ -26,6 +26,11 @@ class OhosTheme extends InheritedWidget {
   static OhosThemeData? maybeOf(BuildContext context) {
     return context.getInheritedWidgetOfExactType<OhosTheme>()?.data;
   }
+
+  // 让 Navigator 在创建弹窗、菜单、半模态路由时一并捕获局部主题。
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      OhosTheme(data: data, child: child);
 
   @override
   bool updateShouldNotify(OhosTheme oldWidget) => data != oldWidget.data;
@@ -113,7 +118,7 @@ enum OhosThemeMode {
 /// 主题档位的持有者：改一次 [mode]，整棵子树跟着重建。
 ///
 /// 放在 `MaterialApp` **上面**（见 [OhosThemeSwitcher]），这样 push 出去的页面
-/// 也能拿到新主题 —— 挂在 `home:` 里的 `OhosTheme` 传不到 Navigator 的兄弟
+/// 也能拿到新主题 —— 挂在 `home:` 里的 `OhosTheme` 不会随普通页面 push 传到兄弟
 /// 节点，页面会静默退回默认浅色。
 ///
 /// ```dart

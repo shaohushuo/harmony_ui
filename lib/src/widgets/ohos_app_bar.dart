@@ -318,7 +318,8 @@ class OhosAppBar extends StatelessWidget implements PreferredSizeWidget {
         ? MediaQuery.maybePaddingOf(context)?.top ?? 0.0
         : 0.0;
     // leading / actions 归哪一边由书写方向决定；没有 `Directionality` 时按 LTR。
-    final bool ltr = (Directionality.maybeOf(context) ?? TextDirection.ltr) ==
+    final bool ltr =
+        (Directionality.maybeOf(context) ?? TextDirection.ltr) ==
         TextDirection.ltr;
     // 两种居中都用居中的文本对齐；只有 `start` 是贴边对齐。
     final bool centered = titleAlignment != OhosAppBarTitleAlignment.start;
@@ -575,9 +576,10 @@ class _AppBarLayout extends MultiChildLayoutDelegate {
       // 贴 leading 的内沿：LTR 从自由区间左端起算，RTL 从右端往左让出标题宽。
       OhosAppBarTitleAlignment.start => ltr ? freeStart : freeStart + slack,
       OhosAppBarTitleAlignment.centerBetweenSlots => freeStart + slack / 2,
-      OhosAppBarTitleAlignment.center => ((size.width - titleSize.width) / 2)
-          .clamp(freeStart, freeStart + slack)
-          .toDouble(),
+      OhosAppBarTitleAlignment.center =>
+        ((size.width - titleSize.width) / 2)
+            .clamp(freeStart, freeStart + slack)
+            .toDouble(),
     };
     positionChild(
       _AppBarSlot.title,

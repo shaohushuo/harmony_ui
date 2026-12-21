@@ -37,17 +37,23 @@ class OhosQrCode extends StatelessWidget {
     final int sizeInModules = image.moduleCount;
     final double moduleSize = size / (sizeInModules + 8);
     final Color moduleColor = color ?? theme.textPrimaryColor;
-    return Container(
-      width: size,
-      height: size,
-      padding: EdgeInsets.all(moduleSize * 4),
-      decoration: BoxDecoration(
-        color: backgroundColor ?? theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: CustomPaint(
-        size: Size.square(size - moduleSize * 8),
-        painter: _QrPainter(image: image, moduleColor: moduleColor),
+    return SizedBox.square(
+      dimension: size,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: Container(
+          width: size,
+          height: size,
+          padding: EdgeInsets.all(moduleSize * 4),
+          decoration: BoxDecoration(
+            color: backgroundColor ?? theme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: CustomPaint(
+            size: Size.square(size - moduleSize * 8),
+            painter: _QrPainter(image: image, moduleColor: moduleColor),
+          ),
+        ),
       ),
     );
   }
@@ -61,13 +67,15 @@ class _QrPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()..color = moduleColor;
+    final Paint paint = Paint()
+      ..isAntiAlias = false
+      ..color = moduleColor;
     final int count = image.moduleCount;
     final double w = size.width / count;
     for (int y = 0; y < count; y++) {
       for (int x = 0; x < count; x++) {
         if (image.isDark(y, x)) {
-          canvas.drawRect(Rect.fromLTWH(x * w, y * w, w + 0.5, w + 0.5), paint);
+          canvas.drawRect(Rect.fromLTWH(x * w, y * w, w, w), paint);
         }
       }
     }

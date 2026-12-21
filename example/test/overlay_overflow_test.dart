@@ -2,24 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
-/// 弹层类的溢出矩阵。
-///
-/// 为什么单开一份：`gallery_overflow_test.dart` 只扫**页面本身**，而弹层
-/// （半模态 / 菜单 / 弹出框 / 选择器）是在**新路由**里建的 —— 页面上那个
-/// 触发按钮扫一万遍也不会让面板布局跑一次。半模态 5 形态刚落地时，
-/// 面板高度、宽度、标题栏的固定行都还没有被任何窄屏用例覆盖过。
-///
-/// 尺寸与字号沿用主矩阵同一组，保证两张表可以对照。
-const List<Size> _sizes = <Size>[
-  Size(360, 800),
-  Size(320, 800),
-  Size(387, 820),
-];
-
-const List<double> _textScales = <double>[1.0, 1.15, 1.3];
+import 'layout_matrix.dart';
 
 /// 每种弹层的打开方式 + 名称。
-Map<String, Future<void> Function(BuildContext)> _openers() {
+Map<String, Future<void> Function(BuildContext)> _openers(GlobalKey target) {
   Widget content() => const Padding(
     padding: EdgeInsets.all(12),
     child: Text(
@@ -88,6 +74,11 @@ Map<String, Future<void> Function(BuildContext)> _openers() {
       ],
       position: const RelativeRect.fromLTRB(40, 300, 40, 0),
     ),
+    'popup': (BuildContext c) => showOhosPopup(
+      context: c,
+      targetKey: target,
+      content: '长按后可以打开更多操作，选择要分享的目标。',
+    ),
     'toast': (BuildContext c) async => showOhosToast(c, '提示消息'),
     'snackbar': (BuildContext c) async => showOhosSnackBar(
       c,
@@ -98,7 +89,11 @@ Map<String, Future<void> Function(BuildContext)> _openers() {
   };
 }
 
-Widget _host(double textScale, Future<void> Function(BuildContext) open) {
+Widget _host(
+  GlobalKey target,
+  double textScale,
+  Future<void> Function(BuildContext) open,
+) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (BuildContext context, Widget? child) => MediaQuery(
@@ -113,6 +108,7 @@ Widget _host(double textScale, Future<void> Function(BuildContext) open) {
         body: Center(
           child: Builder(
             builder: (BuildContext context) => OhosButton(
+              key: target,
               onPressed: () => open(context),
               child: const Text('打开'),
             ),
@@ -127,21 +123,11 @@ Widget _host(double textScale, Future<void> Function(BuildContext) open) {
 /// 弹层里可能有持续动效（光感、加载环），`pumpAndSettle` 会超时。
 Future<void> _scanOpener(
   WidgetTester tester,
+  GlobalKey target,
   double textScale,
   Future<void> Function(BuildContext) open,
-  List<String> errors,
 ) async {
-  final void Function(FlutterErrorDetails)? previous = FlutterError.onError;
-  FlutterError.onError = (FlutterErrorDetails details) {
-    final String text = details.toString();
-    if (text.contains('overflowed')) {
-      errors.add(text.split('\n').take(4).join(' | '));
-    } else {
-      previous?.call(details);
-    }
-  };
-
-  await tester.pumpWidget(_host(textScale, open));
+  await tester.pumpWidget(_host(target, textScale, open));
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(find.text('打开'));
   await tester.pump();
@@ -149,36 +135,30 @@ Future<void> _scanOpener(
   for (int i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 120));
   }
-  tester.takeException();
 
   // 把待处理的定时器走完再收尾。`showOhosToast` 会自动关闭（默认 2s），
   // `showOhosSnackBar` 3s —— 不推完的话测试框架会以
   // 「Pending timers」失败，而那个报错里没有 overflowed 字样，
   // 看起来像布局问题、实际只是收尾没做。
   await tester.pump(const Duration(seconds: 4));
-
-  FlutterError.onError = previous;
 }
 
 void main() {
-  final Map<String, Future<void> Function(BuildContext)> openers = _openers();
+  final target = GlobalKey();
+  final openers = _openers(target);
 
-  for (final Size size in _sizes) {
-    for (final double textScale in _textScales) {
+  for (final Size size in windowSizes) {
+    for (final double textScale in textScales) {
       for (final MapEntry<String, Future<void> Function(BuildContext)> e
           in openers.entries) {
         testWidgets('${e.key} @ ${size.width.toInt()}vp ×${textScale}x 字号不溢出', (
           WidgetTester tester,
         ) async {
-          await tester.binding.setSurfaceSize(size);
-          addTearDown(() => tester.binding.setSurfaceSize(null));
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = size;
+          addTearDown(tester.view.reset);
 
-          final List<String> errors = <String>[];
-          await _scanOpener(tester, textScale, e.value, errors);
-
-          if (errors.isNotEmpty) {
-            fail(errors.join('\n- - - - -\n'));
-          }
+          await _scanOpener(tester, target, textScale, e.value);
         });
       }
     }

@@ -73,7 +73,7 @@ class OhosPatternLock extends StatefulWidget {
   /// 连线颜色；`null` 取 `#33182431`（官方默认，深灰 20%）。
   final Color? pathColor;
 
-  /// 圆点常态色；`null` 取 `#182431`（官方 `regularColor` 默认）。
+  /// 圆点常态色。浅色默认 `#182431`，深色与描边主题使用正文色。
   final Color? circleColor;
 
   /// 激活态背景圆环颜色；`null` 取 `#33182431`（官方 `activateCircleStyle`）。
@@ -110,9 +110,7 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
 
   /// 官方默认：`pathColor` / 激活圆环都是 `#33182431`（深灰 20%），
   /// 圆点常态是 `#182431`（深灰）。
-  static const Color _defaultPathColor = Color(0x33182431);
   static const Color _defaultCircleColor = Color(0xFF182431);
-  static const Color _defaultActiveCircleColor = Color(0x33182431);
 
   /// 官方区间夹取：`circleRadius ∈ (0, size/11]`、`pathStrokeWidth ∈ (0, size/3]`。
   double get _circleRadius {
@@ -338,15 +336,18 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     // 错误态的整条路径换 danger 色（官方 `setChallengeResult(WRONG)` 的观感）。
+    final base = theme.brightness == Brightness.dark || theme.usesOutlines
+        ? theme.textPrimaryColor
+        : _defaultCircleColor;
     final Color path = _error
         ? theme.dangerColor
-        : (widget.pathColor ?? _defaultPathColor);
+        : (widget.pathColor ?? theme.policy.line(base, 0.20));
     final Color circle = _error
         ? theme.dangerColor
-        : (widget.circleColor ?? _defaultCircleColor);
+        : (widget.circleColor ?? base);
     final Color ring = _error
-        ? theme.dangerColor.withValues(alpha: 0.20)
-        : (widget.activeCircleColor ?? _defaultActiveCircleColor);
+        ? theme.policy.tint(theme.dangerColor, 0.20)
+        : (widget.activeCircleColor ?? theme.policy.tint(base, 0.20));
 
     // 外层 `RawGestureDetector` 的唯一职责是**把这一笔从父级滚动容器手里
     // 抢过来**（详见 [_onPointerDown] 的注释）。识别器在 `addPointer` 里就
@@ -482,14 +483,7 @@ class _PatternLockPainter extends CustomPainter {
       if (selected) {
         canvas.drawCircle(centers[i], ringRadius, Paint()..color = ringColor);
       }
-      canvas.drawCircle(
-        centers[i],
-        circleRadius,
-        Paint()
-          ..color = selected
-              ? circleColor
-              : circleColor.withValues(alpha: 0.45),
-      );
+      canvas.drawCircle(centers[i], circleRadius, Paint()..color = circleColor);
     }
   }
 

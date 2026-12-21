@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>harmony_ui · 视觉核对台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182431;font:15px/1.65 system-ui,sans-serif}
+main,header{max-width:1360px;margin:auto;padding:24px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(23px,4vw,38px);letter-spacing:-1px}
+small,figcaption,header p,#stats{color:#506073;font-size:14px}
+a{color:#0052c3;text-decoration:none}a:hover{text-decoration:underline}
+header{padding-bottom:12px}header small{letter-spacing:1.5px;font-weight:bold}
+nav,.links,.controls,.head{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+nav{margin:12px 0}input,select,button{background:white;color:inherit;font:inherit;border:1px solid #c5ceda;padding:7px 12px;border-radius:10px}
+input{min-width:160px;flex:1}button,select{cursor:pointer}button[aria-pressed=true]{background:#0055dc;color:white;border-color:#0055dc}
+main{padding-top:0}article{background:#fff;border:1px solid #dde4ed;border-radius:20px;margin:0 0 20px;padding:20px;scroll-margin-top:16px}
+.head{justify-content:space-between}h2{font-size:21px}.links{font-size:14px}.head small{font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:12px 0 18px}
+figure{min-width:0;display:flex;flex-direction:column}figure a,figure span{background:#f3f5f8;display:grid;place-items:center;overflow:hidden;border-radius:12px;height:255px}
+img{display:block;width:100%;height:255px;object-fit:contain}figcaption{padding:4px 0}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}dt{font-weight:650}dd{margin:0}
+details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer}
+@media(max-width:680px){header,main{padding:12px}article{padding:14px}nav{gap:6px}figure a,figure span,img{height:206px}}
+</style>
+<header>
+<small>HARMONY_UI　/　__DATE__ 官方资料快照</small>
+<h1>42 个控件的视觉对照</h1>
+<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。图片按比例缩放，点图查看原尺寸。优先级表示后续工作。</p>
+<nav>
+<input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
+<select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
+<select id="area" aria-label="类别"><option value="">全部类别</option><option>视觉</option><option>组件</option><option>动效</option><option>验证</option></select>
+<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button></div>
+<label><input style="min-width:0" type="checkbox" id="delta"> 只看当前主题有变化的图</label>
+</nav>
+<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="review.json">数据</a></div></div>
+</header>
+<main id="items"></main>
+<script>
+const rows=__ROWS__;
+const byId=id=>document.getElementById(id);
+const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let mode='light';
+function picture(src, caption, official=false){
+  return `<figure><figcaption>${safe(caption)}</figcaption><a href="${safe(src)}"><img loading="lazy" alt="${safe(caption)}" src="${safe(src)}" data-kind="${official?'design':'sample'}"></a></figure>`;
+}
+function render(){
+  const term=byId('q').value.trim().toLowerCase();
+  const hits=rows.filter(r=>(!term||Object.values(r).join(' ').toLowerCase().includes(term))
+    && (!byId('priority').value||r.priority===byId('priority').value)
+    && (!byId('area').value||r.area===byId('area').value)
+    && (!byId('delta').checked||r.changed.includes(mode)));
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  byId('stats').textContent=`${hits.length} / 42 项　·　当前结果中 ${hits.filter(r=>r.changed.includes(mode)).length} 项有修复前截图`;
+  byId('items').innerHTML=hits.map(r=>{
+    const changed=r.changed.includes(mode);
+    const file=mode+'/'+r.slug+'.png';
+    return `<article data-slug="${r.slug}">
+      <div class="head"><h2><a href="#${r.slug}">${safe(r.name)}</a>　<small>${r.priority} · ${r.area} · ${r.slug}</small></h2>
+      <div class="links"><a href="${r.designUrl}">官方设计</a><a href="${r.apiUrl}">开发文档</a><a href="../../${r.file}#L${r.line}">${safe(r.symbol)}</a></div></div>
+      <div class="grid">${picture('../reference/design/img/'+r.imageFile,'官方 · 图 '+r.image,true)}
+      ${changed?picture('before/'+file,'Flutter · 修复前'):''}
+      ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
+      <dl>${[['对照',r.difference],['本轮',r.change],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      <details><summary>官方示例与本地源码</summary>
+      <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
+      ${r.source?' · <a href="../reference/source/'+r.source+'.ets">'+r.source+'.ets</a>':''}
+      <br>${r.file} · L${r.line}</details></article>`;
+  }).join('')||'<p>没有匹配项，请调整筛选条件。</p>';
+}
+byId('items').addEventListener('error', e=>{
+  if(e.target.tagName!=='IMG')return;
+  const hint=document.createElement('span');
+  hint.textContent=e.target.dataset.kind==='design'?'缺少本地镜像，请点击上方官方设计':'缺少渲染样本';
+  e.target.parentElement.replaceWith(hint);
+},true);
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+document.querySelectorAll('button').forEach(el=>el.onclick=()=>{mode=el.dataset.mode;render()});
+function focusControl(){
+  const slug=location.hash.slice(1);
+  byId('q').value=rows.some(r=>r.slug===slug)?slug:'';
+  byId('delta').checked=false;
+  byId('area').value=byId('priority').value='';
+  render();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',focusControl);
+focusControl();
+</script>
+</html>

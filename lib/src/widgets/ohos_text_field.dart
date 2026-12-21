@@ -869,6 +869,14 @@ class _OhosTextFieldState extends State<OhosTextField> {
     final BorderRadius borderRadius = BorderRadius.circular(radius);
     // 墨水屏上 50% 的 hairline 会淡掉，填充框本来就退化成描边框（见上）
     final Color hairline = theme.policy.line(theme.textTertiaryColor, 0.5);
+    final fill =
+        theme.compBackgroundGrayColor ??
+        theme.backgroundSecondaryColor ??
+        theme.cardColor;
+    // 浅色默认页面与填充令牌均为 F1F3F5。在同色画布上补一条分隔线。
+    final sameSurface =
+        fill == theme.backgroundColor &&
+        Scaffold.maybeOf(context)?.widget.backgroundColor == fill;
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: borderRadius,
@@ -907,11 +915,7 @@ class _OhosTextFieldState extends State<OhosTextField> {
       prefixIconColor: accent,
       suffixIconColor: theme.textSecondaryColor,
       filled: useFill,
-      fillColor: inline
-          ? theme.backgroundColor
-          : theme.compBackgroundGrayColor ??
-                theme.backgroundSecondaryColor ??
-                theme.cardColor,
+      fillColor: inline ? theme.backgroundColor : fill,
       contentPadding:
           padding ??
           // 填充 / 胶囊形态：`textfield_padding_horizontal`(→ `padding_level8`
@@ -939,7 +943,7 @@ class _OhosTextFieldState extends State<OhosTextField> {
               OhosTextFieldMetrics.inlineBorderWidth,
             )
           : useFill
-          ? border(Colors.transparent, 0)
+          ? border(sameSurface ? theme.dividerColor : Colors.transparent, 0)
           : border(hairline),
       focusedBorder: border(
         accent,

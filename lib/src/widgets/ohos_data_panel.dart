@@ -294,7 +294,7 @@ class OhosDataPanel extends StatelessWidget {
         // 「灰环 + 一圈彩色投影」，比不量化还怪（而且投影是 `saveLayer` 模糊
         // 出来的大块，像素判据里它比环本身更显眼）。
         shadow: _quantizedShadow(trackShadow, theme),
-        showsShadow: !closeEffect,
+        showsShadow: !closeEffect && theme.policy.allowsShadow,
         outlines: theme.usesOutlines,
         outlineColor: theme.outlineColor,
         outlineWidth: theme.outlineWidth,

@@ -1601,7 +1601,7 @@ void main() {
       );
       expect(
         (bodyAt(1).decoration! as BoxDecoration).color,
-        light.emphasizeTertiaryColor,
+        light.highlightColor,
         reason: 'capsule 型选中段是品牌色药丸',
       );
     });
@@ -1693,7 +1693,7 @@ void main() {
             ),
           )
           .toList();
-      final Color lit = light.emphasizeTertiaryColor!;
+      final Color lit = light.highlightColor;
       expect((bodies[0].decoration! as BoxDecoration).color, lit);
       expect(
         (bodies[1].decoration! as BoxDecoration).color,
@@ -4174,6 +4174,38 @@ void main() {
   });
 
   group('OhosRatingBar', () {
+    Finder stars(bool active) => find.byWidgetPredicate(
+      (w) =>
+          w is Icon &&
+          w.icon == Icons.star_rounded &&
+          (w.color == OhosThemeData.light().warningColor) == active,
+    );
+    testWidgets('拖过多颗星，展示态不响应', (tester) async {
+      final changes = <double>[];
+      for (final indicator in [false, true]) {
+        await tester.pumpWidget(
+          wrap(
+            OhosRatingBar(
+              value: 1,
+              indicator: indicator,
+              onChanged: changes.add,
+            ),
+          ),
+        );
+        final rect = tester.getRect(find.byType(OhosRatingBar));
+        await tester.dragFrom(
+          rect.centerLeft + const Offset(3, 0),
+          Offset(rect.width * 0.85, 0),
+        );
+        await tester.pump();
+        if (indicator) {
+          expect(changes, isEmpty);
+        } else {
+          expect(changes.last, 4.5);
+        }
+        changes.clear();
+      }
+    });
     testWidgets('value 是 double：2.5 星画出「两颗满 + 一颗半」', (
       WidgetTester tester,
     ) async {
@@ -4184,8 +4216,8 @@ void main() {
       // 5 颗星，每颗 28vp（`ohos_id_rating_big_height`），星与星紧贴。
       expect(tester.getSize(find.byType(OhosRatingBar)), const Size(140, 28));
       // 前两颗是满星（实心），第三颗只填一半，后两颗是空星。
-      expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
-      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(3));
+      expect(stars(true), findsNWidgets(3));
+      expect(stars(false), findsNWidgets(3));
       // 半星那颗：底图空星 + 上层按 0.5 裁出的满星。
       final ClipRect clip = tester.widget<ClipRect>(
         find.descendant(
@@ -4193,7 +4225,8 @@ void main() {
           matching: find.byType(ClipRect),
         ),
       );
-      expect(clip.child, isA<Stack>());
+      expect(clip.child, isA<Align>());
+      expect(tester.getSize(find.byWidget(clip)).width, 14);
       final Align align = tester.widget<Align>(
         find.descendant(
           of: find.byType(ClipRect),
@@ -4230,7 +4263,7 @@ void main() {
       await tester.pump();
       expect(got, <double>[3.0]);
       // 绘制也读规整值：1.2 在 stepSize 1 下按 1.0 画 —— 只有第 1 颗是满的。
-      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(stars(true), findsOneWidget);
     });
 
     testWidgets('再点一次不会清零（官方没有「取消评分」语义）', (WidgetTester tester) async {
@@ -4277,6 +4310,43 @@ void main() {
   });
 
   group('OhosCounter', () {
+    testWidgets('textWidth 为零按内容自适应，墨屏按钮保留实线', (tester) async {
+      final ink = OhosThemeData.ink();
+      await tester.pumpWidget(
+        wrap(
+          OhosCounter(value: 0, textWidth: 0, onChanged: (_) {}),
+          theme: ink,
+        ),
+      );
+      expect(tester.getSize(find.text('0')).width, inExclusiveRange(0, 44));
+      final minus = find.byIcon(Icons.remove_rounded);
+      expect(
+        tester.widget<Icon>(minus).color,
+        ink.policy.disabledFill(ink.textTertiaryColor),
+      );
+      final box = tester.widget<DecoratedBox>(
+        find.ancestor(of: minus, matching: find.byType(DecoratedBox)).first,
+      );
+      expect((box.decoration as BoxDecoration).border, isNotNull);
+    });
+
+    testWidgets('窄栏大字号下仍能按加号', (tester) async {
+      int? next;
+      await tester.pumpWidget(
+        wrap(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: SizedBox(
+              width: 100,
+              child: OhosCounter(value: 3, onChanged: (v) => next = v),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      expect(next, 4);
+    });
+
     testWidgets('enableInc / enableDec 是独立开关（库存 0 只能减不能加）', (
       WidgetTester tester,
     ) async {
@@ -4643,6 +4713,23 @@ void main() {
   });
 
   group('OhosSwitch', () {
+    testWidgets('拖动松手只提交一次，取消时回到原状态', (tester) async {
+      final changes = <bool>[];
+      await tester.pumpWidget(
+        wrap(OhosSwitch(value: false, onChanged: changes.add)),
+      );
+      final start =
+          tester.getCenter(find.byType(OhosSwitch)) - const Offset(16, 0);
+      final gesture = await tester.startGesture(start);
+      await gesture.moveBy(const Offset(36, 0));
+      await tester.pump();
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
+      await tester.dragFrom(start, const Offset(36, 0));
+      await tester.pumpAndSettle();
+      expect(changes, [true]);
+    });
     testWidgets('toggles value through onChanged', (WidgetTester tester) async {
       bool value = false;
       await tester.pumpWidget(
@@ -9445,7 +9532,7 @@ void main() {
     });
 
     // SIDE：右侧、固定宽、无控制条。
-    testWidgets('SIDE 靠右、宽 400（>md 断点）、无控制条', (WidgetTester tester) async {
+    testWidgets('SIDE 靠右、宽 400（800 的一半）、无控制条', (WidgetTester tester) async {
       await openAndSettle(
         tester,
         hostFor(
@@ -10185,19 +10272,17 @@ void main() {
       final BoxDecoration decoration = bubble.decoration! as BoxDecoration;
       expect((decoration.borderRadius! as BorderRadius).topLeft.x, 20);
 
-      // 箭头：一条与气泡等宽、高 8vp 的三角带（`arrowHeight` 官方 8vp），
-      // 三角形本身 16vp 宽画在带子里。老实现完全没有这条带子 —— 它是
-      // 「指向型气泡」与「无箭头浮层」的分界线。
-      final Finder arrowBand = find
-          .descendant(
-            of: find.byType(Overlay),
-            matching: find.byType(CustomPaint),
-          )
-          .last;
-      expect(tester.getSize(arrowBand).height, 8);
+      // 检查实际绘制的三角形：尖端在上，底边宽 16vp，高 8vp。
+      final arrow = find
+          .ancestor(of: bubbleFinder, matching: find.byType(CustomPaint))
+          .first;
+      final x = tester.getSize(bubbleFinder).width / 2;
       expect(
-        tester.getSize(arrowBand).width,
-        tester.getSize(bubbleFinder).width,
+        arrow,
+        paints..path(
+          includes: [Offset(x, 0.5), Offset(x - 7, 7.5), Offset(x + 7, 7.5)],
+          excludes: [Offset(x + 2, 1), Offset(x, 8.5)],
+        ),
       );
 
       // 宽度：360 屏上 400 的上限只能给 360 − 6 × 2 = 348（官方「气泡到屏幕
@@ -10496,11 +10581,14 @@ void main() {
     testWidgets('arrowPosition 默认 END（文字在前），START 反过来', (
       WidgetTester tester,
     ) async {
+      double arrowOffset() =>
+          tester.getCenter(find.byIcon(Icons.expand_more_rounded)).dx -
+          tester.getCenter(find.text(opts.first.label)).dx;
       // 官方 `ArrowPosition.END` = 「文字在前，箭头在后」。
       await tester.pumpWidget(
         wrap(OhosSelect<String>(options: opts, value: 'a', onChanged: (_) {})),
       );
-      expect(find.byIcon(Icons.expand_more_rounded), findsOneWidget);
+      expect(arrowOffset(), greaterThan(0));
 
       await tester.pumpWidget(
         wrap(
@@ -10512,8 +10600,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.expand_less_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.expand_more_rounded), findsNothing);
+      expect(arrowOffset(), lessThan(0));
     });
 
     testWidgets('菜单间距 space = 8vp，菜单顶边距按钮底边 8', (WidgetTester tester) async {
@@ -10559,6 +10646,36 @@ void main() {
       );
       expect(find.byType(PopupMenuDivider), findsNothing);
     });
+
+    for (final align in OhosSelectMenuAlign.values) {
+      testWidgets('下拉菜单对齐实际触发器 $align', (tester) async {
+        await openMenu(
+          tester,
+          select: OhosSelect<String>(
+            options: opts,
+            value: 'a',
+            onChanged: (_) {},
+            menuAlign: align,
+            optionWidth: 210,
+          ),
+        );
+        final trigger = tester.getRect(find.byType(OhosSelect<String>));
+        final menu = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(Overlay),
+                matching: find.byType(Material),
+              )
+              .last,
+        );
+        double anchor(Rect box) => switch (align) {
+          OhosSelectMenuAlign.start => box.left,
+          OhosSelectMenuAlign.center => box.center.dx,
+          OhosSelectMenuAlign.end => box.right,
+        };
+        expect(anchor(menu), closeTo(anchor(trigger), 0.5));
+      });
+    }
 
     testWidgets('optionWidth 显式给值时钉住菜单宽（≥56 才生效）', (WidgetTester tester) async {
       await openMenu(
@@ -14380,16 +14497,17 @@ void main() {
       WidgetTester tester,
     ) async {
       const String longTitle = '这是一个很长很长的标题文字用来观察是否会与右侧图标叠加';
-      OhosAppBar bar(OhosAppBarTitleAlignment alignment, Widget title) => titleBar(
-        alignment: alignment,
-        leading: iconButton(Icons.arrow_back_rounded),
-        actions: <Widget>[
-          iconButton(Icons.search, small: true),
-          iconButton(Icons.share, small: true),
-          iconButton(Icons.more_horiz, small: true),
-        ],
-        title: title,
-      );
+      OhosAppBar bar(OhosAppBarTitleAlignment alignment, Widget title) =>
+          titleBar(
+            alignment: alignment,
+            leading: iconButton(Icons.arrow_back_rounded),
+            actions: <Widget>[
+              iconButton(Icons.search, small: true),
+              iconButton(Icons.share, small: true),
+              iconButton(Icons.more_horiz, small: true),
+            ],
+            title: title,
+          );
 
       // 左槽 4 + 48 = 52，右槽 4 + 120 + 4 = 128 → 剩余 180，文字 164。
       // 文字把槽位填满，居中位置只能落在 52 上（夹取退化成「贴住 leading」）。
@@ -14454,17 +14572,25 @@ void main() {
       );
       final Rect tight = tester.getRect(find.text(longTitle));
       expect(tight.width, 44, reason: '60 的槽位减去 titlePadding 左右各 8，不再是 0');
-      expect(tight.left, greaterThanOrEqualTo(tester.getRect(
-        find.widgetWithIcon(OhosIconButton, Icons.share),
-      ).right));
-      expect(tight.right, lessThanOrEqualTo(tester.getRect(
-        find.widgetWithIcon(OhosIconButton, Icons.settings),
-      ).left));
+      expect(
+        tight.left,
+        greaterThanOrEqualTo(
+          tester
+              .getRect(find.widgetWithIcon(OhosIconButton, Icons.share))
+              .right,
+        ),
+      );
+      expect(
+        tight.right,
+        lessThanOrEqualTo(
+          tester
+              .getRect(find.widgetWithIcon(OhosIconButton, Icons.settings))
+              .left,
+        ),
+      );
     });
 
-    testWidgets('两侧都没有时 center 就是整条栏的中轴，不多留空', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('两侧都没有时 center 就是整条栏的中轴，不多留空', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(
           topPadding: 0,
@@ -14484,9 +14610,7 @@ void main() {
     // 长标题在 56vp 的栏里没有纵向空间可以折行：多出来的行会被栏高裁掉，
     // 且 `Material` 不裁子节点，漏出去的部分会压到下面内容上。所以组件必须
     // 自己把标题按单行 + 省略号收住，doc 里承诺的「ellipsizes」才成立。
-    testWidgets('标题默认单行省略：长标题不折行、也不越过 actions', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('标题默认单行省略：长标题不折行、也不越过 actions', (WidgetTester tester) async {
       const String long = '这是一个非常非常长的标题文字用来验证省略号截断';
       await tester.pumpWidget(
         host(
@@ -14520,7 +14644,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('标题自带 maxLines / overflow 时以调用方为准', (WidgetTester tester) async {
+    testWidgets('标题自带 maxLines / overflow 时以调用方为准', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         host(
           topPadding: 0,
@@ -14544,9 +14670,7 @@ void main() {
       );
     });
 
-    testWidgets('RTL：返回键贴右、动作在左，center 仍压在整条栏的中轴', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('RTL：返回键贴右、动作在左，center 仍压在整条栏的中轴', (WidgetTester tester) async {
       await tester.pumpWidget(
         host(
           topPadding: 0,
@@ -14623,9 +14747,7 @@ void main() {
       );
     });
 
-    testWidgets('两侧槽位总宽超过栏宽时 debug 断言，不静默画歪', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('两侧槽位总宽超过栏宽时 debug 断言，不静默画歪', (WidgetTester tester) async {
       // 断言在 `performLayout` 里抛，`pumpWidget` 期间会被框架收走，
       // 所以先接住 `FlutterError.onError` 再看是不是我们那条。
       final List<FlutterErrorDetails> errors = <FlutterErrorDetails>[];

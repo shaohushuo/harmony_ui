@@ -124,7 +124,7 @@ class OhosScrollbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final Color color =
-        thumbColor ?? theme.textPrimaryColor.withValues(alpha: 0.30);
+        thumbColor ?? theme.policy.line(theme.textPrimaryColor, 0.30);
     return RawScrollbar(
       controller: controller,
       thickness: thickness,
@@ -132,7 +132,7 @@ class OhosScrollbar extends StatelessWidget {
       thumbColor: color,
       minThumbLength: minThumbLength,
       timeToFade: OhosScrollbarMetrics.timeToFade,
-      fadeDuration: const Duration(milliseconds: 300),
+      fadeDuration: theme.policy.scaleMotion(const Duration(milliseconds: 300)),
       thumbVisibility: thumbVisibility,
       // 与窗口右沿的间距。`padding` 而不是 `crossAxisMargin`：后者把轨道一起
       // 撑宽（`thickness + 2 * crossAxisMargin`），会在拇指两侧多画两条灰底。

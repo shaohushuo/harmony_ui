@@ -284,7 +284,7 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
               // "BoxConstraints has a negative minimum width"（debug 下红屏 + 闪烁）。
               // 过冲段 clamp 到 0，弹性仍保留；`begin` 留空，首次直接就位、不播动画。
               tween: Tween<double>(end: selected ? 24 : 0),
-              duration: OhosGeometry.durationShort,
+              duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
               curve: OhosGeometry.spring,
               builder: (BuildContext context, double width, Widget? child) {
                 return Container(

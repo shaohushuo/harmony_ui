@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
 
@@ -91,7 +92,9 @@ class OhosCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final Color fg = theme.textPrimaryColor;
-    final Color disabled = theme.textTertiaryColor.withValues(alpha: 0.3);
+    final Color disabled = theme.policy.disabledFill(
+      theme.textTertiaryColor.withValues(alpha: 0.3),
+    );
     // 两个方向分别看「开关」与「边界」：官方语义是纯开关，越界由调用方
     // 自己维护；本库留了 min/max 兜底，越界时按不可用画，免得点出一个
     // 超出范围的值。
@@ -112,12 +115,16 @@ class OhosCounter extends StatelessWidget {
           icon: Icons.remove_rounded,
           semanticLabel: '减少',
         ),
-        SizedBox(
-          width: textWidth,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: theme.typography.titleMedium?.copyWith(color: fg),
+        Flexible(
+          child: SizedBox(
+            width: textWidth == 0 ? null : textWidth,
+            child: Text(
+              '$value',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.typography.titleMedium?.copyWith(color: fg),
+            ),
           ),
         ),
         _CounterButton(
@@ -214,7 +221,16 @@ class _CounterButtonState extends State<_CounterButton> {
       // 圆形底的材质由 `Material(shape: CircleBorder())` 换成自绘 —— 后者会
       // 给按钮挂上水波纹，在一个 32vp 的加减按钮上那团高光几乎等于整块闪一下。
       decoration: BoxDecoration(
-        color: theme.textPrimaryColor.withValues(alpha: 0.06),
+        color: theme.policy.tint(theme.textPrimaryColor, 0.06),
+        border: theme.usesOutlines
+            ? Border.fromBorderSide(
+                ohosBorderSide(
+                  context,
+                  widget.onTap == null ? widget.color : theme.dividerColor,
+                  width: theme.outlineWidth,
+                ),
+              )
+            : null,
         borderRadius: radius,
       ),
       child: OhosPressFeedback(

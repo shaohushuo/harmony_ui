@@ -36,7 +36,12 @@ class OhosToggleButton extends StatelessWidget {
     final OhosThemeData theme = OhosTheme.of(context);
     final OhosVisualPolicy policy = theme.policy;
     final Color highlight = theme.highlightColor;
-    final Color fg = value ? highlight : theme.textSecondaryColor;
+    final inverse = value && policy.selectionMark == OhosSelectionMark.inverse;
+    final Color fg = inverse
+        ? theme.onHighlightColor
+        : value
+        ? highlight
+        : theme.textSecondaryColor;
     final BorderRadius radius = BorderRadius.circular(
       OhosGeometry.radiusCapsule,
     );
@@ -44,8 +49,11 @@ class OhosToggleButton extends StatelessWidget {
       // 底色与描边原来挂在 `Material(shape: ...)` 上，顺带拿到了水波纹。
       // 切换按钮是胶囊，水波纹的圆斑会跨出圆角 —— 换成自绘底 + 整块按压反馈。
       decoration: BoxDecoration(
-        // 12% 的选中底在墨屏上与页面同色，策略判成透明后由描边接手。
-        color: value ? policy.tint(highlight, 0.12) : theme.cardColor,
+        color: inverse
+            ? highlight
+            : value
+            ? policy.tint(highlight, 0.12)
+            : theme.cardColor,
         borderRadius: radius,
         // 50% / 35% 的边在灰阶屏上会淡掉，策略换成实色，选中时提到纯黑。
         border: Border.fromBorderSide(
@@ -74,12 +82,16 @@ class OhosToggleButton extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                 ],
-                DefaultTextStyle.merge(
-                  style:
-                      (theme.typography.labelLarge ??
-                              const TextStyle(fontSize: 16))
-                          .copyWith(color: fg),
-                  child: child,
+                Flexible(
+                  child: DefaultTextStyle.merge(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        (theme.typography.labelLarge ??
+                                const TextStyle(fontSize: 16))
+                            .copyWith(color: fg),
+                    child: child,
+                  ),
                 ),
               ],
             ),

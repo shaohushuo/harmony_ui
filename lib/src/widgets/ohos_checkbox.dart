@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
@@ -120,7 +121,11 @@ class OhosCheckbox extends StatelessWidget {
     final OhosThemeData theme = OhosTheme.of(context);
     final bool enabled = onChanged != null;
     final OhosVisualPolicy policy = theme.policy;
-    final Color active = activeColor ?? theme.highlightColor;
+    final Color active = choiceColor(
+      theme,
+      activeColor ?? theme.highlightColor,
+      enabled,
+    );
     // 圆角方形的半径官方没有给 token。资源表里能查到的只有
     // `ohos_id_checkbox_focus_radius = 6vp`（焦点描边半径，不是形状圆角），
     // 对 24 的方框正好是 0.25 倍 —— 沿用 0.5 起的 0.26，差异在小数点后两位，
@@ -140,21 +145,16 @@ class OhosCheckbox extends StatelessWidget {
         child: GestureDetector(
           onTap: enabled ? () => onChanged!(!value) : null,
           child: AnimatedContainer(
-            duration: OhosGeometry.durationShort,
+            duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
             curve: OhosGeometry.spring,
             width: size,
             height: size,
             decoration: BoxDecoration(
-              // 只有**禁用**态才铺那层 15% 灰底。启用但未选中必须留白：
-              // `policy.tint` 在彩屏上恒返回带 alpha 的颜色（`ColorVisualPolicy`
-              // 不判透明），少了 `enabled` 这一维，所有「启用未勾选」的复选框
-              // 会在 light / dark 下多出一块浅灰，跟选中态的实心色抢对比度。
-              // 墨水屏上这层灰本来就会被策略判成透明，交回描边。
-              color: enabled && value
+              color: value
                   ? active
-                  : (enabled
-                        ? Colors.transparent
-                        : policy.tint(theme.textTertiaryColor, 0.15)),
+                  : enabled
+                  ? Colors.transparent
+                  : policy.tint(theme.textTertiaryColor, 0.15),
               shape: shape == OhosCheckboxShape.circle
                   ? BoxShape.circle
                   : BoxShape.rectangle,
@@ -164,11 +164,15 @@ class OhosCheckbox extends StatelessWidget {
               border: Border.all(
                 // 未选中的 50% 灰（≈#BBB）在 16 级灰上是第 3 级，几乎等于没有；
                 // 策略一律换成实色，禁用时降一档以示区别。
-                color: value && enabled
+                color: value
                     ? active
-                    : (unselectedColor != null
-                          ? policy.line(unselectedColor!, 1)
-                          : policy.line(theme.textTertiaryColor, 0.5)),
+                    : unselectedColor != null
+                    ? policy.line(unselectedColor!, 1)
+                    : choiceColor(
+                        theme,
+                        policy.line(theme.textTertiaryColor, 0.5),
+                        enabled,
+                      ),
                 width: ohosStrokeWidth(context, 1.5),
               ),
             ),
@@ -181,9 +185,11 @@ class OhosCheckbox extends StatelessWidget {
                       height: markSize,
                       child: CustomPaint(
                         painter: _CheckMarkPainter(
-                          color: enabled
-                              ? (mark.strokeColor ?? theme.onHighlightColor)
-                              : theme.textTertiaryColor,
+                          color:
+                              mark.strokeColor ??
+                              (!enabled && theme.usesOutlines
+                                  ? theme.textTertiaryColor
+                                  : theme.onHighlightColor),
                           strokeWidth: mark.strokeWidth,
                         ),
                       ),

@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_button.dart';
+import 'overlay_anchor.dart';
 
 /// 下拉菜单相对触发按钮的对齐方式，对应官方 `MenuAlignType`（API 10+）。
 ///
@@ -215,11 +218,7 @@ class OhosSelect<T> extends StatelessWidget {
         );
     final Color normalBg = optionBgColor ?? Colors.transparent;
 
-    final Widget triggerIcon = Icon(
-      arrowPosition == OhosSelectArrowPosition.end
-          ? Icons.expand_more_rounded
-          : Icons.expand_less_rounded,
-    );
+    const triggerIcon = Icon(Icons.expand_more_rounded, size: 20);
 
     return OhosButton(
       onPressed: enabled
@@ -228,6 +227,7 @@ class OhosSelect<T> extends StatelessWidget {
                 context: context,
                 position: _menuPosition(context),
                 color: theme.popupColor,
+                elevation: policy.allowsShadow ? null : 0,
                 constraints: _menuConstraints(context),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(
@@ -286,14 +286,28 @@ class OhosSelect<T> extends StatelessWidget {
             }
           : null,
       style: style,
-      icon: triggerIcon,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 88, maxWidth: 200),
-        child: Text(
-          label == null ? selected.label : '$label ${selected.label}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.start,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (arrowPosition == OhosSelectArrowPosition.start) ...[
+              triggerIcon,
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                label == null ? selected.label : '$label ${selected.label}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.start,
+              ),
+            ),
+            if (arrowPosition == OhosSelectArrowPosition.end) ...[
+              const SizedBox(width: 8),
+              triggerIcon,
+            ],
+          ],
         ),
       ),
     );
@@ -315,42 +329,35 @@ class OhosSelect<T> extends StatelessWidget {
         maxHeight: maxHeight,
       );
     }
-    // 未给：只钉下限，上限留空让 `showMenu` 按内容撑开（官方「跟随按钮宽度 /
-    // 2 栅格」的等价表达 —— `showMenu` 自己会按内容算，比硬钉一个数更准）。
+    final button = overlayAnchor(context);
+    final width = math.max(
+      OhosSelectMetrics.popupMinWidth,
+      button != null && button.hasSize ? button.size.width : 0.0,
+    );
     return BoxConstraints(
-      minWidth: OhosSelectMetrics.popupMinWidth,
+      minWidth: width,
+      maxWidth: width,
       maxHeight: maxHeight,
     );
   }
 
   /// Anchors the dropdown below the trigger button according to [menuAlign].
   RelativeRect _menuPosition(BuildContext context) {
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    final RenderBox? overlay =
-        Overlay.maybeOf(context, rootOverlay: true)?.context.findRenderObject()
-            as RenderBox?;
-    if (box == null || overlay == null || !box.hasSize) {
-      return RelativeRect.fromLTRB(0, 0, 0, 0);
-    }
-    final Offset topLeft = box.localToGlobal(Offset.zero);
-    final Offset bottomRight = box.localToGlobal(
-      box.size.bottomRight(Offset.zero),
-    );
-    // 间距走官方 `space` = 8vp（老实现写死 4，正是文档说「≤8 取默认」的那个 8）。
-    const double gap = OhosSelectMetrics.space;
-    final double buttonWidth = bottomRight.dx - topLeft.dx;
-    final double left = switch (menuAlign) {
-      OhosSelectMenuAlign.start => topLeft.dx,
-      // 菜单宽度拿不到（定位先于布局），用按钮宽度近似：center 从按钮中点
-      // 向右展开，end 从按钮右边缘向左展开。
-      OhosSelectMenuAlign.center => topLeft.dx + buttonWidth / 2,
-      OhosSelectMenuAlign.end => bottomRight.dx - buttonWidth,
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final rect = anchorRect(overlayAnchor(context), overlay);
+    if (rect == null) return const RelativeRect.fromLTRB(0, 0, 0, 0);
+    final width = _menuConstraints(context).maxWidth;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final left = switch (menuAlign) {
+      OhosSelectMenuAlign.start => rtl ? rect.right - width : rect.left,
+      OhosSelectMenuAlign.center => rect.center.dx - width / 2,
+      OhosSelectMenuAlign.end => rtl ? rect.left : rect.right - width,
     };
-    return RelativeRect.fromLTRB(
-      left < 0 ? 0 : left,
-      bottomRight.dy + gap,
-      overlay.size.width - bottomRight.dx,
-      overlay.size.height - bottomRight.dy - gap,
+    // 以整个菜单宽度作定位区域，防止 showMenu 按屏幕半区反向对齐。
+    return RelativeRect.fromSize(
+      Rect.fromLTWH(left, rect.bottom + OhosSelectMetrics.space, width, 0),
+      overlay.size,
     );
   }
 }

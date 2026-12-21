@@ -84,8 +84,7 @@ class OhosRatingBar extends StatelessWidget {
 
   /// 指示器形态（官方 `indicator`）：不可交互，星径默认缩到 12vp。
   ///
-  /// 传了 [onChanged] 时以交互为准 —— 一个「能点却宣称只读」的组合没有
-  /// 合理语义。
+  /// 即使提供 [onChanged] 也保持只读。需要小尺寸可交互评分时使用 [starSize]。
   final bool indicator;
 
   /// 单颗星的边长；null 时按 [indicator] 取 28 或 12。
@@ -94,7 +93,7 @@ class OhosRatingBar extends StatelessWidget {
   /// 已选中星的颜色；默认主题警告色。
   final Color? activeColor;
 
-  /// 未选中星的颜色；默认主题三级文本色。
+  /// 未选中星的颜色；彩屏默认淡色实心星，墨屏保留空心轮廓。
   final Color? inactiveColor;
 
   /// 替换「已选中」的图形（官方 `starStyle.foregroundUri`）。
@@ -106,7 +105,7 @@ class OhosRatingBar extends StatelessWidget {
   /// 替换「未选中」的图形（官方 `starStyle.backgroundUri`）。
   final Widget? inactiveIcon;
 
-  bool get _interactive => onChanged != null;
+  bool get _interactive => !indicator && onChanged != null;
 
   /// 把 [value] 规整到步长的整数倍并夹进 `[0, count]`。
   ///
@@ -143,15 +142,10 @@ class OhosRatingBar extends StatelessWidget {
       return;
     }
     final double step = stepSize < 0.1 ? OhosRatingMetrics.stepSize : stepSize;
-    // 星内位置 → 颗内步数。`ceil` 让「点在右半格」直接落到该格的右边界，
-    // 与官方「按箭头/触点的位置取最近的步」一致；下限一颗步长保证点了这颗
-    // 星至少是它的起点 + 一格。
-    final double fraction = (localDx / size).clamp(0.0, 1.0);
-    final double withinStar = ((fraction / step).ceil() * step).clamp(
-      step,
-      1.0,
-    );
-    changed(_normalize(star - 1 + withinStar));
+    // 先换算到整条评分区，再量化。允许步长跨越一颗星。
+    final position = star - 1 + (localDx / size).clamp(0.0, 1.0);
+    final steps = (position / step).ceil().clamp(1, (count / step).ceil());
+    changed(_normalize(steps * step));
   }
 
   @override
@@ -164,16 +158,24 @@ class OhosRatingBar extends StatelessWidget {
             : OhosRatingMetrics.starSize);
     final bool interactive = _interactive;
     final Color active = activeColor ?? theme.warningColor;
-    final Color inactive = inactiveColor ?? theme.textTertiaryColor;
+    final Color inactive =
+        inactiveColor ??
+        (theme.usesOutlines
+            ? theme.textTertiaryColor
+            : theme.policy.tint(theme.textPrimaryColor, 0.10));
     final Widget emptyStar =
         inactiveIcon ??
-        Icon(Icons.star_outline_rounded, size: size, color: inactive);
+        Icon(
+          theme.usesOutlines ? Icons.star_outline_rounded : Icons.star_rounded,
+          size: size,
+          color: inactive,
+        );
     final Widget fullStar =
         activeIcon ?? Icon(Icons.star_rounded, size: size, color: active);
     final double normalized = _normalize(value);
 
     // 官方尺寸是 height × stars：星与星紧贴，不留 Row 级别的间隙。
-    return Row(
+    final stars = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (int i = 1; i <= count; i++)
@@ -182,10 +184,34 @@ class OhosRatingBar extends StatelessWidget {
             fill: _fillFor(i, normalized),
             empty: emptyStar,
             full: fullStar,
-            onTapDown: interactive ? (double dx) => _select(i, dx, size) : null,
+            onTapUp: interactive
+                ? (double dx) => _select(
+                    i,
+                    Directionality.of(context) == TextDirection.rtl
+                        ? size - dx
+                        : dx,
+                    size,
+                  )
+                : null,
             semanticLabel: '$i',
           ),
       ],
+    );
+    if (!interactive || count <= 0 || size <= 0) return stars;
+    void update(double dx) {
+      final x =
+          (Directionality.of(context) == TextDirection.rtl
+                  ? count * size - dx
+                  : dx)
+              .clamp(0.0, count * size);
+      final index = (x / size).floor().clamp(0, count - 1);
+      _select(index + 1, x - index * size, size);
+    }
+
+    return GestureDetector(
+      onHorizontalDragStart: (details) => update(details.localPosition.dx),
+      onHorizontalDragUpdate: (details) => update(details.localPosition.dx),
+      child: stars,
     );
   }
 }
@@ -196,7 +222,7 @@ class _Star extends StatelessWidget {
     required this.fill,
     required this.empty,
     required this.full,
-    required this.onTapDown,
+    required this.onTapUp,
     required this.semanticLabel,
   });
 
@@ -204,7 +230,7 @@ class _Star extends StatelessWidget {
   final double fill;
   final Widget empty;
   final Widget full;
-  final ValueChanged<double>? onTapDown;
+  final ValueChanged<double>? onTapUp;
   final String semanticLabel;
 
   @override
@@ -214,7 +240,7 @@ class _Star extends StatelessWidget {
     // 用 `Align(widthFactor: fill)` 而不是 `ClipRect(clipper:)` —— 本库的
     // 目标是「换图标也不用改代码」，而 `ClipRect` 需要事先知道子节点尺寸；
     // `Align` 在给子节点铺满高度的同时，把自身宽度收成 `fill × 宽`，外面
-    // 套一层 `ClipRect` 就只留下左边那一截。填充为 0 / 1 时直接短路，避免
+    // 套一层 `ClipRect` 就只留下阅读方向起始侧的那一截。填充为 0 / 1 时直接短路，避免
     // 每颗星都套两层剪切。
     Widget star;
     if (fill >= 1) {
@@ -222,28 +248,29 @@ class _Star extends StatelessWidget {
     } else if (fill <= 0) {
       star = empty;
     } else {
-      star = ClipRect(
-        child: Stack(
-          children: <Widget>[
-            empty,
-            Align(
-              alignment: Alignment.centerLeft,
+      // 裁切前景自身。裁整个 Stack 会沿用底图宽度，露出完整的星。
+      star = Stack(
+        children: [
+          empty,
+          ClipRect(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
               widthFactor: fill,
               child: full,
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
     final Widget sized = SizedBox(width: size, height: size, child: star);
-    if (onTapDown == null) {
+    if (onTapUp == null) {
       return sized;
     }
     return GestureDetector(
       // opaque：星与星之间没有空隙，整块区域都参与命中。少了它，
       // 图标外接框里的留白会漏给下层，触点略偏就变成「点了没反应」。
       behavior: HitTestBehavior.opaque,
-      onTapDown: (TapDownDetails d) => onTapDown!(d.localPosition.dx),
+      onTapUp: (TapUpDetails d) => onTapUp!(d.localPosition.dx),
       child: SizedBox(
         width: size,
         height: size,

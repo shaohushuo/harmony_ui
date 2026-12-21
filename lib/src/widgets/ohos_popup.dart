@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'overlay_anchor.dart';
 
 /// 气泡的官方几何，取自参考文档 `ts-universal-attributes-popup.md` 的
 /// `PopupOptions` 参数表与设计规范《气泡提示》。
@@ -99,156 +100,145 @@ Future<void> showOhosPopup({
 }) {
   final OverlayState overlay = Overlay.of(context);
   final OhosThemeData theme = OhosTheme.of(context);
-  final RenderBox box =
-      targetKey.currentContext!.findRenderObject()! as RenderBox;
-  final Offset position = box.localToGlobal(Offset.zero);
-  final Size size = box.size;
-  late final OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (BuildContext context) {
-      return Positioned(
-        left: 0,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        child: IgnorePointer(
-          child: CustomSingleChildLayout(
-            delegate: _OhosPopupLayout(
-              anchor: position,
-              anchorSize: size,
-              placement: placement,
-              showArrow: showArrow,
-              theme: theme,
-              maxWidth: maxWidth,
-            ),
-            child: _OhosPopupBody(
-              content: content,
-              theme: theme,
-              showArrow: showArrow,
-              placement: placement,
-              anchor: position,
-              anchorSize: size,
-            ),
-          ),
+  final surface = overlay.context.findRenderObject()! as RenderBox;
+  final anchor = overlayAnchor(targetKey);
+  final entry = OverlayEntry(
+    builder: (context) => Positioned.fill(
+      child: IgnorePointer(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final target = anchorRect(anchor, surface);
+            if (target == null) return const SizedBox.shrink();
+            final insets =
+                MediaQuery.paddingOf(context) +
+                MediaQuery.viewInsetsOf(context);
+            final bounds = insets
+                .deflateRect(Offset.zero & constraints.biggest)
+                .deflate(OhosPopupMetrics.edgeMargin);
+            if (bounds.isEmpty || !bounds.overlaps(target)) {
+              return const SizedBox.shrink();
+            }
+            // PopupOptions 要求两个圆角之间至少留出一个完整箭头。
+            final width = math.min(
+              bounds.width,
+              maxWidth ?? OhosPopupMetrics.maxWidth,
+            );
+            final fitsArrow =
+                width >=
+                OhosPopupMetrics.radius * 2 + OhosPopupMetrics.arrowWidth;
+            final layout = _PopupLayout(
+              bounds: bounds,
+              target: target,
+              preferred: placement,
+              arrow: showArrow && fitsArrow ? OhosPopupMetrics.arrowHeight : 0,
+              maxWidth: maxWidth ?? OhosPopupMetrics.maxWidth,
+              lineHeight: MediaQuery.textScalerOf(
+                context,
+              ).scale(theme.typography.bodySmall?.fontSize ?? 14),
+            );
+            return CustomSingleChildLayout(
+              delegate: layout,
+              child: _PopupBody(content: content, theme: theme, layout: layout),
+            );
+          },
         ),
-      );
-    },
+      ),
+    ),
   );
   overlay.insert(entry);
-  Future<void>.delayed(duration, () {
-    if (entry.mounted) entry.remove();
+  return Future<void>.delayed(duration, () {
+    entry.remove();
+    entry.dispose();
   });
-  return Future<void>.delayed(duration);
 }
 
-/// 把气泡摆到宿主旁边，并算出箭头落点。
-class _OhosPopupLayout extends SingleChildLayoutDelegate {
-  _OhosPopupLayout({
-    required this.anchor,
-    required this.anchorSize,
-    required this.placement,
-    required this.showArrow,
-    required this.theme,
+/// 约束、定位与绘制共用 Overlay 局部坐标。上下各预留一条透明箭头带，
+/// 实际只画一侧，翻转时无需预排文字或等下一帧再纠正方向。
+class _PopupLayout extends SingleChildLayoutDelegate {
+  const _PopupLayout({
+    required this.bounds,
+    required this.target,
+    required this.preferred,
+    required this.arrow,
     required this.maxWidth,
+    required this.lineHeight,
   });
 
-  final Offset anchor;
-  final Size anchorSize;
-  final OhosPopupPlacement placement;
-  final bool showArrow;
-  final OhosThemeData theme;
-  final double? maxWidth;
+  final Rect bounds;
+  final Rect target;
+  final OhosPopupPlacement preferred;
+  final double arrow;
+  final double maxWidth;
+  final double lineHeight;
+
+  double get above => target.top - OhosPopupMetrics.targetSpace - bounds.top;
+  double get below =>
+      bounds.bottom - target.bottom - OhosPopupMetrics.targetSpace;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final double cap =
-        maxWidth ?? OhosPopupMetrics.maxWidthFor(constraints.biggest);
+    final width = maxWidth.clamp(0.0, bounds.width);
+    final minWidth = arrow == 0
+        ? 0.0
+        : OhosPopupMetrics.arrowEdgeGap * 2 + OhosPopupMetrics.arrowWidth;
     return BoxConstraints(
-      maxWidth: math.max(0, cap),
-      maxHeight: math.max(0, constraints.maxHeight),
+      minWidth: math.min(width, minWidth),
+      maxWidth: width,
+      // 不可交互的短提示超长时省略。两侧都放不下一行时允许覆盖宿主。
+      maxHeight:
+          math.max(above, below) <
+              OhosPopupMetrics.padding.vertical + lineHeight + arrow
+          ? bounds.height + arrow
+          : math.max(above, below) + arrow,
     );
   }
+
+  bool isBelow(Size child) {
+    final height = child.height - arrow;
+    if (preferred == OhosPopupPlacement.bottom && height <= below) return true;
+    if (preferred == OhosPopupPlacement.top && height <= above) return false;
+    return below >= above;
+  }
+
+  double left(double width) => (target.center.dx - width / 2).clamp(
+    bounds.left,
+    math.max(bounds.left, bounds.right - width),
+  );
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final double space = OhosPopupMetrics.targetSpace;
-    final double arrow = showArrow ? OhosPopupMetrics.arrowHeight : 0;
-    // 水平：气泡中心对齐宿主中心，再夹进窗口（留 edgeMargin 余量）。
-    double dx = anchor.dx + anchorSize.width / 2 - childSize.width / 2;
-    final double margin = OhosPopupMetrics.edgeMargin;
-    dx = dx.clamp(
-      margin,
-      math.max(margin, size.width - childSize.width - margin),
-    );
-    double dy;
-    switch (placement) {
-      case OhosPopupPlacement.bottom:
-        dy = anchor.dy + anchorSize.height + space + arrow;
-        // 下方放不下就翻到上方 —— 官方「如果开发者设置的位置上无法完整
-        // 显示气泡，气泡会自动避让至可以完整显示的位置」。
-        if (dy + childSize.height > size.height - margin) {
-          dy = anchor.dy - space - arrow - childSize.height;
-        }
-      case OhosPopupPlacement.top:
-        dy = anchor.dy - space - arrow - childSize.height;
-        if (dy < margin) {
-          dy = anchor.dy + anchorSize.height + space + arrow;
-        }
-    }
-    return Offset(dx, dy);
-  }
-
-  /// 箭头相对气泡的水平位置。
-  ///
-  /// 设计规范「箭头的边缘距离气泡边缘的默认间距为 20vp」，所以落点夹在
-  /// `[20, 宽 − 20]`；宿主中心恰好投影到气泡上时箭头指向它。
-  double arrowX(Size childSize) {
-    final double center = anchor.dx + anchorSize.width / 2;
-    final double local = center - getPositionForChild(Size.zero, childSize).dx;
-    final double gap = OhosPopupMetrics.arrowEdgeGap;
-    final double upper = math.max(gap, childSize.width - gap);
-    return local.clamp(gap, upper);
+    final down = isBelow(childSize);
+    final dy = down
+        ? target.bottom + OhosPopupMetrics.targetSpace
+        : target.top - OhosPopupMetrics.targetSpace - childSize.height;
+    final minY = bounds.top - (down ? 0 : arrow);
+    final maxY = bounds.bottom - childSize.height + (down ? arrow : 0);
+    return Offset(left(childSize.width), dy.clamp(minY, math.max(minY, maxY)));
   }
 
   @override
-  bool shouldRelayout(_OhosPopupLayout oldDelegate) =>
-      anchor != oldDelegate.anchor ||
-      anchorSize != oldDelegate.anchorSize ||
-      placement != oldDelegate.placement ||
-      showArrow != oldDelegate.showArrow;
-
-  @override
-  Size getSize(BoxConstraints constraints) => constraints.biggest;
+  bool shouldRelayout(_PopupLayout oldDelegate) =>
+      bounds != oldDelegate.bounds ||
+      target != oldDelegate.target ||
+      preferred != oldDelegate.preferred ||
+      arrow != oldDelegate.arrow ||
+      lineHeight != oldDelegate.lineHeight ||
+      maxWidth != oldDelegate.maxWidth;
 }
 
-/// 气泡本体：圆角矩形 + 一个真正画出来的尖角。
-class _OhosPopupBody extends StatelessWidget {
-  const _OhosPopupBody({
+class _PopupBody extends StatelessWidget {
+  const _PopupBody({
     required this.content,
     required this.theme,
-    required this.showArrow,
-    required this.placement,
-    required this.anchor,
-    required this.anchorSize,
+    required this.layout,
   });
 
   final String content;
   final OhosThemeData theme;
-  final bool showArrow;
-  final OhosPopupPlacement placement;
-
-  /// 宿主左上角（全局坐标）与尺寸，用于算箭头落点。
-  final Offset anchor;
-  final Size anchorSize;
+  final _PopupLayout layout;
 
   @override
   Widget build(BuildContext context) {
-    final double arrowW = OhosPopupMetrics.arrowWidth;
-    final double arrowH = showArrow ? OhosPopupMetrics.arrowHeight : 0;
-    // 尖角用 `CustomPaint` 画在圆角框的顶上（或底下）：用 `ClipPath` 裁一个
-    // 三角形会连带把圆角框的边裁掉，而且在墨水屏上三角形内部是「填色」，
-    // 与主题的 `usesOutlines` 一脉不通。这里让三角形与底板同色，墨屏时再补
-    // 一条轮廓线，与框体一致。
     final Widget bubble = Container(
       padding: OhosPopupMetrics.padding,
       decoration: BoxDecoration(
@@ -273,6 +263,8 @@ class _OhosPopupBody extends StatelessWidget {
       ),
       child: Text(
         content,
+        overflow: TextOverflow.ellipsis,
+        softWrap: true,
         // 这条提示挂在根 Overlay 上，没有 `Material` 祖先，
         // `MaterialApp` 的兜底 `DefaultTextStyle` 会带来黄色双下划线与
         // monospace 字体。`inherit: false` 断掉继承，字体族仍跟随主题。
@@ -284,124 +276,57 @@ class _OhosPopupBody extends StatelessWidget {
             ),
       ),
     );
-    if (!showArrow) {
-      return bubble;
-    }
-    final bool arrowOnTop = placement == OhosPopupPlacement.bottom;
-    // 箭头落点要靠「气泡最终宽度」才能算准，而宽度又是内容决定的 ——
-    // `crossAxisAlignment.stretch` 让每个子节点拿到**紧**宽度约束，于是
-    // `LayoutBuilder` 里读到的就是气泡真实宽度，与 `_OhosPopupLayout`
-    // 摆位用的那一个一致（两处都按「居中 + 夹边」算，公式必须相同）。
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (arrowOnTop)
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) =>
-                _arrow(context, c.maxWidth, arrowW, arrowH, theme),
-          ),
-        bubble,
-        if (!arrowOnTop)
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) =>
-                _arrow(context, c.maxWidth, arrowW, arrowH, theme),
-          ),
-      ],
-    );
-  }
-
-  /// 一条与气泡等宽的箭头带，三角形画在 [arrowX] 处。
-  Widget _arrow(
-    BuildContext context,
-    double bubbleWidth,
-    double arrowWidth,
-    double arrowHeight,
-    OhosThemeData theme,
-  ) {
-    final bool up = placement == OhosPopupPlacement.bottom;
-    return SizedBox(
-      height: arrowHeight,
-      width: bubbleWidth,
-      child: CustomPaint(
-        painter: _OhosPopupArrowPainter(
-          color: theme.popupColor,
-          pointingUp: up,
-          arrowWidth: arrowWidth,
-          arrowX: _arrowX(bubbleWidth, arrowWidth, context),
-          outline: theme.usesOutlines ? theme.dividerColor : null,
-          outlineWidth: theme.outlineWidth,
-        ),
+    if (layout.arrow == 0) return bubble;
+    return CustomPaint(
+      foregroundPainter: _PopupArrowPainter(
+        layout: layout,
+        color: theme.popupColor,
+        outline: theme.usesOutlines ? theme.dividerColor : null,
+        outlineWidth: ohosStrokeWidth(context, theme.outlineWidth),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: layout.arrow),
+        child: bubble,
       ),
     );
   }
-
-  /// 箭头中心相对气泡左沿的位置。
-  ///
-  /// 先按「气泡居中于宿主」的假设算气泡左沿，再夹边到屏幕 —— 与
-  /// `_OhosPopupLayout.getPositionForChild` 完全同一个公式（改一处必须改
-  /// 另一处，否则箭头会指偏）。最后把落点夹进 `[arrowEdgeGap, 宽 − gap]`，
-  /// 对应设计规范「箭头的边缘距离气泡边缘的默认间距为 20vp」。
-  double _arrowX(double bubbleWidth, double arrowWidth, BuildContext context) {
-    final double screenW = MediaQuery.sizeOf(context).width;
-    final double center = anchor.dx + anchorSize.width / 2;
-    double left = center - bubbleWidth / 2;
-    final double margin = OhosPopupMetrics.edgeMargin;
-    left = left.clamp(margin, math.max(margin, screenW - bubbleWidth - margin));
-    final double gap = math.max(
-      OhosPopupMetrics.arrowEdgeGap + arrowWidth / 2,
-      math.min(OhosPopupMetrics.arrowEdgeGap + arrowWidth / 2, bubbleWidth / 2),
-    );
-    final double upper = math.max(gap, bubbleWidth - gap);
-    return (center - left).clamp(gap, upper);
-  }
 }
 
-class _OhosPopupArrowPainter extends CustomPainter {
-  _OhosPopupArrowPainter({
+class _PopupArrowPainter extends CustomPainter {
+  const _PopupArrowPainter({
+    required this.layout,
     required this.color,
-    required this.pointingUp,
-    required this.arrowWidth,
-    required this.arrowX,
     required this.outline,
     required this.outlineWidth,
   });
 
+  final _PopupLayout layout;
   final Color color;
-  final bool pointingUp;
-
-  /// 三角形宽（官方 `arrowWidth` 16vp）。
-  final double arrowWidth;
-
-  /// 三角形中心距本带左沿的距离。
-  final double arrowX;
-
   final Color? outline;
   final double outlineWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Path path = Path();
-    final double l = arrowX - arrowWidth / 2;
-    final double r = arrowX + arrowWidth / 2;
-    if (pointingUp) {
-      path
-        ..moveTo(l, size.height)
-        ..lineTo(arrowX, 0)
-        ..lineTo(r, size.height);
-    } else {
-      path
-        ..moveTo(l, 0)
-        ..lineTo(arrowX, size.height)
-        ..lineTo(r, 0);
-    }
+    if (size.isEmpty) return;
+    final up = layout.isBelow(size);
+    final half = math.min(OhosPopupMetrics.arrowWidth, size.width) / 2;
+    final gap = math.min(OhosPopupMetrics.arrowEdgeGap + half, size.width / 2);
+    final x = (layout.target.center.dx - layout.left(size.width)).clamp(
+      gap,
+      size.width - gap,
+    );
+    final tip = up ? 0.0 : size.height;
+    final base = up ? layout.arrow : size.height - layout.arrow;
+    final path = Path()
+      ..moveTo(x - half, base)
+      ..lineTo(x, tip)
+      ..lineTo(x + half, base);
     canvas.drawPath(path, Paint()..color = color);
-    final Color? line = outline;
-    if (line != null) {
+    if (outline != null) {
       canvas.drawPath(
         path,
         Paint()
-          ..color = line
+          ..color = outline!
           ..style = PaintingStyle.stroke
           ..strokeWidth = outlineWidth,
       );
@@ -409,10 +334,9 @@ class _OhosPopupArrowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_OhosPopupArrowPainter oldDelegate) =>
+  bool shouldRepaint(_PopupArrowPainter oldDelegate) =>
+      layout.shouldRelayout(oldDelegate.layout) ||
       color != oldDelegate.color ||
-      pointingUp != oldDelegate.pointingUp ||
-      arrowX != oldDelegate.arrowX ||
-      arrowWidth != oldDelegate.arrowWidth ||
+      outlineWidth != oldDelegate.outlineWidth ||
       outline != oldDelegate.outline;
 }

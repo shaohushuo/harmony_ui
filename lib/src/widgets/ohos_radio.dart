@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
@@ -122,8 +123,11 @@ class OhosRadio extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final bool enabled = onChanged != null;
-    final Color plate =
-        checkedBackgroundColor ?? activeColor ?? theme.highlightColor;
+    final Color plate = choiceColor(
+      theme,
+      checkedBackgroundColor ?? activeColor ?? theme.highlightColor,
+      enabled,
+    );
 
     return Semantics(
       checked: value,
@@ -137,7 +141,7 @@ class OhosRadio extends StatelessWidget {
           onTap: enabled && !value ? () => onChanged!(true) : null,
           behavior: HitTestBehavior.opaque,
           child: AnimatedContainer(
-            duration: OhosGeometry.durationShort,
+            duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
             curve: OhosGeometry.spring,
             width: size,
             height: size,
@@ -149,9 +153,12 @@ class OhosRadio extends StatelessWidget {
               border: Border.all(
                 color: value
                     ? plate
-                    : (uncheckedBorderColor ??
-                          // 未选中的 50% 灰在 16 级灰上几乎不可见，墨屏改用实色
-                          theme.policy.line(theme.textTertiaryColor, 0.5)),
+                    : choiceColor(
+                        theme,
+                        uncheckedBorderColor ??
+                            theme.policy.line(theme.textTertiaryColor, 0.5),
+                        enabled,
+                      ),
                 width: ohosStrokeWidth(context, 1),
               ),
             ),

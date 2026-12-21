@@ -123,10 +123,7 @@ Widget _frame(BuildContext context, Widget child) {
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: child,
-      ),
+      child: Padding(padding: const EdgeInsets.only(bottom: 6), child: child),
     ),
   );
 }
@@ -327,7 +324,10 @@ class _MaterialCompareDemo extends StatelessWidget {
             _bar(
               alignment: OhosAppBarTitleAlignment.center,
               leading: _back48(),
-              actions: <Widget>[_icon48(Icons.share), _icon48(Icons.more_horiz)],
+              actions: <Widget>[
+                _icon48(Icons.share),
+                _icon48(Icons.more_horiz),
+              ],
             ),
           ),
           _divider(theme),
@@ -424,9 +424,7 @@ class _MaterialCompareDemo extends StatelessWidget {
         ],
       ),
       title: title ?? const Text('标题'),
-      actions: <Widget>[
-        for (final IconData icon in actionIcons) button(icon),
-      ],
+      actions: <Widget>[for (final IconData icon in actionIcons) button(icon)],
     );
   }
 }

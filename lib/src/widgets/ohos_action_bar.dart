@@ -445,7 +445,9 @@ class _OhosActionBarState extends State<OhosActionBar> {
           // 凭空多出一段空白，看起来像没对齐。
           Expanded(
             child: AnimatedSize(
-              duration: OhosActionBarMetrics.animationDuration,
+              duration: theme.policy.scaleMotion(
+                OhosActionBarMetrics.animationDuration,
+              ),
               curve: OhosGeometry.spring,
               alignment: Alignment.centerLeft,
               child: widget.isExpand

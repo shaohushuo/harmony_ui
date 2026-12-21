@@ -309,7 +309,7 @@ class OhosChipGroup extends StatelessWidget {
         }
       },
       child: AnimatedContainer(
-        duration: OhosGeometry.durationShort,
+        duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
         curve: OhosGeometry.spring,
         height: metrics.height,
         constraints: const BoxConstraints(minWidth: 48),

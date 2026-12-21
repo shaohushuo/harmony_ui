@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_geometry.dart';
+
 /// 半模态弹窗的形态 —— 对应官方 `SheetType`。
 ///
 /// 五种形态**不是五种样式皮肤**，各有一套能力矩阵：哪些属性生效、能不能
@@ -155,12 +157,12 @@ abstract final class OhosSheetSpec {
   /// 的场景，不建议使用 detents」）。
   static const int maxDetents = 3;
 
-  /// md 断点（SIDE 宽度取半的临界）。**官方**：600vp
+  /// md 断点起点。**官方**：600vp
   /// （「断点为 md 的场景，默认宽度为窗口的 1/2」）。
-  static const double breakpointMedium = 600;
+  static const double breakpointMedium = OhosGeometry.breakpointCompact;
 
   /// lg 断点：宽度自适应形态的第三档起点。**官方**：840vp。
-  static const double breakpointLarge = 840;
+  static const double breakpointLarge = OhosGeometry.breakpointMedium;
 
   /// 按窗口宽度给出默认形态 —— 官方 `preferType` 的响应式规则。
   ///

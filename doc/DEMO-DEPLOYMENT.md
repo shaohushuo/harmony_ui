@@ -16,7 +16,7 @@
 
 | 项目 | 选择 | 原因 |
 | --- | --- | --- |
-| 构建 SDK | 官方 Flutter `3.35.7` stable | 示例与组件库是纯 Dart/Flutter；Web 构建不需要 OHOS SDK |
+| 构建 SDK | 官方 Flutter stable（Dart ≥ 3.10.7） | 示例与组件库是纯 Dart/Flutter；Web 构建不需要 OHOS SDK |
 | 构建入口 | `example/` | 直接复用完整组件画廊，避免演示与真实用法漂移 |
 | 发布方式 | GitHub Actions Pages artifact | 原子发布，不需要维护 `gh-pages` 分支或提交生成文件 |
 | 资源路径 | `actions/configure-pages` 的 `base_path` | 自动适配 `/<repo>/` 项目站点和根路径自定义域名 |
@@ -31,7 +31,7 @@
 push main / manual dispatch
           │
           ▼
-official Flutter 3.35.7
+official Flutter stable
           │
           ▼
 cd example && flutter pub get

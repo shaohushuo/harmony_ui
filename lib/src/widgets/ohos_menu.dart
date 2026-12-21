@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'overlay_anchor.dart';
 
 /// Menu style of [showOhosMenu].
 enum OhosMenuStyle { list, grid }
@@ -98,13 +99,28 @@ Future<T?> showOhosMenu<T>({
   double? minWidth,
 }) {
   final OhosThemeData theme = OhosTheme.of(context);
-  final RelativeRect rect =
-      position ??
-      _anchorRect(context, anchor) ??
-      RelativeRect.fromLTRB(16, 120, 16, 16);
+  // showMenu 默认进入最近的 Navigator。分栏时根 Overlay 的尺寸和原点
+  // 都不适用，且窗口变化后要重新取锚点。
+  final overlay =
+      Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+  final target = position == null ? overlayAnchor(anchor) : null;
+  RelativeRect last = const RelativeRect.fromLTRB(16, 120, 16, 16);
   return showMenu<T>(
     context: context,
-    position: rect,
+    position: position,
+    positionBuilder: position != null
+        ? null
+        : (_, constraints) {
+            final rect = anchorRect(target, overlay);
+            if (rect != null) {
+              const gap = 4.0;
+              last = RelativeRect.fromSize(
+                Rect.fromLTWH(rect.left, rect.bottom + gap, rect.width, 0),
+                constraints.biggest,
+              );
+            }
+            return last;
+          },
     color: theme.popupColor,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(OhosMenuMetrics.radius),
@@ -116,7 +132,10 @@ Future<T?> showOhosMenu<T>({
         width: theme.outlineWidth,
       ),
     ),
-    elevation: 8,
+    elevation: theme.policy.allowsShadow ? 8 : 0,
+    popUpAnimationStyle: AnimationStyle(
+      duration: theme.policy.scaleMotion(const Duration(milliseconds: 300)),
+    ),
     // 固定宽 / 最小宽都由 `PopupMenu` 的约束层承担：它给内层的是
     // `constraints`，所以条目里的 `Row` / `Wrap` 拿到的就是最终宽，不用逐条
     // 去钉 `SizedBox`。
@@ -143,17 +162,27 @@ Future<T?> showOhosMenu<T>({
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: OhosTheme.of(
-                              context,
-                            ).textPrimaryColor.withValues(alpha: 0.06),
+                            color: theme.policy.tint(
+                              theme.textPrimaryColor,
+                              0.06,
+                            ),
+                            border: theme.usesOutlines
+                                ? Border.fromBorderSide(
+                                    ohosBorderSide(
+                                      context,
+                                      theme.dividerColor,
+                                      width: theme.outlineWidth,
+                                    ),
+                                  )
+                                : null,
                             borderRadius: BorderRadius.circular(22),
                           ),
                           child: Icon(
                             item.icon ?? Icons.square_rounded,
                             size: 20,
                             color: item.danger
-                                ? OhosTheme.of(context).dangerColor
-                                : OhosTheme.of(context).textSecondaryColor,
+                                ? theme.dangerColor
+                                : theme.textSecondaryColor,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -161,12 +190,11 @@ Future<T?> showOhosMenu<T>({
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: OhosTheme.of(context).typography.labelSmall
-                              ?.copyWith(
-                                color: item.danger
-                                    ? OhosTheme.of(context).dangerColor
-                                    : OhosTheme.of(context).textPrimaryColor,
-                              ),
+                          style: theme.typography.labelSmall?.copyWith(
+                            color: item.danger
+                                ? theme.dangerColor
+                                : theme.textPrimaryColor,
+                          ),
                         ),
                       ],
                     ),
@@ -176,7 +204,14 @@ Future<T?> showOhosMenu<T>({
           ),
         )
       else
-        for (final OhosMenuItem<T> item in items)
+        for (final (index, item) in items.indexed) ...[
+          if (index > 0)
+            PopupMenuDivider(
+              height: ohosStrokeWidth(context, 1),
+              color: theme.dividerColor,
+              indent: OhosMenuMetrics.contentPaddingHorizontal,
+              endIndent: OhosMenuMetrics.contentPaddingHorizontal,
+            ),
           PopupMenuItem<T>(
             value: item.value,
             enabled: item.enabled,
@@ -192,8 +227,8 @@ Future<T?> showOhosMenu<T>({
                     item.icon,
                     size: 18,
                     color: item.danger
-                        ? OhosTheme.of(context).dangerColor
-                        : OhosTheme.of(context).textSecondaryColor,
+                        ? theme.dangerColor
+                        : theme.textSecondaryColor,
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -205,17 +240,17 @@ Future<T?> showOhosMenu<T>({
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: OhosTheme.of(context).typography.bodyMedium
-                        ?.copyWith(
-                          color: item.danger
-                              ? OhosTheme.of(context).dangerColor
-                              : OhosTheme.of(context).textPrimaryColor,
-                        ),
+                    style: theme.typography.bodyMedium?.copyWith(
+                      color: item.danger
+                          ? theme.dangerColor
+                          : theme.textPrimaryColor,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ],
     ],
   );
 }
@@ -226,47 +261,18 @@ Future<T?> showOhosMenu<T>({
 /// `minWidth` 就先保底再跟随内容（电脑）。都没给时默认走手机规格 ——
 /// `showOhosMenu` 拿不到设备类型，而手机是主场景。
 BoxConstraints? _menuConstraints({double? width, double? minWidth}) {
-  final double w = width ?? OhosMenuMetrics.mobileWidth;
-  if (!w.isFinite) {
-    // `double.infinity` = 调用方显式要求「跟随内容自适应」（老行为）。
-    return minWidth == null
-        ? null
-        : BoxConstraints(minWidth: minWidth, maxWidth: double.infinity);
+  if (width == null && minWidth == null) {
+    return const BoxConstraints.tightFor(width: OhosMenuMetrics.mobileWidth);
   }
-  final double min = minWidth ?? 0;
-  return BoxConstraints(minWidth: w, maxWidth: w < min ? min : w);
-}
-
-/// Computes a [RelativeRect] that anchors the menu below the widget
-/// referenced by [anchor] (a [BuildContext] or a [GlobalKey]). Falls back to
-/// `null` when the anchor cannot be resolved.
-RelativeRect? _anchorRect(BuildContext context, Object? anchor) {
-  BuildContext? anchorContext;
-  if (anchor is BuildContext) {
-    anchorContext = anchor;
-  } else if (anchor is GlobalKey) {
-    anchorContext = anchor.currentContext;
+  if (width != null && width.isFinite) {
+    return BoxConstraints.tightFor(width: width);
   }
-  if (anchorContext == null) {
-    return null;
-  }
-  final RenderBox? box = anchorContext.findRenderObject() as RenderBox?;
-  final RenderBox? overlay =
-      Overlay.maybeOf(context, rootOverlay: true)?.context.findRenderObject()
-          as RenderBox?;
-  if (box == null || overlay == null || !box.hasSize) {
-    return null;
-  }
-  final Offset topLeft = box.localToGlobal(Offset.zero);
-  final Offset bottomRight = box.localToGlobal(
-    box.size.bottomRight(Offset.zero),
-  );
-  final double gap = 4;
-  return RelativeRect.fromLTRB(
-    topLeft.dx,
-    bottomRight.dy + gap,
-    overlay.size.width - bottomRight.dx,
-    overlay.size.height - bottomRight.dy - gap,
+  if (minWidth == null) return null;
+  return BoxConstraints(
+    minWidth: minWidth.clamp(
+      OhosMenuMetrics.desktopMinWidthFloor,
+      double.infinity,
+    ),
   );
 }
 

@@ -46,10 +46,16 @@ void showOhosSnackBar(
   // 墨屏用纯黑，彩屏用主题的分隔色（10% 黑），不做成硬边框。
   final bool lightSurface =
       ThemeData.estimateBrightnessForColor(surface) == Brightness.light;
+  // 即时操作设计规范：横屏、平板宽度最多 400vp。窄窗沿用浮条自适应边距。
+  final host = Scaffold.maybeOf(context)?.context.findRenderObject();
+  final available = host is RenderBox && host.hasSize
+      ? host.size.width
+      : MediaQuery.sizeOf(context).width;
   messenger.showSnackBar(
     SnackBar(
       duration: resident ? const Duration(days: 365) : duration,
       behavior: SnackBarBehavior.floating,
+      width: available >= 432 ? 400 : null,
       backgroundColor: surface,
       elevation: theme.policy.allowsShadow ? 6 : 0,
       shape: RoundedRectangleBorder(
@@ -64,6 +70,7 @@ void showOhosSnackBar(
             : BorderSide.none,
       ),
       content: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           if (hasIcon) ...<Widget>[
             IconTheme.merge(
@@ -129,23 +136,30 @@ void showOhosSnackBar(
           else if (actionLabel != null)
             // 不用 `TextButton`：它自带 Material 的 splash、`overlayColor`
             // 与最小的 8vp 内边距，浮条里那一小块按下去会闪一圈圆光。
-            OhosPressFeedback(
-              onTap: () {
-                messenger.hideCurrentSnackBar();
-                onAction?.call();
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  actionLabel,
-                  style:
-                      (theme.typography.labelMedium ??
-                              const TextStyle(fontSize: 14))
-                          .copyWith(
-                            color: theme.highlightColor,
-                            fontWeight: FontWeight.w600,
-                          ),
+            Flexible(
+              child: OhosPressFeedback(
+                onTap: () {
+                  messenger.hideCurrentSnackBar();
+                  onAction?.call();
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    actionLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        (theme.typography.labelMedium ??
+                                const TextStyle(fontSize: 14))
+                            .copyWith(
+                              color: theme.highlightColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                  ),
                 ),
               ),
             ),

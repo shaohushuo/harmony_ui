@@ -437,10 +437,8 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
               ),
             // 操作按钮整块交出去（actions 为空）时，不再留按钮前的 20vp 空白。
             if (widget.actions.isNotEmpty) const SizedBox(height: 20),
-            for (int i = 0; i < widget.actions.length; i++) ...<Widget>[
-              if (i > 0) const SizedBox(height: 4),
-              _OhosDialogActionButton(action: widget.actions[i]),
-            ],
+            if (widget.actions.isNotEmpty)
+              _DialogActions(actions: widget.actions),
           ],
         ),
       ),
@@ -549,10 +547,65 @@ class OhosDialogAction {
   final TextStyle? textStyle;
 }
 
+// dialog.ets 的双按钮布局按实际文本宽度决定是否纵排。
+class _DialogActions extends StatelessWidget {
+  const _DialogActions({required this.actions});
+  final List<OhosDialogAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = OhosTheme.of(context);
+    final buttons = [
+      for (final action in actions) _OhosDialogActionButton(action: action),
+    ];
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        if (actions.length == 2 && bounds.hasBoundedWidth) {
+          final available = (bounds.maxWidth - 8) / 2;
+          final fits = buttons.every((button) {
+            final painter = TextPainter(
+              text: TextSpan(
+                text: button.action.label,
+                style: DefaultTextStyle.of(
+                  context,
+                ).style.merge(button.labelStyle(theme)),
+              ),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            final result =
+                !painter.didExceedMaxLines && painter.width <= available;
+            painter.dispose();
+            return result;
+          });
+          if (fits) {
+            return Row(
+              spacing: 8,
+              children: [for (final button in buttons) Expanded(child: button)],
+            );
+          }
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: buttons,
+        );
+      },
+    );
+  }
+}
+
 class _OhosDialogActionButton extends StatelessWidget {
   const _OhosDialogActionButton({required this.action});
 
   final OhosDialogAction action;
+
+  TextStyle labelStyle(OhosThemeData theme) =>
+      (action.textStyle ??
+              theme.typography.labelLarge ??
+              const TextStyle(fontSize: 16))
+          .copyWith(fontWeight: FontWeight.w600);
 
   @override
   Widget build(BuildContext context) {
@@ -570,11 +623,8 @@ class _OhosDialogActionButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           action.label,
-          style:
-              (action.textStyle ??
-                      theme.typography.labelLarge ??
-                      const TextStyle(fontSize: 16))
-                  .copyWith(color: color, fontWeight: FontWeight.w600),
+          style: labelStyle(theme).copyWith(color: color),
+          textAlign: TextAlign.center,
         ),
       ),
     );
