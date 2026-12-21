@@ -153,7 +153,10 @@ class OhosBadge extends StatelessWidget {
     if (child == null) {
       return label!;
     }
-    final Widget? positioned = label == null ? null : _positioned(label);
+    // 角标只表达状态，不能截走宿主右上角的点按。
+    final Widget? positioned = label == null
+        ? null
+        : _positioned(IgnorePointer(child: label));
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[child!, if (positioned != null) positioned],
@@ -204,6 +207,8 @@ class OhosBadge extends StatelessWidget {
             heightFactor: 1,
             child: Text(
               text,
+              maxLines: 1,
+              softWrap: false,
               style: TextStyle(
                 color: onBadge,
                 fontSize: fontSize,

@@ -92,8 +92,8 @@
 - `OhosBadgePosition` | enum | {rightTop, right, left} | `lib/src/widgets/ohos_badge.dart:6`
 - `OhosBadgeMetrics` | class | () | `lib/src/widgets/ohos_badge.dart:22`
 - `OhosBadge` | class | extends StatelessWidget | (key, count, value, child, color, textColor, maxCount=OhosBadgeMetrics.maxCount, isDot=false, position=OhosBadgePosition.rightTop, offset=Offset.zero, badgeSize=OhosBadgeMetrics.size, fontSize=OhosBadgeMetrics.fontSize, borderColor, borderWidth=0) | 2 forms | `lib/src/widgets/ohos_badge.dart:70`
-- `ohosBadgeHalo` | function | (theme, child, radius) | `lib/src/widgets/ohos_badge.dart:297`
-- `ohosBadgeForeground` | function | (badgeColor) | `lib/src/widgets/ohos_badge.dart:317`
+- `ohosBadgeHalo` | function | (theme, child, radius) | `lib/src/widgets/ohos_badge.dart:302`
+- `ohosBadgeForeground` | function | (badgeColor) | `lib/src/widgets/ohos_badge.dart:322`
 
 ## `lib/src/widgets/ohos_blank.dart`
 

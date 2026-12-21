@@ -433,8 +433,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/badge-0000001929816016) · [图 02](../reference/design/img/badge_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-badge) · [示例 L175](../reference/api/ts-container-badge.md#L175) · [`OhosBadge`](../../lib/src/widgets/ohos_badge.dart#L70)
 
 - **对照**　图 02 的数字角标贴附图标右上。1、15、99+ 能区分，图标与字号环境不同。
-- **本轮**　固定三档数字样本。
-- **待办**　未发现该状态的结构缺口，角标贴边与大字下的遮挡待验。
+- **本轮**　固定三档数字样本。 P3 · 对照图 02 和 Badge 数值与空值示例，附着角标不截获触摸，限制单行。2 倍字验证点、零、99、99+、自定三位数的宿主尺寸和右上点击。
+- **待办**　放大字与超小图标重叠面积还需实机复拍。
 - **验收**　在导航图标和头像上复拍点、零、上限和三位数，检查文字不切边、切换不挤动宿主。
 
 [浅色](current/light/badge.png) · [深色](current/dark/badge.png) · [墨屏](current/ink/badge.png)
