@@ -266,8 +266,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/chipsgroup-0000001929788350) · [图 03](../reference/design/img/chipsgroup_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chipgroup) · [示例 L314](../reference/api/hds-ohos-arkui-advanced-chipgroup.md#L314) · [`OhosTabBar`](../../lib/src/widgets/ohos_tab_bar.dart#L70) · [chipgroup.ets](../reference/source/chipgroup.ets)
 
 - **对照**　图 03 为可横向滚动的胶囊子页签。样本并列展示下划线与胶囊两种选中标记。
-- **本轮**　页签指示线、操作块背景切换接入动效策略。
-- **待办**　选项切换用局部插值，缺跨项连续滑动的共用指示层。
+- **本轮**　页签指示线、操作块背景切换接入动效策略。 P2 · 结合图 03 和 ChipGroup 示例保留胶囊多选；下划线等宽页签增加 followPage，跟随 TabController.animation，兼容反向和取消，禁动画取目标索引。
+- **待办**　可滚动、变宽和胶囊页签仍采用局部状态过渡。
 - **验收**　增加可选的页面进度驱动。快速跨三项、反向滑动和取消时指示线连续，墨屏直接到终态。
 
 [浅色](current/light/chipsgroup.png) · [深色](current/dark/chipsgroup.png) · [墨屏](current/ink/chipsgroup.png)

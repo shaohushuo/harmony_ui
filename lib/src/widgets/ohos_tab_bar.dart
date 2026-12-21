@@ -71,6 +71,7 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
   const OhosTabBar({
     super.key,
     required this.tabs,
+    this.followPage = false,
     this.controller,
     this.isScrollable = false,
     this.height = 48,
@@ -82,6 +83,10 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
     this.dividerStyle,
     this.scrollController,
   });
+
+  /// 等宽下划线页签用一条指示线跟随 TabController.animation 连续移动。
+  final bool followPage;
+  bool get _continuous => followPage && !isScrollable && tabs.isNotEmpty;
 
   /// The tab labels.
   final List<Widget> tabs;
@@ -184,7 +189,9 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
                           context,
                           tabs[i],
                           i == controller.index,
-                          () => controller.index = i,
+                          () => _continuous
+                              ? controller.animateTo(i)
+                              : controller.index = i,
                         ),
                     ];
                     if (isScrollable) {
@@ -206,6 +213,49 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
                   },
                 ),
               ),
+              if (_continuous && length > 0)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([
+                        controller,
+                        controller.animation,
+                      ]),
+                      builder: (context, _) => LayoutBuilder(
+                        builder: (context, c) {
+                          final page =
+                              theme.policy.scaleMotion(
+                                    OhosGeometry.durationShort,
+                                  ) ==
+                                  Duration.zero
+                              ? controller.index.toDouble()
+                              : controller.animation!.value.clamp(
+                                  0.0,
+                                  length - 1.0,
+                                );
+                          return Stack(
+                            children: [
+                              PositionedDirectional(
+                                start: c.maxWidth * (page + .5) / length - 12,
+                                bottom: 2,
+                                width: 24,
+                                height: 3,
+                                child: DecoratedBox(
+                                  key: const ValueKey('ohos-tab-line'),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        indicatorColor ?? theme.highlightColor,
+                                    borderRadius: BorderRadius.circular(1.5),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
               _UnderlineDivider(
                 options: divider ?? dividerStyle,
                 legacyShowDivider: showDivider,
@@ -276,29 +326,30 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
             child: tab,
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: TweenAnimationBuilder<double>(
-              // `spring` 的 y 控制点是 1.56，会过冲到 1 以上；这里的目标值有一侧
-              // 是 0，插值就变成**负宽** —— `Container` 会抛
-              // "BoxConstraints has a negative minimum width"（debug 下红屏 + 闪烁）。
-              // 过冲段 clamp 到 0，弹性仍保留；`begin` 留空，首次直接就位、不播动画。
-              tween: Tween<double>(end: selected ? 24 : 0),
-              duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
-              curve: OhosGeometry.spring,
-              builder: (BuildContext context, double width, Widget? child) {
-                return Container(
-                  width: width.clamp(0.0, 24),
-                  height: 3,
-                  margin: const EdgeInsets.only(bottom: 2),
-                  decoration: BoxDecoration(
-                    color: activeColor,
-                    borderRadius: BorderRadius.circular(1.5),
-                  ),
-                );
-              },
+          if (!_continuous)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: TweenAnimationBuilder<double>(
+                // `spring` 的 y 控制点是 1.56，会过冲到 1 以上；这里的目标值有一侧
+                // 是 0，插值就变成**负宽** —— `Container` 会抛
+                // "BoxConstraints has a negative minimum width"（debug 下红屏 + 闪烁）。
+                // 过冲段 clamp 到 0，弹性仍保留；`begin` 留空，首次直接就位、不播动画。
+                tween: Tween<double>(end: selected ? 24 : 0),
+                duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+                curve: OhosGeometry.spring,
+                builder: (BuildContext context, double width, Widget? child) {
+                  return Container(
+                    width: width.clamp(0.0, 24),
+                    height: 3,
+                    margin: const EdgeInsets.only(bottom: 2),
+                    decoration: BoxDecoration(
+                      color: activeColor,
+                      borderRadius: BorderRadius.circular(1.5),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
     );

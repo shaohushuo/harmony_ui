@@ -459,7 +459,7 @@
 - `OhosTabBarType` | enum | {underline, capsule} | `lib/src/widgets/ohos_tab_bar.dart:9`
 - `OhosTabBarDividerMode` | enum | {visible, none, followScroll} | 1 forms | `lib/src/widgets/ohos_tab_bar.dart:19`
 - `OhosTabBarDividerOptions` | class | (mode=OhosTabBarDividerMode.visible, color, strokeWidth=1, startMargin=0, endMargin=0, followStartOffset=0, followEndOffset=20) | `lib/src/widgets/ohos_tab_bar.dart:32`
-- `OhosTabBar` | class | extends StatelessWidget | (key, required tabs, controller, isScrollable=false, height=48, type=OhosTabBarType.underline, indicatorColor, backgroundColor, showDivider=false, divider, dividerStyle, scrollController) | 2 forms | `lib/src/widgets/ohos_tab_bar.dart:70`
+- `OhosTabBar` | class | extends StatelessWidget | (key, required tabs, followPage=false, controller, isScrollable=false, height=48, type=OhosTabBarType.underline, indicatorColor, backgroundColor, showDivider=false, divider, dividerStyle, scrollController) | 2 forms | `lib/src/widgets/ohos_tab_bar.dart:70`
 
 ## `lib/src/widgets/ohos_tabs_width.dart`
 
