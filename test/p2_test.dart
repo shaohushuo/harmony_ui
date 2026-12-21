@@ -461,4 +461,38 @@ void main() {
       expect(calls.last, reverse ? 80 : 20);
     }
   });
+
+  testWidgets('确定进度平滑过渡并可从中途反向', (t) async {
+    Future<void> show(double v) => t.pumpWidget(
+      host(
+        OhosProgressIndicator.linear(
+          value: v,
+          transitionDuration: const Duration(milliseconds: 300),
+        ),
+      ),
+    );
+    double current() =>
+        (t
+                        .widget<CustomPaint>(
+                          find
+                              .descendant(
+                                of: find.byType(OhosProgressIndicator),
+                                matching: find.byType(CustomPaint),
+                              )
+                              .first,
+                        )
+                        .painter
+                    as dynamic)
+                .value
+            as double;
+    await show(0);
+    await show(1);
+    await t.pump(const Duration(milliseconds: 100));
+    final mid = current();
+    expect(mid, inExclusiveRange(0, 1));
+    await show(.1);
+    expect(current(), closeTo(mid, .001));
+    await t.pumpAndSettle();
+    expect(current(), closeTo(.1, .001));
+  });
 }

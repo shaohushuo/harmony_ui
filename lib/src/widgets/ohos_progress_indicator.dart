@@ -238,6 +238,7 @@ class OhosProgressIndicator extends StatelessWidget {
   const OhosProgressIndicator.circular({
     super.key,
     this.value,
+    this.transitionDuration = Duration.zero,
     this.color,
     this.backgroundColor,
     this.size,
@@ -256,6 +257,7 @@ class OhosProgressIndicator extends StatelessWidget {
   const OhosProgressIndicator.ring({
     super.key,
     this.value,
+    this.transitionDuration = Duration.zero,
     this.color,
     this.backgroundColor,
     this.size,
@@ -274,6 +276,7 @@ class OhosProgressIndicator extends StatelessWidget {
   const OhosProgressIndicator.linear({
     super.key,
     this.value,
+    this.transitionDuration = Duration.zero,
     this.color,
     this.backgroundColor,
     this.trackHeight,
@@ -292,6 +295,7 @@ class OhosProgressIndicator extends StatelessWidget {
   const OhosProgressIndicator.eclipse({
     super.key,
     this.value,
+    this.transitionDuration = Duration.zero,
     this.color,
     this.backgroundColor,
     this.size,
@@ -310,6 +314,7 @@ class OhosProgressIndicator extends StatelessWidget {
   const OhosProgressIndicator.scaleRing({
     super.key,
     this.value,
+    this.transitionDuration = Duration.zero,
     this.color,
     this.backgroundColor,
     this.size,
@@ -328,6 +333,7 @@ class OhosProgressIndicator extends StatelessWidget {
   const OhosProgressIndicator.capsule({
     super.key,
     this.value,
+    this.transitionDuration = Duration.zero,
     this.color,
     this.backgroundColor,
     this.trackHeight,
@@ -357,6 +363,9 @@ class OhosProgressIndicator extends StatelessWidget {
   /// 墨水屏关掉的是装饰动效（`scaleMotion`），这一档放行 —— 静止的游标和
   /// 「这条进度卡死了」在屏幕上同形。自定义策略仍可把它压成 0，那时停在静态中位。
   final double? value;
+
+  /// 确定进度变化过渡。初次直接就位，不确定进度仍由独立循环驱动。
+  final Duration transitionDuration;
 
   /// 已完成部分的颜色。null 取主题品牌色。
   final Color? color;
@@ -403,23 +412,41 @@ class OhosProgressIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
+    final duration = theme.policy.scaleMotion(transitionDuration);
+    if (value == null || duration == Duration.zero) {
+      return _render(context, theme, value);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: value!.clamp(0.0, 1.0)),
+      duration: duration,
+      curve: Curves.easeOut,
+      builder: (context, current, _) => _render(context, theme, current),
+    );
+  }
+
+  Widget _render(BuildContext context, OhosThemeData theme, double? value) {
     final Color active = color ?? theme.highlightColor;
     final _TrackStyle track = _TrackStyle.of(theme, backgroundColor);
     switch (variant) {
       case OhosProgressIndicatorVariant.linear:
-        return _buildLinear(theme, active, track);
+        return _buildLinear(theme, active, track, value);
       case OhosProgressIndicatorVariant.ring:
-        return _buildRing(theme, active, track);
+        return _buildRing(theme, active, track, value);
       case OhosProgressIndicatorVariant.eclipse:
-        return _buildEclipse(theme, active, track);
+        return _buildEclipse(theme, active, track, value);
       case OhosProgressIndicatorVariant.scaleRing:
-        return _buildScaleRing(theme, active, track);
+        return _buildScaleRing(theme, active, track, value);
       case OhosProgressIndicatorVariant.capsule:
-        return _buildCapsule(context, theme, active, track);
+        return _buildCapsule(context, theme, active, track, value);
     }
   }
 
-  Widget _buildLinear(OhosThemeData theme, Color active, _TrackStyle track) {
+  Widget _buildLinear(
+    OhosThemeData theme,
+    Color active,
+    _TrackStyle track,
+    double? value,
+  ) {
     final double height = trackHeight ?? OhosProgressMetrics.thickness;
     // 线性进度条只吃高度，宽度由父容器给。无界时退回官方默认宽度 ——
     // 不判 `hasBoundedWidth` 的话，`SizedBox(height:)` 会拿到 `width: Infinity`,
@@ -455,7 +482,12 @@ class OhosProgressIndicator extends StatelessWidget {
     );
   }
 
-  Widget _buildRing(OhosThemeData theme, Color active, _TrackStyle track) {
+  Widget _buildRing(
+    OhosThemeData theme,
+    Color active,
+    _TrackStyle track,
+    double? value,
+  ) {
     final double diameter = size ?? OhosProgressMetrics.diameter;
     final double thickness = strokeWidth ?? OhosProgressMetrics.thickness;
     final double radius = diameter / 2;
@@ -487,7 +519,12 @@ class OhosProgressIndicator extends StatelessWidget {
     );
   }
 
-  Widget _buildEclipse(OhosThemeData theme, Color active, _TrackStyle track) {
+  Widget _buildEclipse(
+    OhosThemeData theme,
+    Color active,
+    _TrackStyle track,
+    double? value,
+  ) {
     final double diameter = size ?? OhosProgressMetrics.diameter;
     return SizedBox(
       width: diameter,
@@ -502,7 +539,12 @@ class OhosProgressIndicator extends StatelessWidget {
     );
   }
 
-  Widget _buildScaleRing(OhosThemeData theme, Color active, _TrackStyle track) {
+  Widget _buildScaleRing(
+    OhosThemeData theme,
+    Color active,
+    _TrackStyle track,
+    double? value,
+  ) {
     final double diameter = size ?? OhosProgressMetrics.scaleRingDiameter;
     final double thickness = strokeWidth ?? OhosProgressMetrics.thickness;
     return SizedBox(
@@ -526,11 +568,12 @@ class OhosProgressIndicator extends StatelessWidget {
     OhosThemeData theme,
     Color active,
     _TrackStyle track,
+    double? value,
   ) {
     // 胶囊的默认高度：官方示例全写 `.height(50)`，文档没有默认值 ——
     // 这里取 40（与本库其它「单行控件」同高），显式传 `trackHeight` 可覆盖。
     final double height = trackHeight ?? 40;
-    final String? label = _capsuleLabel;
+    final String? label = _capsuleLabel(value);
     final double strokeWidth = ohosProgressStrokeWidth(context);
     final double fill = value ?? 0;
     // 填充与裁切必须用同一个圆角：填充是「圆头胶囊」，右端是半径 r 的弧。
@@ -660,7 +703,7 @@ class OhosProgressIndicator extends StatelessWidget {
   }
 
   /// 胶囊上要显示的文本：显式 [content] 优先，否则按 [showDefaultPercentage]。
-  String? get _capsuleLabel {
+  String? _capsuleLabel(double? value) {
     if (content != null) {
       return content;
     }

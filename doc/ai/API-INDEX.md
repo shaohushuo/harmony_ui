@@ -347,8 +347,8 @@
 - `ohosEclipsePath` | function | (rect, value) | `lib/src/widgets/ohos_progress_indicator.dart:115`
 - `ohosCapsuleProgressPath` | function | (required size, required value, required borderRadius) | `lib/src/widgets/ohos_progress_indicator.dart:158`
 - `ohosScaleRingDegrades` | function | (required radius, required scaleCount, required scaleWidth) | `lib/src/widgets/ohos_progress_indicator.dart:208`
-- `OhosProgressIndicator` | class | extends StatelessWidget | (key, value, color, backgroundColor, size, strokeWidth) | ✓ 5 forms | `lib/src/widgets/ohos_progress_indicator.dart:236`
-- `ohosProgressStrokeWidth` | function | (context) | `lib/src/widgets/ohos_progress_indicator.dart:752`
+- `OhosProgressIndicator` | class | extends StatelessWidget | (key, value, transitionDuration=Duration.zero, color, backgroundColor, size, strokeWidth) | ✓ 5 forms | `lib/src/widgets/ohos_progress_indicator.dart:236`
+- `ohosProgressStrokeWidth` | function | (context) | `lib/src/widgets/ohos_progress_indicator.dart:795`
 
 ## `lib/src/widgets/ohos_qr_code.dart`
 

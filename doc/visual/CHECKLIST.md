@@ -332,8 +332,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/progress-0000001929656644) · [图 01](../reference/design/img/progress_01.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-progress) · [示例 L390](../reference/api/ts-basic-components-progress.md#L390) · [`OhosProgressIndicator`](../../lib/src/widgets/ohos_progress_indicator.dart#L236)
 
 - **对照**　图 01 为示意封面，穿戴配图不作手机尺寸依据。样本检查 60% 环形与线性。
-- **本轮**　保留多种进度画法和不确定进度循环。
-- **待办**　确定进度的更新过渡、加载轨迹和原生速度尚未逐帧标定。
+- **本轮**　保留多种进度画法和不确定进度循环。 P2 · 按 Progress 示例区分确定值与加载态，各形态可选 transitionDuration。初次直接就位，更新插值可打断，胶囊百分比和填充同步，禁动画跳至目标值。
+- **待办**　不确定态轨迹和速度还需原生录帧校准。
 - **验收**　采集 0、60%、100% 和不确定态，比较起点、扫角、结束帧，减少动画时仍能识别正在加载。
 
 [浅色](current/light/progress.png) · [深色](current/dark/progress.png) · [墨屏](current/ink/progress.png)
