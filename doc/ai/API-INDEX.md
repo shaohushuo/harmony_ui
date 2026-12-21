@@ -332,7 +332,7 @@
 
 ## `lib/src/widgets/ohos_press_feedback.dart`
 
-- `OhosPressFeedback` | class | extends StatefulWidget | (key, required child, onTap, onLongPress, onLongPressEnd, onLongPressCancel, onTapDown, semanticLabel, borderRadius, pressedColor, hoverColor, focusColor, enabled=true, containedInkWell, +1) | `lib/src/widgets/ohos_press_feedback.dart:41`
+- `OhosPressFeedback` | class | extends StatefulWidget | (key, required child, onTap, onLongPress, onLongPressEnd, onLongPressCancel, onTapDown, semanticLabel, borderRadius, pressedColor, hoverColor, focusColor, enabled=true, focusNode, +2) | `lib/src/widgets/ohos_press_feedback.dart:41`
 
 ## `lib/src/widgets/ohos_press_shadow.dart`
 
@@ -499,7 +499,7 @@
 
 ## `lib/src/widgets/ohos_toggle_button.dart`
 
-- `OhosToggleButton` | class | extends StatelessWidget | (key, required value, required onChanged, required child, icon, padding=const EdgeInsets.symmetric(horizontal: 24, vertical: 10)) | 1 forms | `lib/src/widgets/ohos_toggle_button.dart:9`
+- `OhosToggleButton` | class | extends StatelessWidget | (key, required value, required onChanged, required child, icon, enabled=true, focusNode, padding=const EdgeInsets.symmetric(horizontal: 24, vertical: 10)) | 1 forms | `lib/src/widgets/ohos_toggle_button.dart:9`
 
 ## `lib/src/widgets/ohos_toolbar.dart`
 

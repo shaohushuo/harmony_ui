@@ -409,11 +409,11 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/togglebutton-0000001956842045) · [图 02](../reference/design/img/togglebutton_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle) · [示例 L277](../reference/api/ts-basic-components-toggle.md#L277) · [`OhosToggleButton`](../../lib/src/widgets/ohos_toggle_button.dart#L9)
 
 - **对照**　图 02 浅底状态按钮有选中差别，原墨屏两态都近似白底描边。
-- **本轮**　墨屏选中反相，长标签单行省略。
-- **待办**　缺禁用和焦点态入口，悬浮光感仍需外包。
+- **本轮**　墨屏选中反相，长标签单行省略。 P2 · 按图 02 和 ToggleType.Button 示例区分已选、未选与禁用，支持 focusNode 和键盘，胶囊过渡受时长策略控制。共用按压组件也支持仅长按的工具栏项。
+- **待办**　沉浸光感继续由外层按场景配置。
 - **验收**　设计可选禁用参数，核对纯字与图文、键盘及墨屏，禁用无回调，长词不挤出图标。
 
-[浅色](current/light/togglebutton.png) · [深色](current/dark/togglebutton.png) · [墨屏](current/ink/togglebutton.png) · [改前 ink](before/ink/togglebutton.png)
+[浅色](current/light/togglebutton.png) · [深色](current/dark/togglebutton.png) · [墨屏](current/ink/togglebutton.png) · [改前 light](before/light/togglebutton.png) · [改前 dark](before/dark/togglebutton.png) · [改前 ink](before/ink/togglebutton.png)
 
 ### 工具栏 · toolbar · 组件
 

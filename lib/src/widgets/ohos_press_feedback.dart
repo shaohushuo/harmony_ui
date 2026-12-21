@@ -53,6 +53,7 @@ class OhosPressFeedback extends StatefulWidget {
     this.hoverColor,
     this.focusColor,
     this.enabled = true,
+    this.focusNode,
     this.containedInkWell,
     this.clipBehavior = Clip.hardEdge,
   });
@@ -127,6 +128,7 @@ class OhosPressFeedback extends StatefulWidget {
 
   /// false 时不响应手势、不画按压态。
   final bool enabled;
+  final FocusNode? focusNode;
 
   /// 兼容参数：历史调用点从 `InkWell` 迁移过来时传 `true` 表示「这场按压反馈
   /// 应该被祖先的 `Material` 裁剪」。本组件自己裁剪，所以该参数不影响行为，
@@ -134,7 +136,7 @@ class OhosPressFeedback extends StatefulWidget {
   final bool? containedInkWell;
 
   /// 当前是否可交互。
-  bool get isInteractive => enabled && onTap != null;
+  bool get isInteractive => enabled && (onTap != null || onLongPress != null);
 
   @override
   State<OhosPressFeedback> createState() => _OhosPressFeedbackState();
@@ -241,7 +243,8 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
       label: widget.semanticLabel,
       // GestureDetector 带了 excludeFromSemantics，它不会自己往语义树上挂
       // tap 动作 —— 不在这里补，读屏只会念「按钮」却点不动它。
-      onTap: widget.isInteractive ? () => widget.onTap?.call() : null,
+      onTap: widget.isInteractive ? widget.onTap : null,
+      onLongPress: widget.isInteractive ? widget.onLongPress : null,
       // 悬停 / 光标必须用裸 `MouseRegion`，不能交给
       // `FocusableActionDetector.onShowHoverHighlight`：后者受
       // `FocusManager.highlightMode` 控制，而 OHOS 在自动模式下被判成 touch
@@ -255,6 +258,7 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
         onEnter: widget.isInteractive ? (_) => _setHovered(true) : null,
         onExit: widget.isInteractive ? (_) => _setHovered(false) : null,
         child: FocusableActionDetector(
+          focusNode: widget.focusNode,
           enabled: widget.isInteractive,
           // 焦点语义已经由外层 Semantics 提供，这里不要再出第二个节点。
           includeFocusSemantics: false,

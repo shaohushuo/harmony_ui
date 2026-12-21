@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import "package:flutter/services.dart";
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
@@ -148,6 +149,34 @@ void main() {
       } else {
         expect(layer, findsNothing);
       }
+    }
+  });
+
+  testWidgets('状态按钮禁用时阻止点击，启用后可键盘切换', (t) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    final calls = <bool>[];
+    for (final enabled in [false, true]) {
+      await t.pumpWidget(
+        host(
+          OhosToggleButton(
+            value: true,
+            enabled: enabled,
+            focusNode: node,
+            onChanged: calls.add,
+            child: const Text('状态'),
+          ),
+        ),
+      );
+      if (enabled) {
+        node.requestFocus();
+        await t.pump();
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      } else {
+        await t.tap(find.text('状态'));
+      }
+      await t.pumpAndSettle();
+      expect(calls, enabled ? [false] : <bool>[]);
     }
   });
 }

@@ -966,12 +966,14 @@ const rows=[
   "priority": "P2",
   "area": "视觉",
   "difference": "图 02 浅底状态按钮有选中差别，原墨屏两态都近似白底描边。",
-  "change": "墨屏选中反相，长标签单行省略。",
-  "gap": "缺禁用和焦点态入口，悬浮光感仍需外包。",
+  "change": "墨屏选中反相，长标签单行省略。 P2 · 按图 02 和 ToggleType.Button 示例区分已选、未选与禁用，支持 focusNode 和键盘，胶囊过渡受时长策略控制。共用按压组件也支持仅长按的工具栏项。",
+  "gap": "沉浸光感继续由外层按场景配置。",
   "acceptance": "设计可选禁用参数，核对纯字与图文、键盘及墨屏，禁用无回调，长词不挤出图标。",
   "slug": "togglebutton",
   "imageFile": "togglebutton_02.png",
   "changed": [
+   "light",
+   "dark",
    "ink"
   ],
   "designUrl": "https://developer.huawei.com/consumer/cn/doc/design-guides/togglebutton-0000001956842045",
