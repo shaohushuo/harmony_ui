@@ -15,6 +15,7 @@ class _AlbumSceneState extends State<AlbumScene> {
   final _selected = <int>{0};
   final _removed = <int>{};
   bool _latestFirst = true;
+  bool _selectedOnly = false;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,9 @@ class _AlbumSceneState extends State<AlbumScene> {
         ),
       ],
       footer: OhosToolbar(
-        floating: true,
+        activeIndex: images.isNotEmpty && _selected.length == images.length
+            ? 1
+            : -1,
         items: [
           OhosToolbarItem(
             icon: Icons.share_outlined,
@@ -47,6 +50,7 @@ class _AlbumSceneState extends State<AlbumScene> {
           OhosToolbarItem(
             icon: Icons.select_all,
             label: '全选',
+            state: OhosToolbarItemState.activated,
             onPressed: () => setState(() => _selected.addAll(images)),
           ),
           OhosToolbarItem(
@@ -61,39 +65,47 @@ class _AlbumSceneState extends State<AlbumScene> {
       ),
       body: SceneList(
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Row(
-              children: [
-                OhosText(
-                  '已选 ${_selected.length} 张',
-                  level: OhosTextLevel.titleSmall,
-                ),
-                const Expanded(
-                  child: OhosBlank(axis: Axis.horizontal, minSize: 12),
-                ),
-                OhosToggleButton(
-                  value: _selected.isNotEmpty,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+          SceneSurface(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: OhosText(
+                      '已选 ${_selected.length} 张',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      level: OhosTextLevel.titleSmall,
+                    ),
                   ),
-                  onChanged: (value) => setState(() {
-                    if (value) {
-                      _selected.addAll(images);
-                    } else {
-                      _selected.clear();
-                    }
-                  }),
-                  child: Text(_selected.isEmpty ? '选择全部' : '取消选择'),
-                ),
-              ],
+                  const Spacer(),
+                  const OhosBlank(axis: Axis.horizontal, minSize: 12),
+                  OhosToggleButton(
+                    value: _selected.isNotEmpty,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    onChanged: (value) => setState(() {
+                      if (value) {
+                        _selected.addAll(images);
+                      } else {
+                        _selected.clear();
+                      }
+                    }),
+                    child: Text(_selected.isEmpty ? '选择全部' : '取消选择'),
+                  ),
+                ],
+              ),
             ),
           ),
-          if (images.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: OhosText('相册已清空')),
+          const SizedBox(height: 12),
+          if (images.isEmpty || (_selectedOnly && _selected.isEmpty))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: OhosText(images.isEmpty ? '相册已清空' : '没有已选照片'),
+              ),
             ),
           LayoutBuilder(
             builder: (context, constraints) => GridView.count(
@@ -104,41 +116,46 @@ class _AlbumSceneState extends State<AlbumScene> {
               crossAxisSpacing: 7,
               mainAxisSpacing: 7,
               children: [
-                for (final i in _latestFirst ? images : images.reversed)
-                  Semantics(
-                    selected: _selected.contains(i),
-                    child: OhosPressFeedback(
-                      semanticLabel: '选择${coastNames[i]}',
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => setState(() {
-                        if (!_selected.remove(i)) _selected.add(i);
-                      }),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ScenePhoto(i, label: coastNames[i]),
-                          if (_selected.contains(i))
-                            Align(
-                              alignment: const Alignment(.78, -.78),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: theme.highlightColor,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(3),
-                                  child: Icon(
-                                    Icons.check,
-                                    color: theme.onHighlightColor,
-                                    size: 15,
+                for (final i in (_latestFirst ? images : images.reversed))
+                  if (!_selectedOnly || _selected.contains(i))
+                    Semantics(
+                      selected: _selected.contains(i),
+                      child: OhosPressFeedback(
+                        semanticLabel: '选择${coastNames[i]}',
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => setState(() {
+                          if (!_selected.remove(i)) _selected.add(i);
+                        }),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ScenePhoto(
+                              i,
+                              label: coastNames[i],
+                              selected: _selected.contains(i),
+                            ),
+                            if (_selected.contains(i))
+                              Align(
+                                alignment: const Alignment(.78, -.78),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: theme.highlightColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(3),
+                                    child: Icon(
+                                      Icons.check,
+                                      color: theme.onHighlightColor,
+                                      size: 15,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
               ],
             ),
           ),
@@ -148,15 +165,35 @@ class _AlbumSceneState extends State<AlbumScene> {
   }
 
   Future<void> _showMenu() async {
-    final order = await showOhosMenu<bool>(
+    final action = await showOhosMenu<int>(
       context: context,
       anchor: _menuAnchor,
-      items: const [
-        OhosMenuItem(label: '最新拍摄', icon: Icons.arrow_downward, value: true),
-        OhosMenuItem(label: '最早拍摄', icon: Icons.arrow_upward, value: false),
+      items: [
+        OhosMenuItem(
+          label: '最新拍摄',
+          icon: _latestFirst ? Icons.check : Icons.arrow_downward,
+          value: 0,
+        ),
+        OhosMenuItem(
+          label: '最早拍摄',
+          icon: _latestFirst ? Icons.arrow_upward : Icons.check,
+          value: 1,
+        ),
+        OhosMenuItem(
+          label: _selectedOnly ? '显示全部照片' : '仅显示已选',
+          icon: Icons.filter_list,
+          value: 2,
+        ),
       ],
     );
-    if (mounted && order != null) setState(() => _latestFirst = order);
+    if (!mounted || action == null) return;
+    setState(() {
+      if (action == 2) {
+        _selectedOnly = !_selectedOnly;
+      } else {
+        _latestFirst = action == 0;
+      }
+    });
   }
 
   void _showCode() {
@@ -166,7 +203,9 @@ class _AlbumSceneState extends State<AlbumScene> {
       contentWidget: Center(
         child: OhosQrCode(
           data: 'harmony_ui:coast:${_selected.join(",")}',
-          size: 148,
+          size: 168,
+          color: Colors.black,
+          backgroundColor: Colors.white,
         ),
       ),
       actions: [
@@ -219,6 +258,7 @@ class _AlbumSceneState extends State<AlbumScene> {
       context,
       message: '已移除 ${removed.length} 张照片',
       actionLabel: '撤销',
+      icon: const Icon(Icons.delete_outline),
       showCloseButton: true,
       onAction: () => setState(() => _removed.removeAll(removed)),
     );

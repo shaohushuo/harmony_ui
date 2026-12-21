@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
@@ -12,13 +14,36 @@ class StorageScene extends StatefulWidget {
 
 class _StorageSceneState extends State<StorageScene> {
   int _packs = 2;
-  static const _packCount = 5;
+  static const _packCount = 4;
+  Timer? _download;
+
+  @override
+  void dispose() {
+    _download?.cancel();
+    super.dispose();
+  }
+
+  void _cacheRegion() {
+    if (_packs == _packCount) {
+      setState(() => _packs = 0);
+      return;
+    }
+    setState(() {
+      _download = Timer(const Duration(milliseconds: 1200), () {
+        setState(() {
+          _packs++;
+          _download = null;
+        });
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = OhosTheme.of(context);
     final percent = (_packs / _packCount * 100).round();
-    final used = 12 + _packs * 12;
+    final used = 48 + _packs * 12;
+    final storagePercent = (used / 96 * 100).round();
     return SceneFrame(
       title: '离线资料',
       maxWidth: 560,
@@ -32,7 +57,17 @@ class _StorageSceneState extends State<StorageScene> {
                 SizedBox.square(
                   dimension: 170,
                   child: OhosDataPanel(
-                    values: [12, _packs * 12.0],
+                    values: [48, _packs * 12.0],
+                    valueColors: const [
+                      OhosDataPanelColor.gradient(
+                        Color(0xFFF8CD25),
+                        Color(0xFFFFA641),
+                      ),
+                      OhosDataPanelColor.gradient(
+                        Color(0xFFF98757),
+                        Color(0xFFA767D7),
+                      ),
+                    ],
                     max: 96,
                     strokeWidth: 16,
                     trackShadow: const OhosDataPanelShadow(radius: 12),
@@ -40,11 +75,11 @@ class _StorageSceneState extends State<StorageScene> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         OhosText(
-                          '$used GB',
+                          '$storagePercent%',
                           level: OhosTextLevel.headlineMedium,
                         ),
-                        const OhosText(
-                          '共 96 GB',
+                        OhosText(
+                          '$used GB / 96 GB',
                           level: OhosTextLevel.labelMedium,
                         ),
                       ],
@@ -69,10 +104,24 @@ class _StorageSceneState extends State<StorageScene> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                OhosProgressIndicator.linear(
-                  value: _packs / _packCount,
-                  transitionDuration: const Duration(milliseconds: 280),
-                ),
+                if (_download != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Center(
+                      child: Semantics(
+                        label: '正在缓存地区资料',
+                        child: const OhosProgressIndicator.ring(
+                          size: 42,
+                          strokeWidth: 3,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  OhosProgressIndicator.linear(
+                    value: _packs / _packCount,
+                    transitionDuration: const Duration(milliseconds: 280),
+                  ),
                 const SizedBox(height: 10),
                 Text(
                   '$_packs / $_packCount 个区域',
@@ -88,9 +137,16 @@ class _StorageSceneState extends State<StorageScene> {
       footer: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: OhosButton(
-          onPressed: () =>
-              setState(() => _packs = _packs == _packCount ? 0 : _packs + 1),
-          child: Center(child: Text(_packs == _packCount ? '清除缓存' : '缓存下一个区域')),
+          onPressed: _download != null ? null : _cacheRegion,
+          child: Center(
+            child: Text(
+              _download != null
+                  ? '正在缓存'
+                  : _packs == _packCount
+                  ? '清除缓存'
+                  : '缓存下一个区域',
+            ),
+          ),
         ),
       ),
     );

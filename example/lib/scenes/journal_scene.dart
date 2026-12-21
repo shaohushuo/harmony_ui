@@ -29,6 +29,11 @@ class _JournalSceneState extends State<JournalScene> {
     final theme = OhosTheme.of(context);
     return SceneFrame(
       title: '潮汐手记',
+      background: theme.usesOutlines
+          ? null
+          : theme.brightness == Brightness.dark
+          ? const Color(0xFF22211F)
+          : const Color(0xFFF3EFE6),
       maxWidth: 600,
       actions: [
         SceneAction(
@@ -59,19 +64,39 @@ class _JournalSceneState extends State<JournalScene> {
                 ),
                 const SizedBox(height: 8),
                 const OhosText('海岸手记 · 冬日路线', level: OhosTextLevel.bodySmall),
-                const SizedBox(height: 18),
-                const AspectRatio(
-                  aspectRatio: 1.65,
-                  child: ScenePhoto(4, label: '通往灯塔的旧石阶'),
-                ),
+                const SizedBox(height: 16),
+                if (!_editing) ...[
+                  const OhosText('初冬的海风把潮声送进旧城，沿石阶再走十分钟，就能看见灯塔。'),
+                  const SizedBox(height: 12),
+                ],
+                if (!_editing)
+                  const AspectRatio(
+                    aspectRatio: 1.65,
+                    child: ScenePhoto(4, label: '通往灯塔的旧石阶'),
+                  ),
                 const SizedBox(height: 16),
                 if (_editing)
-                  OhosTextField(
-                    controller: _noteController,
-                    maxLines: 5,
-                    variant: OhosTextFieldVariant.filled,
-                    hintText: '记录沿途见闻',
-                    // OhosTextField opens the library selection toolbar on long press.
+                  TextSelectionTheme(
+                    data: TextSelectionThemeData(
+                      cursorColor: theme.highlightColor,
+                      selectionColor: theme.policy.tint(
+                        theme.highlightColor,
+                        0.3,
+                      ),
+                      selectionHandleColor: theme.highlightColor,
+                    ),
+                    child: OhosTextField(
+                      controller: _noteController,
+                      maxLines: 5,
+                      variant: OhosTextFieldVariant.filled,
+                      hintText: '记录沿途见闻',
+                      contextMenuBuilder: (context, editable) =>
+                          OhosSelectionToolbar.editable(
+                            context: context,
+                            editableTextState: editable,
+                            showLabels: true,
+                          ),
+                    ),
                   )
                 else
                   OhosText(
@@ -79,12 +104,12 @@ class _JournalSceneState extends State<JournalScene> {
                     level: OhosTextLevel.bodyLarge,
                   ),
                 const SizedBox(height: 16),
-                const OhosDivider(),
+                const OhosDivider(endIndent: 6),
                 const SizedBox(height: 12),
                 const OhosText('本地时间', level: OhosTextLevel.labelMedium),
                 const SizedBox(height: 4),
                 const OhosTextClock(
-                  format: 'yyyy/M/d EEEE HH:mm:ss',
+                  format: 'yyyy年M月d日 EEEE HH:mm:ss',
                   locale: Locale('zh'),
                 ),
               ],
@@ -99,22 +124,23 @@ class _JournalSceneState extends State<JournalScene> {
     showOhosBottomSheet(
       context: context,
       title: '标题颜色',
-      height: 500,
+      lightMaterial: false,
+      height: 544,
       content: Padding(
         padding: const EdgeInsets.all(16),
         child: StatefulBuilder(
           builder: (context, updatePicker) => OhosColorPicker(
             colors: [
-              for (int row = 0; row < 6; row++)
-                for (int col = 0; col < 10; col++)
+              for (int row = 0; row < 8; row++)
+                for (int col = 0; col < 12; col++)
                   HSVColor.fromAHSV(
                     1,
-                    col * 36,
-                    0.18 + row * 0.15,
-                    1 - row * 0.13,
+                    (205 + col * 30) % 360,
+                    0.13 + row * 0.12,
+                    1 - row * 0.09,
                   ).toColor(),
             ],
-            gridColumns: 10,
+            gridColumns: 12,
             showEditor: true,
             tabs: OhosColorPickerTab.values,
             selectedColor: _accent,

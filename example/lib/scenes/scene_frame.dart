@@ -12,6 +12,9 @@ class SceneFrame extends StatelessWidget {
     this.actions = const [],
     this.footer,
     this.maxWidth = 720,
+    this.background,
+    this.scrollController,
+    this.floatFooter = false,
   });
 
   final String title;
@@ -19,6 +22,11 @@ class SceneFrame extends StatelessWidget {
   final List<Widget> actions;
   final Widget? footer;
   final double maxWidth;
+  final Color? background;
+  final ScrollController? scrollController;
+
+  /// Extends the scene scroll surface beneath a floating footer.
+  final bool floatFooter;
 
   @override
   Widget build(BuildContext context) {
@@ -29,15 +37,35 @@ class SceneFrame extends StatelessWidget {
       ),
     );
 
+    final theme = OhosTheme.of(context);
+    final overlayFooter = footer != null && floatFooter;
     return OhosScaffold(
+      backgroundColor: background,
       appBar: OhosAppBar(
-        leading: const BackButton(),
+        backgroundColor: background,
+        scrollController: scrollController,
+        leading: OhosIconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          color: theme.textPrimaryColor,
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: () => Navigator.maybePop(context),
+        ),
         titleAlignment: OhosAppBarTitleAlignment.start,
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [...actions, const ThemeSwitchButton()],
       ),
-      body: centered(body),
-      bottomNavigationBar: footer == null
+      body: centered(
+        overlayFooter
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  body,
+                  Align(alignment: Alignment.bottomCenter, child: footer!),
+                ],
+              )
+            : body,
+      ),
+      bottomNavigationBar: footer == null || overlayFooter
           ? null
           : SafeArea(top: false, child: centered(footer!)),
     );
@@ -72,15 +100,21 @@ class SceneSurface extends StatelessWidget {
 }
 
 class SceneList extends StatelessWidget {
-  const SceneList({super.key, required this.children, this.controller});
+  const SceneList({
+    super.key,
+    required this.children,
+    this.controller,
+    this.bottomPadding = 24,
+  });
 
   final List<Widget> children;
   final ScrollController? controller;
+  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) => ListView(
     controller: controller,
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    padding: EdgeInsets.fromLTRB(16, 12, 16, bottomPadding),
     children: children,
   );
 }
@@ -104,21 +138,35 @@ class SceneAction extends StatelessWidget {
       semanticLabel: label,
       onTap: onPressed,
       borderRadius: BorderRadius.circular(20),
-      child: SizedBox.square(dimension: 40, child: Icon(icon, size: 22)),
+      child: SizedBox.square(
+        dimension: 40,
+        child: Icon(
+          icon,
+          size: 22,
+          color: OhosTheme.of(context).textPrimaryColor,
+        ),
+      ),
     ),
   );
 }
 
 class ScenePhoto extends StatelessWidget {
-  const ScenePhoto(this.index, {super.key, required this.label});
+  const ScenePhoto(
+    this.index, {
+    super.key,
+    required this.label,
+    this.selected = false,
+  });
 
   final int index;
+  final bool selected;
   final String label;
 
   @override
   Widget build(BuildContext context) => OhosImage(
     image: AssetImage('assets/scenes/coast_$index.jpg'),
     fit: OhosImageFit.cover,
+    selected: selected,
     semanticLabel: label,
     borderRadius: 16,
     filterQuality: FilterQuality.medium,

@@ -33,7 +33,7 @@ details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summ
 <div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button></div>
 <label><input style="min-width:0" type="checkbox" id="delta"> 只看当前主题有变化的图</label>
 </nav>
-<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="review.json">数据</a></div></div>
+<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
 </header>
 <main id="items"></main>
 <script>
@@ -1604,7 +1604,7 @@ function render(){
     const file=mode+'/'+r.slug+'.png';
     return `<article data-slug="${r.slug}">
       <div class="head"><h2><a href="#${r.slug}">${safe(r.name)}</a>　<small>${r.priority} · ${r.area} · ${r.slug}</small></h2>
-      <div class="links"><a href="${r.designUrl}">官方设计</a><a href="${r.apiUrl}">开发文档</a><a href="../../${r.file}#L${r.line}">${safe(r.symbol)}</a></div></div>
+      <div class="links"><a href="${r.designUrl}">官方设计</a><a href="${r.apiUrl}">开发文档</a><a href="scene-review.html#${r.slug}">场景前后</a><a href="../../${r.file}#L${r.line}">${safe(r.symbol)}</a></div></div>
       <div class="grid">${picture('../reference/design/img/'+r.imageFile,'官方 · 图 '+r.image,true)}
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
       ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>

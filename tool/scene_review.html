@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root{color-scheme:light dark;--page:#f1f4f7;--surface:#fff;--text:#172431;--muted:#485c70;--link:#1855ad;--line:#cfdae4}
+  @media(prefers-color-scheme:dark){:root{--page:#151e27;--surface:#1e2a35;--text:#f1f6fb;--muted:#bdcddb;--link:#a2cbff;--line:#435666}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+  main,header{width:min(100% - 32px,1100px);margin-inline:auto}
+  header{padding-block:26px 14px}
+  h1{margin:0;font-size:clamp(1.55rem,4vw,2.35rem)}
+  h2{font-size:1.35rem;margin:0}
+  .state,figcaption,header p{color:var(--muted)}
+  .links,.state{margin:4px 0}
+  a{color:var(--link)}
+  nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0}
+  input,select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit}
+  input{flex:1 1 220px}
+  article{margin:0 0 16px;padding:clamp(12px,3vw,24px);background:var(--surface);border:1px solid var(--line);border-radius:18px;scroll-margin-top:12px}
+  article:target{border-color:var(--link)}
+  .evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,14px);margin:14px 0}
+  figure{margin:0;background:var(--page);padding:8px;border-radius:10px;text-align:center}
+  figcaption{font-size:.85rem;padding-bottom:5px}
+  figure a{display:flex;height:clamp(156px,49vw,520px);justify-content:center;align-items:center}
+  img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+  img[src$=".webp"]{aspect-ratio:6/13}
+  dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 12px}
+  dt{font-weight:650}dd{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>__TITLE__</h1>
+  <p>__METHOD__</p>
+  <p><a href="index.html">组件视觉对照</a> · <a href="SCENES.md">场景操作路径</a> · <a href="SCENE-REVIEW.md">差异清单</a></p>
+  <nav aria-label="筛选控件">
+    <input id="query" type="search" placeholder="搜索控件或差异" aria-label="搜索控件或差异">
+    <select id="scene" aria-label="按场景筛选"><option value="">全部场景</option>__SCENES__</select>
+    <span id="result" aria-live="polite">42 项</span>
+  </nav>
+</header>
+<main id="items">
+__CARDS__
+</main>
+<script>
+const query = document.querySelector('#query');
+const scene = document.querySelector('#scene');
+const result = document.querySelector('#result');
+const cards = [...document.querySelectorAll('article')];
+function filterCards(){
+  const text = query.value.trim().toLowerCase();
+  const exact = cards.some(card => card.id === text);
+  let matches = 0;
+  for(const card of cards){
+    card.hidden = Boolean((scene.value && scene.value !== card.dataset.scene)
+      || (text && (exact ? text !== card.id : !card.textContent.toLowerCase().includes(text))));
+    if(!card.hidden) matches++;
+  }
+  result.textContent = matches + ' / ' + cards.length + ' 项';
+  const first = cards.find(card => !card.hidden);
+  if(first) first.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+}
+function focusControl(){
+  const slug = location.hash.slice(1);
+  query.value = cards.some(card => card.id === slug) ? slug : '';
+  scene.value = '';
+  filterCards();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',focusControl);
+query.addEventListener('input',filterCards);
+scene.addEventListener('change',filterCards);
+document.querySelector('#items').addEventListener('error',event=>{
+  if(event.target.tagName !== 'IMG') return;
+  const note = document.createElement('span');
+  note.textContent = event.target.dataset.missing;
+  event.target.replaceWith(note);
+},true);
+focusControl();
+</script>
+</body>
+</html>

@@ -28,7 +28,10 @@ class _DiscoverSceneState extends State<DiscoverScene>
 
   void _selectRegion() {
     if (_locationFilter != _tabs.index) {
-      setState(() => _locationFilter = _tabs.index);
+      setState(() {
+        _locationFilter = _tabs.index;
+        _coastOnly = false;
+      });
     }
   }
 
@@ -50,6 +53,7 @@ class _DiscoverSceneState extends State<DiscoverScene>
     ];
     return SceneFrame(
       title: '岛屿散步',
+      floatFooter: true,
       actions: [
         SceneAction(
           key: _helpAnchor,
@@ -57,47 +61,56 @@ class _DiscoverSceneState extends State<DiscoverScene>
           icon: Icons.info_outline,
           onPressed: () => showOhosPopup(
             context: context,
-            content: '收藏地点后，可在「收藏」中查看。',
+            content: '收藏地点后可离线查看。',
+            maxWidth: 234,
+            duration: const Duration(seconds: 3),
             targetKey: _helpAnchor,
           ),
         ),
       ],
-      footer: OhosNavigationBar(
-        type: OhosNavigationBarType.float,
-        currentIndex: _section,
-        destinations: [
-          const OhosNavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: '发现',
-          ),
-          OhosNavigationDestination(
-            icon: const Icon(Icons.bookmark_border),
-            selectedIcon: const Icon(Icons.bookmark),
-            label: '收藏',
-            badge: _saved.isEmpty ? null : OhosBadge(count: _saved.length),
-          ),
-        ],
-        onDestinationSelected: (index) {
-          if (index == _section) return;
-          setState(() {
-            _section = index;
-            if (index == 0) _cover = 0;
-          });
-        },
+      footer: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: OhosNavigationBar(
+          type: OhosNavigationBarType.float,
+          currentIndex: _section,
+          destinations: [
+            const OhosNavigationDestination(
+              icon: Icon(Icons.explore_outlined),
+              selectedIcon: Icon(Icons.explore),
+              label: '发现',
+            ),
+            OhosNavigationDestination(
+              icon: const Icon(Icons.bookmark_border),
+              selectedIcon: const Icon(Icons.bookmark),
+              label: '收藏',
+              badge: _saved.isEmpty ? null : OhosBadge(count: _saved.length),
+            ),
+          ],
+          onDestinationSelected: (index) {
+            if (index == _section) return;
+            setState(() {
+              _section = index;
+              _coastOnly = false;
+              if (index == 0) _cover = 0;
+            });
+          },
+        ),
       ),
       body: SceneList(
+        bottomPadding: 88,
         children: [
           if (_section == 0) ...[
             OhosSwiper(
-              height: 224,
+              height: 204,
+              showArrows: true,
+              indicatorMask: true,
               loop: false,
               clipRadius: BorderRadius.circular(20),
               onPageChanged: (index) => setState(() => _cover = index),
               children: [for (int i = 0; i < 3; i++) _Cover(index: i)],
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: 6),
               child: OhosTabBar(
                 controller: _tabs,
                 type: OhosTabBarType.capsule,
@@ -107,6 +120,7 @@ class _DiscoverSceneState extends State<DiscoverScene>
           ],
           OhosSubheader(
             title: _section == 0 ? '沿岸路线' : '我的收藏',
+            secondaryTitle: '共 ${entries.length} 个地点',
             trailing: _section == 0 ? '查看封面地点' : null,
             onTrailingTap: () => _openLocation(_cover),
           ),
@@ -116,14 +130,21 @@ class _DiscoverSceneState extends State<DiscoverScene>
               label: const Text('只看海边'),
               icon: const Icon(Icons.water),
               selected: _coastOnly,
-              onPressed: () => setState(() => _coastOnly = !_coastOnly),
+              onPressed: () => setState(() {
+                if (!_coastOnly && _section == 0) _tabs.index = 0;
+                _coastOnly = !_coastOnly;
+              }),
             ),
           ),
           const SizedBox(height: 12),
           if (entries.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: OhosText('还没有收藏的地点')),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(
+                child: OhosText(
+                  _section == 1 && !_coastOnly ? '还没有收藏的地点' : '没有符合条件的地点',
+                ),
+              ),
             ),
           LayoutBuilder(
             builder: (context, constraints) => GridView.builder(
@@ -190,6 +211,7 @@ class _DiscoverSceneState extends State<DiscoverScene>
     showOhosBottomSheet(
       context: context,
       title: coastNames[index],
+      lightMaterial: false,
       detents: const [
         OhosSheetDetent.size(OhosSheetSize.medium),
         OhosSheetDetent.size(OhosSheetSize.large),

@@ -28,21 +28,35 @@ class _SettingsSceneState extends State<SettingsScene> {
   Widget build(BuildContext context) {
     return SceneFrame(
       title: '阅读显示',
+      scrollController: _scroll,
+      actions: [
+        SceneAction(
+          label: '阅读显示说明',
+          icon: Icons.info_outline,
+          onPressed: () =>
+              showOhosToast(context, '预览仅应用于当前场景', lightMaterial: true),
+        ),
+      ],
       maxWidth: 560,
       footer: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: SizedBox(
           width: double.infinity,
           child: OhosButton(
-            onPressed: () =>
-                showOhosToast(context, '显示偏好已保存', lightMaterial: true),
+            minSize: const Size(0, 44),
+            onPressed: () => showOhosToast(
+              context,
+              '显示偏好已保存',
+              icon: Icons.check_circle_outline,
+              lightMaterial: true,
+            ),
             child: const Center(child: Text('保存偏好')),
           ),
         ),
       ),
       body: OhosScrollbar(
         controller: _scroll,
-        thumbVisibility: true,
+
         expandOnInteraction: true,
         child: SceneList(
           controller: _scroll,
@@ -83,6 +97,9 @@ class _SettingsSceneState extends State<SettingsScene> {
                   ),
                 OhosListTile(
                   title: const Text('柔和色彩'),
+                  selected: _reduceGlare,
+                  pressRadius: 12,
+                  onTap: () => setState(() => _reduceGlare = !_reduceGlare),
                   trailing: OhosCheckbox(
                     value: _reduceGlare,
                     onChanged: (value) => setState(() => _reduceGlare = value),
@@ -90,9 +107,12 @@ class _SettingsSceneState extends State<SettingsScene> {
                 ),
                 OhosListTile(
                   title: const Text('显示阅读建议'),
+                  subtitle: _schedule ? const Text('随定时模式开启') : null,
                   trailing: OhosSwitch(
-                    value: _suggestions,
-                    onChanged: (value) => setState(() => _suggestions = value),
+                    value: _schedule || _suggestions,
+                    onChanged: _schedule
+                        ? null
+                        : (value) => setState(() => _suggestions = value),
                   ),
                 ),
               ],
@@ -123,6 +143,7 @@ class _SettingsSceneState extends State<SettingsScene> {
     showOhosBottomSheet(
       context: context,
       title: '绘制示范图案',
+      lightMaterial: false,
       height: 350,
       content: Padding(
         padding: const EdgeInsets.all(16),
@@ -130,12 +151,16 @@ class _SettingsSceneState extends State<SettingsScene> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const OhosText('连接两个或更多圆点'),
-            OhosPatternLock(
-              size: 224,
-              onCompleted: (_) {
-                setState(() => _lockConfigured = true);
-                Navigator.of(context).pop();
-              },
+            const SizedBox(height: 10),
+            SceneSurface(
+              padding: const EdgeInsets.all(4),
+              child: OhosPatternLock(
+                size: 212,
+                onCompleted: (_) {
+                  setState(() => _lockConfigured = true);
+                  Navigator.of(context).pop();
+                },
+              ),
             ),
           ],
         ),
@@ -147,7 +172,14 @@ class _SettingsSceneState extends State<SettingsScene> {
     showOhosDialog(
       context: context,
       title: '清理预览缓存？',
-      content: '可以重新加载预览。已保存的阅读记录会保留。',
+      contentWidget: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(child: Icon(Icons.auto_delete_outlined, size: 44)),
+          SizedBox(height: 12),
+          OhosText('可以重新加载预览。已保存的阅读记录会保留。', textAlign: TextAlign.center),
+        ],
+      ),
       actions: [
         OhosDialogAction(
           label: '取消',

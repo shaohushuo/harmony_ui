@@ -96,7 +96,8 @@ void main() {
     expect(find.text('安宁'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('添加联系人'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(OhosTextField), '唐海');
+    await tester.enterText(find.byType(OhosTextField).first, '唐海');
+    await tester.pump();
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), '唐海');
@@ -157,6 +158,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(OhosColorPicker), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('320vp 大字日期滚轮取消回滚，确定后写回', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 680);
+    addTearDown(tester.view.reset);
+    final booking = SceneGallery.scenes.firstWhere(
+      (scene) => scene.title == '海湾船票',
+    );
+    await tester.pumpWidget(
+      _host(booking.body, OhosThemeData.light(), scale: 1.3),
+    );
+    final entry = find.text('出发日');
+    for (final confirm in [false, true]) {
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      final picker = find.byType(OhosDatePicker);
+      expect(picker, findsOneWidget);
+      final initial = tester.widget<OhosDatePicker>(picker).day;
+      final wheels = find.descendant(
+        of: picker,
+        matching: find.byType(ListWheelScrollView),
+      );
+      expect(wheels, findsNWidgets(3));
+      await tester.drag(wheels.last, const Offset(0, -55));
+      await tester.pumpAndSettle();
+      final day = tester.widget<OhosDatePicker>(picker).day;
+      expect(day, isNot(initial));
+      await tester.tap(find.text(confirm ? '确定' : '取消'));
+      await tester.pumpAndSettle();
+      expect(find.text('2028年5月${confirm ? day : initial}日'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('场景截图采集', (tester) async {

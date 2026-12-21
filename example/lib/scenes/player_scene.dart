@@ -18,7 +18,7 @@ class _PlayerSceneState extends State<PlayerScene> {
   int _track = 0;
   double _elapsed = 48;
   Timer? _timer;
-  bool _favorite = false;
+  final _favorites = <int>{};
 
   bool get _playing => _timer != null;
 
@@ -59,75 +59,112 @@ class _PlayerSceneState extends State<PlayerScene> {
 
   @override
   Widget build(BuildContext context) {
-    return SceneFrame(
-      title: '岸边唱片',
-      maxWidth: 500,
-      footer: Padding(
-        padding: const EdgeInsets.all(12),
-        child: OhosActionBar(
-          isExpand: true,
-          primaryButton: OhosActionBarButton(
-            icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
-            onPressed: _playPause,
-            accessibilityLabel: _playing ? '暂停' : '播放',
-          ),
-          startButtons: [
-            OhosActionBarButton(
-              icon: const Icon(Icons.skip_previous),
-              onPressed: () => _advance(-1),
-              accessibilityLabel: '上一首',
-            ),
-          ],
-          endButtons: [
-            OhosActionBarButton(
-              icon: const Icon(Icons.skip_next),
-              onPressed: () => _advance(1),
-              accessibilityLabel: '下一首',
-            ),
-          ],
-        ),
+    final base = OhosTheme.of(context);
+    final showTint = base.policy.allowsGlow;
+    final palette = showTint
+        ? OhosThemeData.dark(fontFamily: base.typography.fontFamily).copyWith(
+            backgroundColor: const Color(0xFF102939),
+            highlightColor: const Color(0xFF78D8E8),
+            onHighlightColor: const Color(0xFF0F2835),
+          )
+        : base;
+    final favorite = _favorites.contains(_track);
+    final controls = OhosActionBar(
+      isExpand: true,
+      primaryButton: OhosActionBarButton(
+        icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
+        onPressed: _playPause,
+        accessibilityLabel: _playing ? '暂停' : '播放',
       ),
-      body: SceneList(
-        children: [
-          AspectRatio(
-            aspectRatio: 1.23,
-            child: ScenePhoto([3, 1, 2][_track], label: _tracks[_track]),
+      startButtons: [
+        OhosActionBarButton(
+          icon: const Icon(Icons.skip_previous),
+          onPressed: () => _advance(-1),
+          accessibilityLabel: '上一首',
+        ),
+      ],
+      endButtons: [
+        OhosActionBarButton(
+          icon: const Icon(Icons.skip_next),
+          onPressed: () => _advance(1),
+          accessibilityLabel: '下一首',
+        ),
+      ],
+    );
+    return OhosTheme(
+      data: palette,
+      child: SceneFrame(
+        title: '岸边唱片',
+        background: palette.backgroundColor,
+        maxWidth: 500,
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: showTint
+                ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF102939),
+                      Color(0xFF195268),
+                      Color(0xFF102939),
+                    ],
+                  )
+                : null,
           ),
-          const SizedBox(height: 18),
-          Row(
+          child: SceneList(
             children: [
-              Expanded(
-                child: OhosText(
-                  _tracks[_track],
-                  level: OhosTextLevel.headlineMedium,
-                ),
+              AspectRatio(
+                aspectRatio: 1.34,
+                child: ScenePhoto([3, 1, 2][_track], label: _tracks[_track]),
               ),
-              SceneAction(
-                label: _favorite ? '取消喜欢' : '喜欢',
-                icon: _favorite ? Icons.favorite : Icons.favorite_border,
-                onPressed: () => setState(() => _favorite = !_favorite),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OhosText(
+                      _tracks[_track],
+                      level: OhosTextLevel.headlineMedium,
+                    ),
+                  ),
+                  SceneAction(
+                    label: favorite ? '取消喜欢' : '喜欢',
+                    icon: favorite ? Icons.favorite : Icons.favorite_border,
+                    onPressed: () => setState(() {
+                      if (!_favorites.remove(_track)) _favorites.add(_track);
+                    }),
+                  ),
+                ],
+              ),
+              const OhosText('岸边录音室 · 播放进度演示', level: OhosTextLevel.labelLarge),
+              const SizedBox(height: 20),
+              OhosSlider(
+                value: _elapsed,
+                max: _lengths[_track].toDouble(),
+                showValueBubble: true,
+                label: _minutes(_elapsed),
+                onChanged: (value) => setState(() => _elapsed = value),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  OhosText(
+                    _minutes(_elapsed),
+                    level: OhosTextLevel.labelMedium,
+                  ),
+                  OhosText(
+                    _minutes(_lengths[_track].toDouble()),
+                    level: OhosTextLevel.labelMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: controls,
               ),
             ],
           ),
-          const OhosText('岸边录音室 · 播放进度演示', level: OhosTextLevel.labelLarge),
-          const SizedBox(height: 20),
-          OhosSlider(
-            value: _elapsed,
-            max: _lengths[_track].toDouble(),
-            showValueBubble: true,
-            onChanged: (value) => setState(() => _elapsed = value),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              OhosText(_minutes(_elapsed), level: OhosTextLevel.labelMedium),
-              OhosText(
-                _minutes(_lengths[_track].toDouble()),
-                level: OhosTextLevel.labelMedium,
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
