@@ -466,8 +466,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textclock-0000001929656652) · [图 02](../reference/design/img/textclock_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-textclock) · [示例 L422](../reference/api/ts-basic-components-textclock.md#L422) · [`OhosTextClock`](../../lib/src/widgets/ohos_text_clock.dart#L98)
 
 - **对照**　图 02 含日期和星期，本例固定 10:24:36，差异来自格式串。
-- **本轮**　冻结时间源，避免秒跳引起截图漂移。
-- **待办**　启停和时区已有，未提供自定义内容构建器，跨语言基线待校验。
+- **本轮**　冻结时间源，避免秒跳引起截图漂移。 P3 · 根据图 02 和 TextClock 启停示例，builder 复用同一刷新源。英文 12 小时制使用 AM、PM，测试跨年、暂停、重复恢复和 24 小时中文星期。
+- **待办**　中英以外的本地化、系统字体数字基线仍需复核。
 - **验收**　补中英、12/24 小时、跨日与暂停场景。暂停不改变显示，恢复后只注册一个刷新源。
 
 [浅色](current/light/textclock.png) · [深色](current/dark/textclock.png) · [墨屏](current/ink/textclock.png)

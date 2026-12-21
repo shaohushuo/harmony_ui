@@ -104,6 +104,7 @@ class OhosTextClock extends StatefulWidget {
     this.textStyle,
     this.textAlign,
     this.onDateChange,
+    this.builder,
     this.hourFormat,
     this.clockSource,
     this.locale,
@@ -146,6 +147,14 @@ class OhosTextClock extends StatefulWidget {
   /// 官方「组件不可见时不回调」—— 这里同样受 [TickerMode] 约束：不可见时
   /// 计时器根本不建，自然不回调。
   final ValueChanged<OhosTextClockTick>? onDateChange;
+
+  /// 组合日期和时间。复用同一个计时器、时区与格式化结果。
+  final Widget Function(
+    BuildContext context,
+    OhosTextClockTick tick,
+    String formatted,
+  )?
+  builder;
 
   /// 小时是否显示前导零（官方 `dateTimeOptions`）。
   ///
@@ -315,12 +324,16 @@ class _OhosTextClockState extends State<OhosTextClock> {
     final String pattern = _resolvePattern(widget.format);
     final DateTime shown = _tick.dateTime;
 
+    final formatted = _format(
+      shown,
+      pattern,
+      widget.locale ?? Localizations.maybeLocaleOf(context),
+    );
+    if (widget.builder != null) {
+      return widget.builder!(context, _tick, formatted);
+    }
     return Text(
-      _format(
-        shown,
-        pattern,
-        widget.locale ?? Localizations.maybeLocaleOf(context),
-      ),
+      formatted,
       textAlign: widget.textAlign,
       style:
           widget.textStyle ??
@@ -448,7 +461,8 @@ class _OhosTextClockState extends State<OhosTextClock> {
         return run >= 3 ? ms : ms.substring(0, 2);
       case 'a':
         // 官方「当设置小时制式为 H 时，该参数不生效」—— 不生效即不输出。
-        return twelveHour ? (t.hour < 12 ? '上午' : '下午') : '';
+        if (!twelveHour) return '';
+        return isZh ? (t.hour < 12 ? '上午' : '下午') : (t.hour < 12 ? 'AM' : 'PM');
       default:
         return '';
     }

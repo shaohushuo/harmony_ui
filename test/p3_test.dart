@@ -117,4 +117,34 @@ void main() {
       paints..line(p1: const Offset(4, 4), p2: const Offset(176, 4)),
     );
   });
+
+  testWidgets('文本时钟暂停跨年、重复启动和中英格式', (t) async {
+    var now = DateTime.utc(2024, 12, 31, 23, 59, 59);
+    final ctl = OhosTextClockController();
+    addTearDown(ctl.dispose);
+    int calls = 0;
+    Widget clock(String lang) => host(
+      OhosTextClock(
+        controller: ctl,
+        timeZoneOffset: 0,
+        locale: Locale(lang),
+        clockSource: () => now,
+        format: lang == 'zh' ? 'EEEE HH:mm' : 'aa hh:mm',
+        onDateChange: (_) => calls++,
+        builder: (c, tick, label) => Text('${tick.dateTime.year} $label'),
+      ),
+    );
+    await t.pumpWidget(clock('en'));
+    ctl.stop();
+    now = DateTime.utc(2025);
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('2024 PM 11:59'), findsOneWidget);
+    ctl.start();
+    ctl.start();
+    await t.pump();
+    expect(find.text('2025 AM 12:00'), findsOneWidget);
+    expect(calls, 2);
+    await t.pumpWidget(clock('zh'));
+    expect(find.text('2025 星期三 00:00'), findsOneWidget);
+  });
 }

@@ -478,7 +478,7 @@
 - `OhosTextClockController` | class | extends ChangeNotifier | 1 forms | `lib/src/widgets/ohos_text_clock.dart:13`
 - `OhosClockHourFormat` | enum | {numeric, twoDigit} | 1 forms | `lib/src/widgets/ohos_text_clock.dart:50`
 - `OhosTextClockTick` | class | (required value, required dateTime) | 1 forms | `lib/src/widgets/ohos_text_clock.dart:65`
-- `OhosTextClock` | class | extends StatefulWidget | (key, format, timeZoneOffset, controller, textStyle, textAlign, onDateChange, hourFormat, clockSource, locale) | 7 forms ⚠8 S | `lib/src/widgets/ohos_text_clock.dart:98`
+- `OhosTextClock` | class | extends StatefulWidget | (key, format, timeZoneOffset, controller, textStyle, textAlign, onDateChange, builder, hourFormat, clockSource, locale) | 7 forms ⚠8 S | `lib/src/widgets/ohos_text_clock.dart:98`
 
 ## `lib/src/widgets/ohos_text_field.dart`
 
