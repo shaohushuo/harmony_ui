@@ -503,9 +503,9 @@
 
 ## `lib/src/widgets/ohos_toolbar.dart`
 
-- `OhosToolbarItemState` | enum | {enabled, disabled, activated} | 1 forms | `lib/src/widgets/ohos_toolbar.dart:14`
-- `OhosToolbarItem` | class | (required icon, required label, onPressed, state=OhosToolbarItemState.enabled) | ⚠3 S | `lib/src/widgets/ohos_toolbar.dart:29`
-- `OhosToolbar` | class | extends StatelessWidget | (key, required items, activeIndex=-1, backgroundColor, moreLabel='更多', moreIcon, onMorePressed) | 5 forms | `lib/src/widgets/ohos_toolbar.dart:78`
+- `OhosToolbarItemState` | enum | {enabled, disabled, activated} | 1 forms | `lib/src/widgets/ohos_toolbar.dart:15`
+- `OhosToolbarItem` | class | (required icon, required label, onPressed, onLongPress, iconBuilder, state=OhosToolbarItemState.enabled) | ⚠3 S | `lib/src/widgets/ohos_toolbar.dart:30`
+- `OhosToolbar` | class | extends StatelessWidget | (key, required items, activeIndex=-1, backgroundColor, moreLabel='更多', moreIcon, floating=false, onMorePressed) | 5 forms | `lib/src/widgets/ohos_toolbar.dart:85`
 
 ## `lib/src/widgets/ohos_vertical_tab_bar.dart`
 

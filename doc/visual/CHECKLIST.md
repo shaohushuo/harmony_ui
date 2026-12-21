@@ -417,11 +417,11 @@
 
 ### 工具栏 · toolbar · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toolbar-0000001929683232) · [图 02](../reference/design/img/toolbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-toolbar) · [示例 L282](../reference/api/ohos-arkui-advanced-ToolBar.md#L282) · [`OhosToolbar`](../../lib/src/widgets/ohos_toolbar.dart#L78) · [toolbar.ets](../reference/source/toolbar.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toolbar-0000001929683232) · [图 02](../reference/design/img/toolbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-toolbar) · [示例 L282](../reference/api/ohos-arkui-advanced-ToolBar.md#L282) · [`OhosToolbar`](../../lib/src/widgets/ohos_toolbar.dart#L85) · [toolbar.ets](../reference/source/toolbar.ets)
 
 - **对照**　图 02 工具栏是图标加文字，样本中间项激活，底部系统手势区未取样。
-- **本轮**　保留普通栏、激活态与现有更多入口。
-- **待办**　缺独立悬浮栏样式、自定义按钮槽和逐项长按。
+- **本轮**　保留普通栏、激活态与现有更多入口。 P2 · 对照平铺图 02、悬浮规范与 ToolBar 例，floating 启用安全区和圆角光感，外露项可长按或自定义图标，六项仍收纳为四加一。
+- **待办**　更多菜单沿用标准图标和点击行为，自定义图标需控制尺寸。
 - **验收**　补悬浮组合，检查多于五项进入更多、安全区不挤文字、禁用项按压无反馈及逐项读屏名称。
 
 [浅色](current/light/toolbar.png) · [深色](current/dark/toolbar.png) · [墨屏](current/ink/toolbar.png)

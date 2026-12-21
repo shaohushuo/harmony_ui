@@ -96,4 +96,33 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.add), findsNothing);
   });
+
+  testWidgets('悬浮工具栏六项收纳，长按不触发点击', (t) async {
+    var n = 0;
+    await t.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: OhosToolbar(
+            floating: true,
+            items: List.generate(
+              6,
+              (i) => OhosToolbarItem(
+                icon: Icons.star,
+                label: '项$i',
+                iconBuilder: (_) => const Icon(Icons.add),
+                onPressed: () => n += 2,
+                onLongPress: () => n++,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.add), findsNWidgets(4));
+    expect(find.text('更多'), findsOneWidget);
+    await t.longPress(find.text('项0'));
+    await t.pumpAndSettle();
+    expect(n, 1);
+  });
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_menu.dart';
+import 'ohos_light_material.dart';
 import 'ohos_press_feedback.dart';
 
 /// 工具栏子项的状态，对应 ArkUI 的 `ItemState`。
@@ -31,11 +32,17 @@ class OhosToolbarItem {
     required this.icon,
     required this.label,
     this.onPressed,
+    this.onLongPress,
+    this.iconBuilder,
     this.state = OhosToolbarItemState.enabled,
   });
 
   /// Icon of the item.
   final IconData icon;
+
+  /// 仅作用于外露操作。更多菜单仍使用 icon 和 label。
+  final WidgetBuilder? iconBuilder;
+  final VoidCallback? onLongPress;
 
   /// Label of the item.
   final String label;
@@ -83,6 +90,7 @@ class OhosToolbar extends StatelessWidget {
     this.backgroundColor,
     this.moreLabel = '更多',
     this.moreIcon,
+    this.floating = false,
     this.onMorePressed,
   });
 
@@ -120,6 +128,9 @@ class OhosToolbar extends StatelessWidget {
   /// `OhosIcons.dot_grid_2x2` matches the official glyph exactly if you have
   /// that package.
   final IconData? moreIcon;
+
+  /// 悬浮栏内建手势安全区，平铺栏仍由父级决定边距。
+  final bool floating;
 
   /// Called when the overflow slot is tapped.
   ///
@@ -161,17 +172,19 @@ class OhosToolbar extends StatelessWidget {
     // 24，而 6 项收纳后也是 5 格 —— 两档对不齐。
     final bool padded = items.length < _maxInline;
 
-    return Material(
-      color: backgroundColor ?? theme.cardColor,
+    final bar = Material(
+      color:
+          backgroundColor ?? (floating ? Colors.transparent : theme.cardColor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           // 分割线不在 56 之内（官方写明「此高度不包含分割线高度」），所以
           // 整条栏是 1 + 56 = 57。线宽走 ohosStrokeWidth，保证整数设备像素。
-          Container(
-            height: ohosStrokeWidth(context, 1),
-            color: theme.dividerColor,
-          ),
+          if (!floating)
+            Container(
+              height: ohosStrokeWidth(context, 1),
+              color: theme.dividerColor,
+            ),
           SizedBox(
             height: _height,
             child: Padding(
@@ -203,6 +216,16 @@ class OhosToolbar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+    if (!floating) return bar;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: OhosLightMaterial(
+        borderRadius: BorderRadius.circular(_height / 2),
+        showShadow: theme.policy.allowsShadow,
+        child: bar,
       ),
     );
   }
@@ -265,6 +288,8 @@ class _ToolbarTile extends StatelessWidget {
       selected: active,
       child: OhosPressFeedback(
         onTap: enabled ? item.onPressed : null,
+        onLongPress: enabled ? item.onLongPress : null,
+        enabled: enabled,
         semanticLabel: item.label,
         borderRadius: BorderRadius.circular(OhosToolbar._radius),
         // 反白要自己给实底；tint / emphasis 用透明，页面底色透上来。
@@ -279,7 +304,7 @@ class _ToolbarTile extends StatelessWidget {
             children: <Widget>[
               IconTheme.merge(
                 data: IconThemeData(size: OhosToolbar._iconSize, color: fg),
-                child: Icon(item.icon),
+                child: item.iconBuilder?.call(context) ?? Icon(item.icon),
               ),
               const SizedBox(height: OhosToolbar._iconLabelGap),
               DefaultTextStyle.merge(
