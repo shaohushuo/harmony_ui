@@ -310,8 +310,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/list-0000001929853910) · [图 02](../reference/design/img/list_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-list) · [示例 L1723](../reference/api/ts-container-list.md#L1723) · [`OhosListTile`](../../lib/src/widgets/ohos_list_tile.dart#L53) · [composelistitem.ets](../reference/source/composelistitem.ets)
 
 - **对照**　图 02 展示分组卡片中间行的按下态，样本为普通静态列表项。
-- **本轮**　固定三行、分隔与尾图标，选中及组尾吸底已有独立实现。
-- **待办**　缺分组悬浮样式、预览菜单与更细的横滑删除触发类型。
+- **本轮**　固定三行、分隔与尾图标，选中及组尾吸底已有独立实现。 P2 · 参考图 02 与 ListItem 示例，增加 pressRadius 和 onLongPress。测试用当前行锚定菜单，长按和点按互斥。
+- **待办**　预览内容和分组浮层需业务组合，横滑删除阈值未细分。
 - **验收**　补分组按压、长按预览、横滑回弹三态，检查吸顶吸底共存、取消无删除、无重复点击。
 
 [浅色](current/light/list.png) · [深色](current/dark/list.png) · [墨屏](current/ink/list.png)

@@ -244,7 +244,7 @@
 
 - `OhosListTileDensity` | enum | {regular, compact} | `lib/src/widgets/ohos_list_tile.dart:8`
 - `OhosListDividerScope` | class | extends InheritedWidget | (key, required showBottom, required child) | `lib/src/widgets/ohos_list_tile.dart:25`
-- `OhosListTile` | class | extends StatelessWidget | (key, leading, required title, subtitle, trailing, onTap, selected=false, divider, density=OhosListTileDensity.regular, padding) | `lib/src/widgets/ohos_list_tile.dart:53`
+- `OhosListTile` | class | extends StatelessWidget | (key, leading, required title, subtitle, trailing, onTap, onLongPress, pressRadius=0, selected=false, divider, density=OhosListTileDensity.regular, padding) | `lib/src/widgets/ohos_list_tile.dart:53`
 
 ## `lib/src/widgets/ohos_loading_indicator.dart`
 

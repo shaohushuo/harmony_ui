@@ -58,6 +58,8 @@ class OhosListTile extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
+    this.onLongPress,
+    this.pressRadius = 0,
     this.selected = false,
     this.divider,
     this.density = OhosListTileDensity.regular,
@@ -78,6 +80,12 @@ class OhosListTile extends StatelessWidget {
 
   /// Called when the tile is tapped.
   final VoidCallback? onTap;
+
+  /// 长按可用当前行作为 showOhosMenu 的锚点，短按不会同时触发。
+  final VoidCallback? onLongPress;
+
+  /// 分组卡片中按压层的圆角，不改变行内容尺寸。
+  final double pressRadius;
 
   /// When true, the leading icon and title are tinted with the brand color.
   final bool selected;
@@ -168,11 +176,16 @@ class OhosListTile extends StatelessWidget {
     final Widget column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (onTap == null)
+        if (onTap == null && onLongPress == null)
           content
         else
           // 列表行的按压态是「整行换一档底色」，不是从触点扩散的水波纹。
-          OhosPressFeedback(onTap: onTap, child: content),
+          OhosPressFeedback(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            borderRadius: BorderRadius.circular(pressRadius),
+            child: content,
+          ),
         if (drawDivider) OhosDivider(indent: dividerIndent, endIndent: 16),
       ],
     );

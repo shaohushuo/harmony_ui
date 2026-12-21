@@ -247,4 +247,33 @@ void main() {
     await t.pump();
     expect(find.byType(OhosToast), findsNothing);
   });
+
+  testWidgets('列表长按菜单选择不重复触发行点击', (t) async {
+    var taps = 0;
+    int? result;
+    await t.pumpWidget(
+      host(
+        Builder(
+          builder: (c) => OhosListTile(
+            title: const Text('条目'),
+            pressRadius: 12,
+            onTap: () => taps++,
+            onLongPress: () async {
+              result = await showOhosMenu<int>(
+                context: c,
+                anchor: c,
+                items: const [OhosMenuItem(label: '预览', value: 1)],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await t.longPress(find.text('条目'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('预览'));
+    await t.pumpAndSettle();
+    expect(taps, 0);
+    expect(result, 1);
+  });
 }
