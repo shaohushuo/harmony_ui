@@ -286,9 +286,9 @@
 
 ## `lib/src/widgets/ohos_navigation_bar.dart`
 
-- `OhosNavigationDestination` | class | (required icon, required label, selectedIcon, badge, bleedIcon) | `lib/src/widgets/ohos_navigation_bar.dart:9`
-- `OhosNavigationBarType` | enum | {tile, float} | `lib/src/widgets/ohos_navigation_bar.dart:59`
-- `OhosNavigationBar` | class | extends StatefulWidget | (key, required destinations, required currentIndex, required onDestinationSelected, backgroundColor, height, type=OhosNavigationBarType.tile, lightMaterial=false, lightLevel=OhosLightMaterialLevel.thin, iconSize=24, glow=true, enablePressGlow=true, maxTextScaleFactor=1.15) | 2 forms | `lib/src/widgets/ohos_navigation_bar.dart:93`
+- `OhosNavigationDestination` | class | (required icon, required label, selectedIcon, badge, bleedIcon) | `lib/src/widgets/ohos_navigation_bar.dart:10`
+- `OhosNavigationBarType` | enum | {tile, float} | `lib/src/widgets/ohos_navigation_bar.dart:60`
+- `OhosNavigationBar` | class | extends StatefulWidget | (key, required destinations, required currentIndex, required onDestinationSelected, backgroundColor, height, type=OhosNavigationBarType.tile, lightMaterial=false, lightLevel=OhosLightMaterialLevel.thin, iconSize=24, glow=true, enablePressGlow=true, scrollController, maxTextScaleFactor=1.15) | 2 forms | `lib/src/widgets/ohos_navigation_bar.dart:94`
 
 ## `lib/src/widgets/ohos_navigation_scaffold.dart`
 

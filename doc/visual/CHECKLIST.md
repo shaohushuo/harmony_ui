@@ -230,11 +230,11 @@
 
 ### 底部页签 · bottomtab · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789) · [图 02](../reference/design/img/bottomtab_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs) · [示例 L1252](../reference/api/hds-hdstabs.md#L1252) · [`OhosNavigationBar`](../../lib/src/widgets/ohos_navigation_bar.dart#L93)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789) · [图 02](../reference/design/img/bottomtab_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs) · [示例 L1252](../reference/api/hds-hdstabs.md#L1252) · [`OhosNavigationBar`](../../lib/src/widgets/ohos_navigation_bar.dart#L94)
 
 - **对照**　图 02 同时展示悬浮与平铺。当前取平铺，底部安全区与悬浮材质需单评。
-- **本轮**　保留平铺，悬浮条已有独立实现。
-- **待办**　按压光晕和透光为近似，未验证原生折射与滚动联动。
+- **本轮**　保留平铺，悬浮条已有独立实现。 P2 · 按图 02、HdsTabs 示例单独保留手势区，平铺式可绑定滚动源渐显分隔线，悬浮与平铺共用受控选中项。
+- **待办**　光晕、折射和侧栏切换仍需系统同机对照。
 - **验收**　为平铺、悬浮、侧栏复用同一选中状态，检查旋转后图标、角标、安全区和光晕中心。
 
 [浅色](current/light/bottomtab.png) · [深色](current/dark/bottomtab.png) · [墨屏](current/ink/bottomtab.png)

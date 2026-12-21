@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_theme.dart';
+import '../theme/ohos_stroke.dart';
 import 'ohos_light_material.dart';
 import 'ohos_press_feedback.dart';
 
@@ -104,6 +105,7 @@ class OhosNavigationBar extends StatefulWidget {
     this.iconSize = 24,
     this.glow = true,
     this.enablePressGlow = true,
+    this.scrollController,
     this.maxTextScaleFactor = 1.15,
   });
 
@@ -142,6 +144,9 @@ class OhosNavigationBar extends StatefulWidget {
   /// Whether the press lens is painted at the touch point. Only applies when
   /// [glow] is true.
   final bool enablePressGlow;
+
+  /// 可选内容滚动源。滚动时渐显顶部分隔线，悬浮式保留胶囊背板。
+  final ScrollController? scrollController;
 
   /// Upper bound of the system text scale applied to the 平铺式 label.
   ///
@@ -306,6 +311,7 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
       height: _effectiveHeight,
       child: SafeArea(
         top: false,
+        bottom: false,
         child: Row(
           children: <Widget>[
             for (int i = 0; i < widget.destinations.length; i++)
@@ -417,7 +423,49 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
   }
 
   @override
-  Widget build(BuildContext context) => _buildBar(context);
+  Widget build(BuildContext context) {
+    final child = _buildBar(context);
+    // 图 02 中 48/56 为栏体本身，不含手势安全区。
+    if (widget.type == OhosNavigationBarType.float) {
+      return SafeArea(top: false, left: false, right: false, child: child);
+    }
+    final theme = OhosTheme.of(context);
+    final scroller = widget.scrollController;
+    final body = ColoredBox(
+      color: widget.lightMaterial
+          ? Colors.transparent
+          : widget.backgroundColor ??
+                theme.compBackgroundPrimaryColor ??
+                theme.cardColor,
+      child: SafeArea(top: false, left: false, right: false, child: child),
+    );
+    if (scroller == null) return body;
+    return ListenableBuilder(
+      listenable: scroller,
+      child: body,
+      builder: (context, child) {
+        final p = scroller.positions.length == 1 ? scroller.position : null;
+        final offset = p != null && p.hasContentDimensions
+            ? p.extentBefore
+            : 0.0;
+        final t = (offset / 24).clamp(0.0, 1.0);
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: t == 0
+                ? null
+                : Border(
+                    top: ohosBorderSide(
+                      context,
+                      theme.policy.line(theme.dividerColor, t),
+                    ),
+                  ),
+          ),
+          child: child,
+        );
+      },
+    );
+  }
 }
 
 /// Paints the press lens and colored caustics at the touch point while the
