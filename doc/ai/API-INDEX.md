@@ -471,7 +471,7 @@
 ## `lib/src/widgets/ohos_text.dart`
 
 - `OhosTextLevel` | enum | {displayLarge, displayMedium, headlineLarge, headlineMedium, titleLarge, titleMedium, titleSmall, bodyLarge...} | `lib/src/widgets/ohos_text.dart:6`
-- `OhosText` | class | extends StatelessWidget | (data, level=OhosTextLevel.bodyLarge, this.color, this.maxLines, this.overflow, this.textAlign, }) | 1 forms | `lib/src/widgets/ohos_text.dart:50`
+- `OhosText` | class | extends StatelessWidget | (data, level=OhosTextLevel.bodyLarge, this.color, this.maxLines, this.overflow, this.textAlign, this.marquee = false, }) | 1 forms | `lib/src/widgets/ohos_text.dart:50`
 
 ## `lib/src/widgets/ohos_text_clock.dart`
 

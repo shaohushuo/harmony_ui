@@ -519,4 +519,33 @@ void main() {
       expect(find.byType(ColorFiltered), findsOneWidget);
     }
   });
+
+  testWidgets('跑马灯仅在溢出时启动，墨屏可手动滚动', (t) async {
+    for (final mode in [0, 1, 2]) {
+      await t.pumpWidget(
+        host(
+          SizedBox(
+            width: 130,
+            child: OhosText(
+              mode == 0 ? 'OK' : '中文 Flutter ' * 6,
+              marquee: true,
+            ),
+          ),
+          theme: mode == 2 ? OhosThemeData.ink() : OhosThemeData.light(),
+        ),
+      );
+      expect(
+        find.byType(ShaderMask),
+        mode == 1 ? findsOneWidget : findsNothing,
+      );
+      if (mode == 2) {
+        await t.drag(find.byType(OhosText), const Offset(-60, 0));
+        await t.pumpAndSettle();
+        expect(
+          t.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+          greaterThan(0),
+        );
+      }
+    }
+  });
 }

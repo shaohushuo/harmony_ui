@@ -56,6 +56,7 @@ class OhosText extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.textAlign,
+    this.marquee = false,
   });
 
   /// The text to display.
@@ -76,6 +77,9 @@ class OhosText extends StatelessWidget {
   /// Text alignment.
   final TextAlign? textAlign;
 
+  /// 单行超长文本往返滚动。关闭动画时改为可手动横滑。
+  final bool marquee;
+
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
@@ -94,6 +98,50 @@ class OhosText extends StatelessWidget {
       OhosTextLevel.labelMedium => theme.typography.labelMedium,
       OhosTextLevel.labelSmall => theme.typography.labelSmall,
     };
+    if (marquee) {
+      final style = DefaultTextStyle.of(
+        context,
+      ).style.merge(base).copyWith(color: color);
+      return LayoutBuilder(
+        builder: (context, c) {
+          final direction = Directionality.of(context);
+          final line = Text(
+            data,
+            style: style,
+            maxLines: 1,
+            softWrap: false,
+            textAlign: textAlign,
+          );
+          if (!c.hasBoundedWidth || c.maxWidth <= 0) return line;
+          final measure = TextPainter(
+            text: TextSpan(text: data, style: style),
+            textDirection: direction,
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          final distance = measure.width - c.maxWidth;
+          measure.dispose();
+          if (distance <= 0) return line;
+          final duration = theme.policy.scaleMotion(
+            Duration(milliseconds: (distance * 32).round().clamp(1500, 90000)),
+          );
+          if (duration == Duration.zero ||
+              MediaQuery.disableAnimationsOf(context)) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: line,
+            );
+          }
+          return _Marquee(
+            key: ValueKey((data, distance, duration)),
+            distance: distance,
+            duration: duration,
+            rtl: direction == TextDirection.rtl,
+            child: line,
+          );
+        },
+      );
+    }
     if (color != null) {
       return Text(
         data,
@@ -111,4 +159,70 @@ class OhosText extends StatelessWidget {
       style: base ?? TextStyle(fontSize: 16, color: theme.textPrimaryColor),
     );
   }
+}
+
+class _Marquee extends StatefulWidget {
+  const _Marquee({
+    super.key,
+    required this.child,
+    required this.distance,
+    required this.duration,
+    required this.rtl,
+  });
+  final Widget child;
+  final double distance;
+  final Duration duration;
+  final bool rtl;
+  @override
+  State<_Marquee> createState() => _MarqueeState();
+}
+
+class _MarqueeState extends State<_Marquee>
+    with SingleTickerProviderStateMixin {
+  late final _movement = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  )..repeat(reverse: true);
+  @override
+  void dispose() {
+    _movement.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _movement,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      clipBehavior: Clip.none,
+      child: widget.child,
+    ),
+    builder: (context, child) {
+      final x = widget.distance * ((_movement.value - .1) / .8).clamp(0.0, 1.0);
+      final left = widget.rtl ? widget.distance - x : x;
+      return ClipRect(
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (r) {
+            // 设计规范「超长文本」的 16vp 渐隐带。到达首尾时让该端完整可见。
+            final fraction = (16 / r.width).clamp(0.0, .5);
+            return LinearGradient(
+              colors: [
+                left > 0 ? Colors.transparent : Colors.white,
+                Colors.white,
+                Colors.white,
+                left < widget.distance ? Colors.transparent : Colors.white,
+              ],
+              stops: [0, fraction, 1 - fraction, 1],
+            ).createShader(r);
+          },
+          child: Transform.translate(
+            offset: Offset(widget.rtl ? x : -x, 0),
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
 }

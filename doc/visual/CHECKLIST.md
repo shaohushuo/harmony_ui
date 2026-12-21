@@ -387,8 +387,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/text-0000001956975261) · [图 03](../reference/design/img/text_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-text) · [示例 L2117](../reference/api/ts-basic-components-text.md#L2117) · [`OhosText`](../../lib/src/widgets/ohos_text.dart#L50)
 
 - **对照**　图 03 有多级标题和段落，本例为两行正文，未覆盖完整排版。
-- **本轮**　保留现有字体层级与截断。
-- **待办**　缺跑马灯、渐隐截断及复杂富文本组合。
+- **本轮**　保留现有字体层级与截断。 P2 · 按设计文档的 16vp 渐隐带及 Text 对齐示例补 marquee。仅溢出启动，首尾停留，减少动画或墨屏时支持手动横滑。
+- **待办**　复杂富文本、混合方向和屏幕阅读器逐字行为仍需验证。
 - **验收**　先加中英混排、超长单词、放大字号对照，跑马灯只在溢出时启动，禁动画可读全文。
 
 [浅色](current/light/text.png) · [深色](current/dark/text.png) · [墨屏](current/ink/text.png)
