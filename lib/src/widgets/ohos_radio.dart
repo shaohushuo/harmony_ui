@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
@@ -131,8 +132,11 @@ class OhosRadio extends StatelessWidget {
 
     return Semantics(
       checked: value,
+      inMutuallyExclusiveGroup: true,
       enabled: enabled,
       child: OhosInteractionRegion(
+        focusPadding: 3,
+        pressFeedback: true,
         enabled: enabled,
         onActivate: enabled && !value ? () => onChanged!(true) : null,
         borderRadius: BorderRadius.circular(size / 2),
@@ -194,5 +198,54 @@ class OhosRadio extends StatelessWidget {
       case OhosRadioIndicator.custom:
         return Builder(builder: indicatorBuilder!);
     }
+  }
+}
+
+/// 为同组的受控单选框添加方向键选择，按子树顺序循环且跳过禁用项。
+/// 父组件在 onChanged 中维护互斥的选中值。嵌套组不参与外层遍历。
+class OhosRadioGroup extends StatelessWidget {
+  const OhosRadioGroup({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (group, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        final key = event.logicalKey;
+        final delta = key == LogicalKeyboardKey.arrowDown
+            ? 1
+            : key == LogicalKeyboardKey.arrowUp
+            ? -1
+            : key == LogicalKeyboardKey.arrowRight
+            ? (rtl ? -1 : 1)
+            : key == LogicalKeyboardKey.arrowLeft
+            ? (rtl ? 1 : -1)
+            : 0;
+        if (delta == 0) return KeyEventResult.ignored;
+        final entries = <FocusNode, OhosRadio>{};
+        for (final node in group.traversalDescendants) {
+          final c = node.context;
+          if (c == null ||
+              c.findAncestorWidgetOfExactType<OhosRadioGroup>() != this) {
+            continue;
+          }
+          final radio = c.findAncestorWidgetOfExactType<OhosRadio>();
+          if (radio != null && radio.onChanged != null) entries[node] = radio;
+        }
+        final index = entries.keys.toList().indexWhere(
+          (n) => n == FocusManager.instance.primaryFocus,
+        );
+        if (index < 0) return KeyEventResult.ignored;
+        final next = entries.keys.elementAt((index + delta) % entries.length);
+        next.requestFocus();
+        final target = entries[next]!;
+        if (!target.value) target.onChanged!(true);
+        return KeyEventResult.handled;
+      },
+      child: child,
+    );
   }
 }

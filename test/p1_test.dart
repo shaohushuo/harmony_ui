@@ -51,4 +51,42 @@ void main() {
     expect(t.widget<AnimatedOpacity>(feedback).opacity, 0);
     expect(calls, hasLength(2));
   });
+
+  testWidgets('方向键只在组内选择可用项，选中后空格不重复提交', (t) async {
+    int choice = 0;
+    final calls = <int>[];
+    await t.pumpWidget(
+      host(
+        StatefulBuilder(
+          builder: (c, set) => OhosRadioGroup(
+            child: Row(
+              children: [
+                for (int i = 0; i < 4; i++)
+                  OhosRadio(
+                    value: choice == i,
+                    onChanged: i == 1
+                        ? null
+                        : (_) {
+                            calls.add(i);
+                            set(() => choice = i);
+                          },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final key in [
+      LogicalKeyboardKey.tab,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.space,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      await t.sendKeyEvent(key);
+      await t.pumpAndSettle();
+    }
+    expect(calls, [2, 3, 0]);
+  });
 }

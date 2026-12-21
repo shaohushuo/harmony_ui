@@ -118,11 +118,11 @@
 
 ### 单选框 · radio · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/radio-0000001929853288) · [图 02](../reference/design/img/radio_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-radio) · [示例 L284](../reference/api/ts-basic-components-radio.md#L284) · [`OhosRadio`](../../lib/src/widgets/ohos_radio.dart#L60)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/radio-0000001929853288) · [图 02](../reference/design/img/radio_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-radio) · [示例 L284](../reference/api/ts-basic-components-radio.md#L284) · [`OhosRadio`](../../lib/src/widgets/ohos_radio.dart#L61)
 
 - **对照**　图 02 禁用选中为淡色，原来只关回调，外观与启用相同。
-- **本轮**　底板、空心环和切换时长分别接入禁用和动效策略。
-- **待办**　缺焦点外环、按压反馈与方向键换项联动。
+- **本轮**　底板、空心环和切换时长分别接入禁用和动效策略。 P1 · 复用 3vp 外环与按压过渡，OhosRadioGroup 支持方向键循环、跳过禁用项和反向布局。
+- **待办**　自定义图形内部的独立焦点、52vp 外部触控区需业务布局配合。
 - **验收**　和勾选共享状态层。逐项验证三种内部标记，焦点移动不重复选中，禁用不可触发。
 
 [浅色](current/light/radio.png) · [深色](current/dark/radio.png) · [墨屏](current/ink/radio.png) · [改前 light](before/light/radio.png) · [改前 dark](before/dark/radio.png) · [改前 ink](before/ink/radio.png)
