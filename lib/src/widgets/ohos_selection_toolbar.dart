@@ -127,6 +127,7 @@ class OhosSelectionToolbar extends StatelessWidget {
     required BuildContext context,
     required EditableTextState editableTextState,
     List<OhosSelectionMenuItem> items = const <OhosSelectionMenuItem>[],
+    bool showLabels = false,
     bool showCut = true,
     bool showCopy = true,
     bool showPaste = true,
@@ -146,7 +147,7 @@ class OhosSelectionToolbar extends StatelessWidget {
           editableTextState.contextMenuAnchors.secondaryAnchor ??
           editableTextState.contextMenuAnchors.primaryAnchor,
       children: <Widget>[
-        ..._actionButtons(context, theme, buttons),
+        ..._actionButtons(context, theme, buttons, showLabels),
         if (items.isNotEmpty) _moreButton(context, editableTextState, items),
       ],
     );
@@ -159,6 +160,7 @@ class OhosSelectionToolbar extends StatelessWidget {
     required Offset anchorAbove,
     required Offset anchorBelow,
     required List<OhosSelectionMenuItem> items,
+    bool showLabels = false,
   }) {
     return OhosSelectionToolbar._(
       anchorAbove: anchorAbove,
@@ -167,7 +169,7 @@ class OhosSelectionToolbar extends StatelessWidget {
         for (final OhosSelectionMenuItem item in items)
           _IconActionButton(
             label: item.label,
-            icon: item.icon,
+            icon: showLabels ? null : item.icon,
             onTap: item.onSelected,
           ),
       ],
@@ -224,12 +226,13 @@ class OhosSelectionToolbar extends StatelessWidget {
     BuildContext context,
     OhosThemeData theme,
     List<ContextMenuButtonItem> buttons,
+    bool showLabels,
   ) {
     return <Widget>[
       for (final ContextMenuButtonItem button in buttons)
         _IconActionButton(
           label: _labelFor(button.type),
-          icon: _iconFor(button.type),
+          icon: showLabels ? null : _iconFor(button.type),
           onTap: button.onPressed,
         ),
     ];
@@ -246,6 +249,8 @@ class OhosSelectionToolbar extends StatelessWidget {
       onTap: () {
         // 收起系统菜单再弹自己的二级菜单：两个菜单同时浮着时，二级菜单会
         // 被系统菜单的入场动画盖住一半。
+        final position = _menuRect(context, editableTextState);
+        final selection = editableTextState.textEditingValue.selection;
         editableTextState.hideToolbar();
         showOhosMenu<OhosSelectionMenuItem>(
           context: context,
@@ -258,9 +263,15 @@ class OhosSelectionToolbar extends StatelessWidget {
                 enabled: item.onSelected != null,
               ),
           ],
-          position: _menuRect(context, editableTextState),
+          position: position,
         ).then((OhosSelectionMenuItem? picked) {
-          picked?.onSelected?.call();
+          if (picked != null) {
+            picked.onSelected?.call();
+          } else if (editableTextState.mounted &&
+              editableTextState.widget.focusNode.hasFocus &&
+              editableTextState.textEditingValue.selection == selection) {
+            editableTextState.showToolbar();
+          }
         });
       },
     );
@@ -271,8 +282,15 @@ class OhosSelectionToolbar extends StatelessWidget {
     BuildContext context,
     EditableTextState editableTextState,
   ) {
-    final Offset anchor = editableTextState.contextMenuAnchors.primaryAnchor;
-    final Size screen = MediaQuery.sizeOf(context);
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final anchor = overlay.globalToLocal(
+      editableTextState.contextMenuAnchors.primaryAnchor,
+    );
+    final screen = overlay.size;
+    if (screen.shortestSide < 16) {
+      return const RelativeRect.fromLTRB(0, 0, 0, 0);
+    }
     return RelativeRect.fromLTRB(
       anchor.dx.clamp(8, screen.width - 8),
       // 与一级菜单同向：先往上排，顶部空间不够再由 `showMenu` 自行翻下去。
@@ -434,25 +452,49 @@ class _IconActionButtonState extends State<_IconActionButton> {
       semanticLabel: widget.label,
       borderRadius: BorderRadius.circular(OhosGeometry.radiusSmall),
       pressedColor: theme.policy.tint(theme.textPrimaryColor, 0.06),
-      child: SizedBox(
-        width: _size,
-        height: _size,
-        child: Center(
-          child: IconTheme(
-            data: IconThemeData(
-              size: 24,
-              color: enabled
-                  ? theme.textPrimaryColor
-                  : theme.policy.disabledFill(theme.textPrimaryColor),
+      child: widget.icon == null
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: _size,
+                minHeight: _size,
+                maxWidth: 152,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      inherit: false,
+                      fontSize: 14,
+                      fontFamily: theme.typography.bodyMedium?.fontFamily,
+                      color: enabled
+                          ? theme.textPrimaryColor
+                          : theme.textTertiaryColor,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : SizedBox(
+              width: _size,
+              height: _size,
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(
+                    size: 24,
+                    color: enabled
+                        ? theme.textPrimaryColor
+                        : theme.policy.disabledFill(theme.textPrimaryColor),
+                  ),
+                  child: Icon(widget.icon),
+                ),
+              ),
             ),
-            // 没有图标时给一个同尺寸空盒：`IconTheme.child` 不接受 null，
-            // 而这类只画图标的按钮必须保持 40×40 的命中区。
-            child: widget.icon == null
-                ? const SizedBox(width: 24, height: 24)
-                : Icon(widget.icon),
-          ),
-        ),
-      ),
     );
   }
 }

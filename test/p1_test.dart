@@ -375,4 +375,28 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('已保存'), findsNothing);
   });
+
+  testWidgets('选择菜单可显示文字并触发扩展命令', (t) async {
+    int count = 0;
+    await t.pumpWidget(
+      host(
+        OhosSelectionToolbar.anchored(
+          showLabels: true,
+          anchorAbove: const Offset(140, 240),
+          anchorBelow: const Offset(140, 280),
+          items: [
+            OhosSelectionMenuItem(
+              id: 'translate',
+              label: '翻译',
+              icon: Icons.translate,
+              onSelected: () => count++,
+            ),
+          ],
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('翻译'));
+    expect(count, 1);
+  });
 }

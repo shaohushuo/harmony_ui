@@ -187,8 +187,8 @@
 [设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textselection-0000001956842049) · [图 03](../reference/design/img/textselection_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-selectionmenu) · [示例 L387](../reference/api/ohos-arkui-advanced-SelectionMenu.md#L387) · [`OhosSelectionToolbar`](../../lib/src/widgets/ohos_selection_toolbar.dart#L114) · [selectionmenu.ets](../reference/source/selectionmenu.ets)
 
 - **对照**　图 03 文本操作与更多入口并存，样本为自定义图标组，锚点上方显示。
-- **本轮**　固定锚点并验证工具条边界。
-- **待办**　未完整复现系统扩展项与富文本菜单切换，系统翻译等依赖平台。
+- **本轮**　固定锚点并验证工具条边界。 P1 · 图 03 文字样式可用 showLabels 开启，无图标时自动显示标签。二级菜单使用局部坐标，取消且选区未变时恢复原工具条。
+- **待办**　富文本编辑器及系统翻译、分享服务依赖外部扩展。
 - **验收**　复拍真实 TextField 长按、多行选择和拖柄，确认溢出菜单返回、键盘避让和复制结果。
 
 [浅色](current/light/textselection.png) · [深色](current/dark/textselection.png) · [墨屏](current/ink/textselection.png)
