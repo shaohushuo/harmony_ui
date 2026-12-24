@@ -261,3 +261,7 @@ harmony_ui/
 ## 开源协议
 
 [MIT](./LICENSE)
+
+## 鸿蒙兼容性
+
+示例应用最低兼容版本为 **API 26**，依据是 [example/ohos/build-profile.json5](example/ohos/build-profile.json5) 中的 `compatibleSdkVersion`。
