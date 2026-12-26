@@ -1,3 +1,13 @@
+## 0.6.5
+
+Release date: 2026-12-26
+
+- 新增 `OhosMotionScope`、`OhosPageRoute` 和动效组件，支持页面转场、共享元素与容器、弹簧回弹、手势过渡及列表重排。墨水屏和系统减动偏好可减少装饰动画。[接入指南](doc/harmony-design/MOTION.md)
+- 鸿蒙手机与 PC 自动应用各自的控件规则，可通过 `OhosDeviceScope` 逐窗覆盖。新增 `OhosAdaptivePanes` 和 `OhosFoldLayout`，随窗口变化调整主从栏与弹层位置，并通过随库发布的鸿蒙插件补充折叠信号。[设备适配](doc/harmony-design/IMPLEMENTATION.md) · [折叠屏接入](doc/harmony-design/FOLD.md)
+- 智慧屏支持远距排版、安全区和遥控器焦点导航。智能座舱可由宿主通过 `OhosCockpitScope` 提供车况、屏位和操作许可。[智慧屏](doc/harmony-design/VISION.md) · [智能座舱](doc/harmony-design/COCKPIT.md)
+- 体验馆加入动效目录与多设备桌面，覆盖手机、折叠屏、平板、电脑、智慧屏和车机布局。[在线体验](https://harmonyui.shaohushuo.com/lab.html)
+- 为标题栏普通模糊和渐变模糊补充回归测试，验证滚动时色罩位于标题下方，操作按钮和自动返回键仍可点击。[Issue #7](https://github.com/shaohushuo/harmony_ui/issues/7)
+
 ## 0.6.4
 
 Release date: 2026-12-26
