@@ -5,6 +5,8 @@ import '../material_compat.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 import 'ohos_press_shadow.dart';
 
@@ -143,7 +145,8 @@ class OhosButton extends StatelessWidget {
   /// Emphasis level of the button.
   final OhosButtonStyle style;
 
-  /// Shape of the button.
+  /// Shape of the button. With a PC profile, a regular rounded button
+  /// defaults to a 40vp height and 8vp corners.
   ///
   /// [OhosButtonShape.circle] 是**单元素**形态：只取 [icon]（没有 icon 时取
   /// [child]），宽高都钉成直径，并忽略 [padding] 与 [minSize] 的宽度部分 ——
@@ -192,11 +195,23 @@ class OhosButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     // 几何推导：显式 minSize/padding 优先，否则按 controlSize 的官方令牌值。
-    final Size effectiveMinSize = minSize ?? Size(48, controlSize.height);
+    // Shared Sketch kit, Controls/Button/PC, rectangular regular button.
+    // Preserve the caller's shape, explicit sizes and compact preset.
+    final desktopButton =
+        shape != OhosButtonShape.circle &&
+        controlSize == OhosButtonSize.normal &&
+        OhosDeviceScope.deviceOf(context) == OhosDeviceType.pc;
+    final vision = OhosDeviceScope.usesLargeTargetsOf(context);
+    final target = vision && controlSize == OhosButtonSize.normal
+        ? OhosDeviceScope.minimumTargetSizeOf(context)
+        : null;
+    final Size effectiveMinSize =
+        minSize ??
+        Size(target ?? 48, target ?? (desktopButton ? 40 : controlSize.height));
     final EdgeInsetsGeometry effectivePadding =
         padding ??
         EdgeInsets.symmetric(horizontal: controlSize.horizontalPadding);
-    final double effectiveCorner = controlSize.cornerRadius;
+    final double effectiveCorner = desktopButton ? 8 : controlSize.cornerRadius;
     // circle 形态：直径取按钮高度，强制宽高相等，否则只画 height/2 圆角得到的是
     // 「两端半圆的药丸」（纯图标时实测 52×36），不是正圆。`maxWidth` 在这里是
     // 直径上限（圆没有「变宽不变高」的形态），传更小的值就整体缩小。
@@ -297,7 +312,9 @@ class OhosButton extends StatelessWidget {
                 .copyWith(
                   // 字号跟随 controlSize：NORMAL 16 / SMALL 12（官方
                   // button_font_size / small_button_font_size）。
-                  fontSize: controlSize.fontSize,
+                  fontSize: vision
+                      ? (target == null ? 16 : 20)
+                      : controlSize.fontSize,
                   color: foreground,
                   // 两个分支都显式写 `decoration`：`DefaultTextStyle.merge`
                   // 只覆盖非 null 字段，写 null 等于把祖先的 decoration

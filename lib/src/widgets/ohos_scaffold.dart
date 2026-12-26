@@ -1,7 +1,14 @@
 import '../material_compat.dart';
 
 import '../theme/ohos_theme.dart';
+import 'fold_source.dart';
+import 'cockpit_layout.dart';
+import 'ohos_device_scope.dart';
+import 'ohos_navigation_bar.dart';
+import 'ohos_fold_layout.dart';
+import 'vision_navigation.dart';
 import 'ohos_app_bar.dart';
+import 'ohos_adaptive_panes.dart';
 
 /// The page-level layout container of `ohos_ui`, the counterpart of Flutter's
 /// [Scaffold].
@@ -61,11 +68,17 @@ class OhosScaffold extends StatelessWidget {
     // Built on a real [Scaffold] so `ScaffoldMessenger`-based overlays
     // (e.g. SnackBar shown through [showOhosSnackBar]) have a host to
     // present in, and drawers are wired up.
-    return Scaffold(
+    Widget frame(
+      BuildContext context, {
+      bool rail = false,
+      bool right = false,
+    }) => Scaffold(
       backgroundColor: background,
       body: Stack(
         children: <Widget>[
           Positioned.fill(
+            left: rail && !right ? 104 : 0,
+            right: rail && right ? 104 : 0,
             child: Column(
               children: <Widget>[
                 // 顶部内边距分两种情况，横向（横屏刘海 / 挖孔）两种都得让：
@@ -110,14 +123,25 @@ class OhosScaffold extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (bottomNavigationBar != null)
+                if (bottomNavigationBar != null && !rail)
                   SafeArea(top: false, child: bottomNavigationBar!),
               ],
             ),
           ),
+          if (rail)
+            Positioned(
+              top: 0,
+              bottom: 0,
+              left: right ? null : 0,
+              right: right ? 0 : null,
+              width: 104,
+              child: CockpitRail(child: bottomNavigationBar!),
+            ),
           if (floatingActionButton != null)
             Align(
-              alignment: Alignment.bottomRight,
+              alignment: rail && right
+                  ? Alignment.bottomLeft
+                  : Alignment.bottomRight,
               child: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -129,6 +153,31 @@ class OhosScaffold extends StatelessWidget {
       ),
       drawer: drawer,
       endDrawer: endDrawer,
+    );
+    final car = OhosCockpitScope.maybeOf(context);
+    final page = car == null || bottomNavigationBar is! OhosNavigationBar
+        ? Builder(builder: frame)
+        : LayoutBuilder(
+            builder: (context, box) => frame(
+              context,
+              rail: box.maxWidth >= 840 && box.maxHeight >= 360,
+              right: car.rightHandDrive,
+            ),
+          );
+    final ownsPanes =
+        body is OhosAdaptivePanes &&
+        appBar == null &&
+        bottomNavigationBar == null &&
+        floatingActionButton == null &&
+        drawer == null &&
+        endDrawer == null;
+    return ColoredBox(
+      color: background,
+      child: VisionPage(
+        child: ownsPanes
+            ? FoldSource(child: page)
+            : OhosFoldLayout(child: page),
+      ),
     );
   }
 }

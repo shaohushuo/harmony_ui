@@ -1,4 +1,5 @@
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_chip_metrics.dart';
 import '../theme/ohos_contrast.dart';
@@ -6,6 +7,9 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 
 /// A HarmonyOS filter chip used for tags and multi-select filters, the
@@ -169,7 +173,11 @@ class OhosChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
-    final OhosChipMetrics metrics = OhosChipMetrics.of(size);
+    final pc = isOhosPc(context);
+    final tv = OhosDeviceScope.usesLargeTargetsOf(context);
+    final OhosChipMetrics metrics = OhosChipMetrics.of(
+      pc ? OhosChipSize.small : size,
+    );
     final bool enabled = onPressed != null || onExpansionChanged != null;
     final OhosVisualPolicy policy = theme.policy;
     // 12% 的选中底活不过 16 级灰阶：策略会把它判成透明，这时改走
@@ -229,9 +237,17 @@ class OhosChip extends StatelessWidget {
     // = 500`（资源表 float_sys.json 真值）。老实现两档都是 400，
     // 「选中」只剩颜色一条线索 —— 墨屏上颜色失效后就看不出选中了。
     final FontWeight weight = selected ? FontWeight.w500 : FontWeight.w400;
-    final double fontSize = labelFontSize ?? metrics.fontSize;
-    final BorderRadius radius = BorderRadius.circular(metrics.radius);
-    return DecoratedBox(
+    final double fontSize =
+        labelFontSize ??
+        (pc
+            ? 12
+            : tv
+            ? 18
+            : metrics.fontSize);
+    final BorderRadius radius = BorderRadius.circular(
+      controlRadius(context, metrics.radius),
+    );
+    final chip = DecoratedBox(
       // 原来这块底色由 `Material(color: bg)` 提供。芯片是可点控件，而 Material
       // 会顺手带上水波纹 —— 那是从触点扩散的圆形高光，在胶囊形状上按下去会
       // 露出一圈与圆角对不上的弧边。底色改用 `DecoratedBox` 自己画，按压反馈
@@ -252,7 +268,7 @@ class OhosChip extends StatelessWidget {
             // 高度由令牌钉死（36 / 28），不靠 padding + 字阶撑出来：
             // 原来用 `vertical: 7` 配 14fp×1.4 行高只有 33.6，比官方矮 2.4，
             // 而且字阶一改高度就跟着漂。
-            height: metrics.height,
+            height: tv && size != OhosChipSize.small ? 48 : metrics.height,
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: metrics.horizontalPadding,
@@ -266,7 +282,7 @@ class OhosChip extends StatelessWidget {
                     IconTheme.merge(
                       data: IconThemeData(
                         color: iconFg,
-                        size: metrics.iconSize,
+                        size: tv ? 22 : metrics.iconSize,
                       ),
                       child: leading,
                     ),
@@ -305,7 +321,7 @@ class OhosChip extends StatelessWidget {
                     IconTheme.merge(
                       data: IconThemeData(
                         color: iconFg,
-                        size: metrics.iconSize,
+                        size: tv ? 22 : metrics.iconSize,
                       ),
                       child: trailing,
                     ),
@@ -326,7 +342,7 @@ class OhosChip extends StatelessWidget {
                       child: IconTheme.merge(
                         data: IconThemeData(
                           color: iconFg,
-                          size: metrics.iconSize,
+                          size: tv ? 22 : metrics.iconSize,
                         ),
                         child: const Icon(Icons.close_rounded),
                       ),
@@ -338,6 +354,16 @@ class OhosChip extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!enabled || !allowClose || onClose == null || trailing != null) {
+      return chip;
+    }
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.delete, includeRepeats: false):
+            onClose!,
+      },
+      child: chip,
     );
   }
 }

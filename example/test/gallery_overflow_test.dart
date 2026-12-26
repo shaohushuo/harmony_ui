@@ -2,6 +2,7 @@ import 'package:ohos_ui_example/src/material_compat.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
+import 'package:ohos_ui_example/main.dart';
 import 'package:ohos_ui_example/pages/action_page.dart';
 import 'package:ohos_ui_example/pages/app_bar_title_page.dart';
 import 'package:ohos_ui_example/pages/classic_pages.dart';
@@ -11,6 +12,7 @@ import 'package:ohos_ui_example/pages/icons_page.dart';
 import 'package:ohos_ui_example/pages/input_page.dart';
 import 'package:ohos_ui_example/pages/kit_page.dart';
 import 'package:ohos_ui_example/pages/layout_page.dart';
+import 'package:ohos_ui_example/pages/motion_page.dart';
 import 'package:ohos_ui_example/pages/navigation_page.dart';
 import 'package:ohos_ui_example/pages/selection_page.dart';
 
@@ -59,6 +61,8 @@ void main() {
     'input': const InputPage(),
     'kit': const KitPage(),
     'layout': const LayoutPage(),
+    'gallery': const GalleryMenu(embedded: true),
+    'motion': const MotionPage(),
     'navigation': const NavigationPage(),
     'selection': const SelectionPage(),
   };

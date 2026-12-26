@@ -61,7 +61,7 @@ class _PressLightState extends State<PressLight>
   }
 
   void _move(PointerMoveEvent event) {
-    if (event.pointer != _pointer) return;
+    if (!mounted || event.pointer != _pointer) return;
     if (!(Offset.zero & context.size!).contains(event.localPosition)) {
       _end(event);
       return;
@@ -70,7 +70,7 @@ class _PressLightState extends State<PressLight>
   }
 
   void _end(PointerEvent event) {
-    if (event.pointer != _pointer) return;
+    if (!mounted || event.pointer != _pointer) return;
     _pointer = null;
     // 同一帧完成的快点也要有反馈，取消手势则从当前强度直接回落。
     if (event is PointerUpEvent && _strength.value < .5) {

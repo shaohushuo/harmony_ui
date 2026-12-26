@@ -1,6 +1,10 @@
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_divider.dart';
 import 'ohos_press_feedback.dart';
 
@@ -64,6 +68,9 @@ class OhosListTile extends StatelessWidget {
     this.divider,
     this.density = OhosListTileDensity.regular,
     this.padding,
+    this.focusNode,
+    this.onContextMenu,
+    this.onDoubleTap,
   });
 
   /// Leading widget (icon or avatar).
@@ -83,6 +90,17 @@ class OhosListTile extends StatelessWidget {
 
   /// 长按可用当前行作为 showOhosMenu 的锚点，短按不会同时触发。
   final VoidCallback? onLongPress;
+
+  /// Optional caller-owned focus for keyboard navigation and menu return.
+  final FocusNode? focusNode;
+
+  /// Secondary click supplies a global position. Shift+F10, the menu key
+  /// and (unless overridden) long press use the row as anchor and pass null.
+  final ValueChanged<Offset?>? onContextMenu;
+
+  /// Optional separate open action. When supplied, a single tap waits for
+  /// the double-tap timeout. Leave unset for immediate activation.
+  final VoidCallback? onDoubleTap;
 
   /// 分组卡片中按压层的圆角，不改变行内容尺寸。
   final double pressRadius;
@@ -112,9 +130,19 @@ class OhosListTile extends StatelessWidget {
     final Color titleColor = selected
         ? theme.highlightColor
         : theme.textPrimaryColor;
-    final bool compact = density == OhosListTileDensity.compact;
-    final double titleSize = compact ? 14 : 16;
-    final double subtitleSize = compact ? 12 : 14;
+    final bool compact =
+        density == OhosListTileDensity.compact || isOhosPc(context);
+    final vision = OhosDeviceScope.usesLargeTargetsOf(context);
+    final double titleSize = vision
+        ? 20
+        : compact
+        ? 14
+        : 16;
+    final double subtitleSize = vision
+        ? 16
+        : compact
+        ? 12
+        : 14;
     final Widget content = Padding(
       padding:
           padding ??
@@ -173,19 +201,49 @@ class OhosListTile extends StatelessWidget {
     final bool drawDivider =
         divider ?? OhosListDividerScope.maybeOf(context) ?? true;
 
+    final menu = onContextMenu;
+    Widget row = content;
+    if (onTap != null || onLongPress != null || menu != null) {
+      row = OhosPressFeedback(
+        focusNode: focusNode,
+        onTap: onTap,
+        onLongPress: onLongPress ?? (menu == null ? null : () => menu(null)),
+        borderRadius: BorderRadius.circular(pressRadius),
+        child: content,
+      );
+    }
+    if (menu != null || onDoubleTap != null) {
+      row = GestureDetector(
+        onSecondaryTapUp: menu == null
+            ? null
+            : (event) => menu(event.globalPosition),
+        onDoubleTap: onDoubleTap,
+        child: row,
+      );
+    }
+    if (menu != null) {
+      row = CallbackShortcuts(
+        bindings: {
+          const SingleActivator(
+            LogicalKeyboardKey.f10,
+            shift: true,
+            includeRepeats: false,
+          ): () =>
+              menu(null),
+          const SingleActivator(
+            LogicalKeyboardKey.contextMenu,
+            includeRepeats: false,
+          ): () =>
+              menu(null),
+        },
+        child: row,
+      );
+    }
+
     final Widget column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (onTap == null && onLongPress == null)
-          content
-        else
-          // 列表行的按压态是「整行换一档底色」，不是从触点扩散的水波纹。
-          OhosPressFeedback(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            borderRadius: BorderRadius.circular(pressRadius),
-            child: content,
-          ),
+        row,
         if (drawDivider) OhosDivider(indent: dividerIndent, endIndent: 16),
       ],
     );

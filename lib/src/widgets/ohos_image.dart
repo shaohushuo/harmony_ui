@@ -1,5 +1,6 @@
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_theme.dart';
 
 /// 图片填充效果，对应 ArkUI 的 `ImageFit`。
@@ -244,10 +245,17 @@ class _OhosImageState extends State<OhosImage> {
   bool _failed = false;
   String? _errorMessage;
 
+  bool _restricted = false;
   @override
-  void initState() {
-    super.initState();
-    _resolve();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _restricted = restrictedCockpit(context);
+    if (_restricted) {
+      _detach();
+      _info = null;
+    } else if (_stream == null) {
+      _resolve();
+    }
   }
 
   @override
@@ -258,7 +266,7 @@ class _OhosImageState extends State<OhosImage> {
       _failed = false;
       _errorMessage = null;
       _info = null;
-      _resolve();
+      if (!_restricted) _resolve();
     }
   }
 
@@ -419,6 +427,9 @@ class _OhosImageState extends State<OhosImage> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     return Container(
       width: widget.width,

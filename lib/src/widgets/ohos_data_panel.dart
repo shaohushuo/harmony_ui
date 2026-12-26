@@ -4,6 +4,7 @@ import '../material_compat.dart';
 
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
+
 import 'ohos_arc.dart';
 
 /// How an [OhosDataPanel] lays out its data proportions.
@@ -282,25 +283,28 @@ class OhosDataPanel extends StatelessWidget {
         theme.policy.allowsShadow &&
         ohosMotion(context, const Duration(milliseconds: 400)) > Duration.zero;
 
-    final Widget chart = CustomPaint(
-      painter: _OhosDataPanelPainter(
-        values: data,
-        max: effectiveMax,
-        type: type,
-        strokeWidth: strokeWidth,
-        trackColor: track,
-        colors: palette,
-        // 投影默认取「分段色」的副本。它必须跟着分段色一起过 policy ——
-        // 上面把 `colors` 量化了、这里仍用未处理的副本的话，墨屏上会看到
-        // 「灰环 + 一圈彩色投影」，比不量化还怪（而且投影是 `saveLayer` 模糊
-        // 出来的大块，像素判据里它比环本身更显眼）。
-        shadow: _quantizedShadow(trackShadow, theme),
-        showsShadow: !closeEffect && theme.policy.allowsShadow,
-        outlines: theme.usesOutlines,
-        outlineColor: theme.outlineColor,
-        outlineWidth: theme.outlineWidth,
+    final Widget chart = Semantics(
+      value: '${data.join("、")} / $effectiveMax',
+      child: CustomPaint(
+        painter: _OhosDataPanelPainter(
+          values: data,
+          max: effectiveMax,
+          type: type,
+          strokeWidth: strokeWidth,
+          trackColor: track,
+          colors: palette,
+          // 投影默认取「分段色」的副本。它必须跟着分段色一起过 policy ——
+          // 上面把 `colors` 量化了、这里仍用未处理的副本的话，墨屏上会看到
+          // 「灰环 + 一圈彩色投影」，比不量化还怪（而且投影是 `saveLayer` 模糊
+          // 出来的大块，像素判据里它比环本身更显眼）。
+          shadow: _quantizedShadow(trackShadow, theme),
+          showsShadow: !closeEffect && theme.policy.allowsShadow,
+          outlines: theme.usesOutlines,
+          outlineColor: theme.outlineColor,
+          outlineWidth: theme.outlineWidth,
+        ),
+        child: child == null ? null : Center(child: child),
       ),
-      child: child == null ? null : Center(child: child),
     );
 
     if (!animate) {

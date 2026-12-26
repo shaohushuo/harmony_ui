@@ -2,14 +2,19 @@ import 'dart:async';
 
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
-import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
-import 'ohos_press_feedback.dart';
+import 'fold_source.dart';
+
+import 'ohos_device_scope.dart';
 import 'ohos_loading_indicator.dart';
+import 'ohos_press_feedback.dart';
 import 'ohos_radio.dart';
 import 'ohos_responsive.dart';
+import 'vision_navigation.dart';
 
 /// `CustomDialogControllerOptions` 里与本组件相关、且能追到明文默认值的几何。
 ///
@@ -320,8 +325,11 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
 
   /// 解析出最终宽度与高度：先算上限（400 / 0.9×可用高），再让显式值与栅格
   /// 优先级覆盖，最后统一夹回上限。
-  ({double maxWidth, double maxHeight}) _bounds(BuildContext context) {
-    final Size screen = MediaQuery.sizeOf(context);
+  ({double maxWidth, double maxHeight}) _bounds(
+    BuildContext context,
+    Size? available,
+  ) {
+    final Size screen = available ?? MediaQuery.sizeOf(context);
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     // 扣掉安全区再乘 0.9 —— 官方明写「0.9 *（窗口高度 - 安全区域）」。
     final double usableHeight = screen.height - safe.top - safe.bottom;
@@ -333,22 +341,29 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
         safe.left -
         safe.right -
         OhosDialogMetrics.sideMargin * 2;
+    if (OhosDeviceScope.isVisionOf(context)) {
+      // Respect both the safe page and the TV dialog limit (36% / 80%).
+      return (
+        maxWidth: usableWidth.clamp(0.0, screen.width * .35),
+        maxHeight: usableHeight.clamp(0.0, double.infinity) * .79,
+      );
+    }
     return (
-      maxWidth: OhosDialogMetrics.maxWidth < usableWidth
-          ? OhosDialogMetrics.maxWidth
-          : usableWidth,
-      maxHeight: usableHeight * OhosDialogMetrics.maxHeightFactor,
+      maxWidth: usableWidth.clamp(0.0, OhosDialogMetrics.maxWidth),
+      maxHeight:
+          usableHeight.clamp(0.0, double.infinity) *
+          OhosDialogMetrics.maxHeightFactor,
     );
   }
 
   /// 按 `gridCount` 与断点算出目标宽度；`null` 表示走默认（夹到 400）。
-  double? _gridWidth(BuildContext context) {
+  double? _gridWidth(BuildContext context, Size? available) {
     final int? requested = widget.gridCount;
     if (requested == null) {
       return null;
     }
     final OhosWindowSize window = OhosWindowSize.fromWidth(
-      MediaQuery.sizeOf(context).width,
+      (available ?? MediaQuery.sizeOf(context)).width,
     );
     // 官方「异常值按默认值处理，最大栅格数为系统最大栅格数」：超界与非法值
     // 都回落到默认路径，而不是夹到边界 —— 夹取会让 `gridCount: 999` 悄悄
@@ -364,16 +379,78 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) return const SizedBox.shrink();
+    final device = OhosDeviceScope.deviceOf(context);
+    if (!OhosDeviceScope.isAdaptiveOf(context)) return _dialog(context);
+    // showDialog can already have consumed SafeArea. Use the constraints
+    // left by that route and remove the keyboard just once for descendants.
+    return Padding(
+      padding: MediaQuery.viewInsetsOf(context),
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        removeTop: true,
+        removeLeft: true,
+        removeRight: true,
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => _dialog(
+              context,
+              device: device,
+              available: constraints.constrain(MediaQuery.sizeOf(context)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dialog(
+    BuildContext context, {
+    OhosDeviceType? device,
+    Size? available,
+  }) {
     final OhosThemeData theme = OhosTheme.of(context);
-    final ({double maxWidth, double maxHeight}) bounds = _bounds(context);
+    final bounds = _bounds(context, available);
+    final desktop = device == OhosDeviceType.pc;
+    final adaptive =
+        OhosDeviceScope.isAdaptiveOf(context) && !widget.customStyle;
+    final short = adaptive && bounds.maxHeight < 240;
+    // The PC Sketch kit's Container/Dialog/PC/BG has a 16vp corner.
+    const desktopRadius = 16.0;
     final BorderRadius radius = widget.customStyle
         ? BorderRadius.zero
-        : BorderRadius.circular(OhosDialogMetrics.borderRadius);
+        : BorderRadius.circular(
+            desktop ? desktopRadius : OhosDialogMetrics.borderRadius,
+          );
 
     // customStyle: true → 壳完全交出去：无圆角、背板透明、无描边、无内边距。
     final Color background = widget.customStyle
         ? Colors.transparent
         : theme.popupColor;
+
+    final body =
+        widget.contentWidget ??
+        (widget.content == null
+            ? null
+            : Text(
+                widget.content!,
+                textAlign: TextAlign.center,
+                style:
+                    (theme.typography.bodyMedium ??
+                            const TextStyle(fontSize: 15))
+                        .copyWith(color: theme.textSecondaryColor),
+              ));
+    // Legacy string-only dialogs keep their 12vp top gap even without a title.
+    final noTitleGap =
+        widget.title.isEmpty && (adaptive || widget.contentWidget != null);
+    final bodyPadding = EdgeInsets.only(
+      top: noTitleGap
+          ? 0
+          : short
+          ? 4
+          : 12,
+    );
 
     // 弹窗由 `showDialog` 挂在 Navigator 的 Overlay 上，**没有 `Material`
     // 祖先**。这种位置的文字会退到 `DefaultTextStyle.fallback` —— 那个常量
@@ -392,9 +469,14 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
       child: Padding(
         padding: widget.customStyle
             ? EdgeInsets.zero
+            : short
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 4)
             : const EdgeInsets.fromLTRB(24, 28, 24, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: adaptive
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
           children: <Widget>[
             // customStyle 把壳交出去时，标题可能由 contentWidget 自己画：
             // 传空字符串就不再渲染这行，避免在透明壳上留下一个没有底色的标题。
@@ -410,36 +492,18 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
                             ))
                         .copyWith(color: theme.textPrimaryColor),
               ),
-            if (widget.contentWidget != null)
-              // 表单 / 列表可能比弹窗剩余空间高（320vp 窄屏 + 1.3x 字号下几个
-              // 输入框就够）：Flexible + 滚动，宁可滚也不纵向溢出。标题为空时
-              // （customStyle 整块接管）不再凭空加顶部间距。
-              Flexible(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: widget.title.isNotEmpty ? 12 : 0,
-                  ),
-                  child: SingleChildScrollView(child: widget.contentWidget!),
-                ),
-              )
-            else if (widget.content != null)
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      widget.content!,
-                      textAlign: TextAlign.center,
-                      style:
-                          (theme.typography.bodyMedium ??
-                                  const TextStyle(fontSize: 15))
-                              .copyWith(color: theme.textSecondaryColor),
-                    ),
+            if (body != null)
+              if (adaptive)
+                Padding(padding: bodyPadding, child: body)
+              else
+                Flexible(
+                  child: Padding(
+                    padding: bodyPadding,
+                    child: SingleChildScrollView(child: body),
                   ),
                 ),
-              ),
             // 操作按钮整块交出去（actions 为空）时，不再留按钮前的 20vp 空白。
-            if (widget.actions.isNotEmpty) const SizedBox(height: 20),
+            if (widget.actions.isNotEmpty) SizedBox(height: short ? 4 : 20),
             if (widget.actions.isNotEmpty)
               _DialogActions(actions: widget.actions),
           ],
@@ -448,13 +512,31 @@ class _OhosAlertDialogState extends State<OhosAlertDialog> {
     );
 
     if (!widget.customStyle) {
-      final double? explicitWidth = widget.width ?? _gridWidth(context);
+      final double? explicitWidth =
+          widget.width ?? _gridWidth(context, available);
       final double width = explicitWidth == null
           ? bounds.maxWidth
           : explicitWidth.clamp(0.0, bounds.maxWidth);
       // 高度不夹到 maxHeight —— 只给上限，让内容自己决定有多高；内容再高由
       // 上面的 `Flexible` + 滚动消化。
       final double? height = widget.height;
+      if (adaptive) {
+        // UX 3.2.1.3. The safe height cap and explicit heights win.
+        final minimum = desktop && height == null
+            ? bounds.maxHeight.clamp(0.0, 240.0)
+            : 0.0;
+        // Let the whole form scroll in short windows. Keep one scroll tree
+        // across rotations so the active field never gets remounted.
+        final form = ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minimum),
+          // Editable controls require Material. Keep DefaultTextStyle inside
+          // it so the palette, decoration and typography stay explicit.
+          child: Material(type: MaterialType.transparency, child: surface),
+        );
+        surface = OhosDeviceScope.isVisionOf(context)
+            ? VisionDialogScroll(radius: radius, child: form)
+            : SingleChildScrollView(child: form);
+      }
 
       surface = ConstrainedBox(
         constraints: BoxConstraints(
@@ -535,6 +617,7 @@ class OhosDialogAction {
     required this.onPressed,
     this.danger = false,
     this.textStyle,
+    this.primary = false,
   });
 
   /// Visible label of the action.
@@ -545,6 +628,10 @@ class OhosDialogAction {
 
   /// When true the label is tinted with the danger color.
   final bool danger;
+
+  /// Prioritize this action on the physical driver side in the cockpit.
+  /// Without an explicit primary action caller order is preserved.
+  final bool primary;
 
   /// Optional label style override.
   final TextStyle? textStyle;
@@ -558,8 +645,15 @@ class _DialogActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = OhosTheme.of(context);
+    final car = OhosCockpitScope.maybeOf(context);
+    final ordered = car == null
+        ? actions
+        : [
+            ...actions.where((a) => a.primary),
+            ...actions.where((a) => !a.primary),
+          ];
     final buttons = [
-      for (final action in actions) _OhosDialogActionButton(action: action),
+      for (final action in ordered) _OhosDialogActionButton(action: action),
     ];
     return LayoutBuilder(
       builder: (context, bounds) {
@@ -584,6 +678,11 @@ class _DialogActions extends StatelessWidget {
           });
           if (fits) {
             return Row(
+              textDirection: car == null
+                  ? null
+                  : car.rightHandDrive
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
               spacing: 8,
               children: [for (final button in buttons) Expanded(child: button)],
             );
@@ -622,7 +721,9 @@ class _OhosDialogActionButton extends StatelessWidget {
       pressedColor: color.withValues(alpha: 0.08),
       child: Container(
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: BoxConstraints(
+          minHeight: OhosCockpitScope.maybeOf(context)?.targetExtent ?? 44,
+        ),
         alignment: Alignment.center,
         child: Text(
           action.label,
@@ -636,6 +737,9 @@ class _OhosDialogActionButton extends StatelessWidget {
 
 /// Builds and shows an [OhosAlertDialog], the `ohos_ui` counterpart of
 /// `showDialog` + `AlertDialog`.
+///
+/// On phones and PCs use the nearest Navigator to isolate windows.
+/// OhosOverlayScope also selects the nearest Navigator in a legacy window.
 ///
 /// 路由级弹层用 [RouteSettings] 的 `barrierColor` 承接 `maskColor` /
 /// `isModal`，因此这两项在这个入口上是**真的起作用**的（非模态时遮罩透明）。
@@ -658,18 +762,22 @@ Future<T?> showOhosDialog<T>({
   OhosDialogLifecycle lifecycle = const OhosDialogLifecycle(),
   void Function(OhosDismissDialogAction action)? onWillDismiss,
 }) {
+  if (blockedCockpitCommand(context)) return Future<T?>.value();
   // `onWillDismiss` 注册时，遮罩点击不能由路由直接吃掉 —— 否则回调还没判，
   // 弹窗已经被 pop 了。改为 `barrierDismissible: false`，点击由弹窗自己的
   // 遮罩层拦下并走 `_requestDismiss`。
   final bool routeBarrierDismissible =
       onWillDismiss == null && barrierDismissible;
 
-  final duration = ohosMotion(context, const Duration(milliseconds: 150));
   return showDialog<T>(
     context: context,
-    animationStyle: AnimationStyle(
-      duration: duration,
-      reverseDuration: duration,
+    anchorPoint: foldAnchor(context),
+    useRootNavigator: OhosOverlayScope.useRootOf(context),
+    animationStyle: OhosMotion.overlay(
+      context,
+      enter: OhosMotion.small,
+      exit: OhosMotion.small,
+      curve: OhosMotion.decelerate,
     ),
     barrierDismissible: routeBarrierDismissible,
     // 官方 maskColor 默认 20% 黑，Material 的 barrierColor 是 54% —— 差一倍
@@ -678,6 +786,7 @@ Future<T?> showOhosDialog<T>({
         ? (maskColor ?? OhosDialogMetrics.maskColor)
         : Colors.transparent,
     builder: (BuildContext dialogContext) {
+      if (revokeCockpitRoute(dialogContext)) return const SizedBox.shrink();
       return OhosAlertDialog(
         title: title,
         content: content,
@@ -705,7 +814,10 @@ Future<int?> showOhosSelectionDialog({
   String? cancelLabel,
 }) {
   assert(options.isNotEmpty);
-  final navigator = Navigator.of(context, rootNavigator: true);
+  final navigator = Navigator.of(
+    context,
+    rootNavigator: OhosOverlayScope.useRootOf(context),
+  );
   var closing = false;
   void close([int? result]) {
     if (closing || !navigator.mounted) return;

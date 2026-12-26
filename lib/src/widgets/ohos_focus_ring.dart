@@ -1,5 +1,18 @@
 import 'package:flutter/widgets.dart';
 
+import '../theme/ohos_theme.dart';
+
+/// Opted-in outline themes need a solid keyboard indicator even when
+/// translucent interaction overlays are disabled.
+Color ohosFocusColor(OhosThemeData theme, Color? override, bool adaptive) {
+  if (override != null) return override;
+  final color = theme.interactiveFocusColor ?? const Color(0x00000000);
+  if (adaptive && theme.usesOutlines && color.a == 0) {
+    return theme.policy.line(theme.textPrimaryColor, 1);
+  }
+  return color;
+}
+
 /// 键盘聚焦光圈：外侧 2vp 主题聚焦色，内侧再垫一圈与页面同色的“隔离带”。
 ///
 /// 只画一圈蓝线在实心按钮上会消失 —— 浅色主题的 `interactiveFocusColor`

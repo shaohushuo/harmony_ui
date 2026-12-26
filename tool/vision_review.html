@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智慧屏 · Harmony UI 复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#152638;font:14px/1.55 system-ui,sans-serif}
+header,.row,nav button,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{background:#142237;color:#fff;padding:18px 3vw;letter-spacing:1px}header span{color:#d0def0}
+main{max-width:1560px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:3vw;margin:auto;padding:24px 3vw}
+aside{position:sticky;top:20px;align-self:start}nav{max-height:calc(100vh - 110px);overflow:auto;margin-top:12px}
+button,input,select{border:1px solid #d4deec;border-radius:10px;color:inherit;font:inherit;background:#fff;padding:8px 12px}
+button,select{cursor:pointer}nav button{border:0;background:transparent;width:100%;justify-content:start;text-align:left}
+nav span,code,p,figcaption{color:#51657d}nav span{font:12px monospace}input[type=search]{width:100%}
+button.active,button:hover{background:#deeaff;color:#004aa3}button.active{font-weight:650}h1,h3{margin:0;line-height:1.3}
+.row,.bar{flex-wrap:wrap}a{color:#0053b4;text-underline-offset:4px}.bar{margin:17px 0 12px;justify-content:start}
+#themes{display:flex;gap:5px;flex-wrap:wrap}.bar label{margin-left:auto}
+figure{border:1px solid #d4deec;border-radius:15px;overflow:hidden;background:white;margin:0}
+#frame{display:block;position:relative;margin:auto}#frame img{display:block;width:100%}#canvas{background:#e8edf4}
+#frame i{pointer-events:none;position:absolute;border:1px dashed #08a884;box-shadow:0 0 0 1px #021f3650}
+#frame i.mark{border:2px solid #ff8833;outline:1px solid #662b00}figcaption{padding:11px 16px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:12px 0}
+#tiles button{padding:6px;font-size:12px}#tiles img{object-fit:contain;display:block;height:74px;width:100%;margin-bottom:5px}
+details img{max-width:100%;max-height:56vh}summary{cursor:pointer}p{margin:8px 0 16px}
+@media(max-width:840px){main{display:block}aside{position:static}nav{display:flex;overflow:auto;margin-bottom:17px}nav button{white-space:nowrap}header span{display:none}.bar label{margin:0}}
+</style>
+<header><strong>HARMONY UI　/　智慧屏</strong><span>42 个控件　·　4 种主题　·　8 档窗口　·　1,344 张渲染图</span></header>
+<main><aside><input type="search" id="search" placeholder="搜索控件或 API" aria-label="搜索控件或 API"><nav></nav></aside>
+<section>
+<div class="row"><div><h1></h1><code></code></div><a id="link" target="_blank" rel="noopener">设计规范 ↗</a></div>
+<div class="bar"><div id="themes"></div><select id="size" aria-label="窗口尺寸"></select>
+<label id="guides"><input id="show" type="checkbox"> 安全区与焦点</label></div>
+<p id="action"></p>
+<figure><div id="canvas"><a id="frame" target="_blank" rel="noopener"></a></div><figcaption></figcaption></figure>
+<div id="tiles"></div>
+<details><summary>官方控件参考图 · 用于核对形态，尺寸以智慧屏规范为准</summary><div id="ref"></div></details>
+<p>Flutter 测试渲染，点击主图可查看原图。绿色虚线为目标安全区，橙色框标记首个焦点节点。800 × 600 开启 1.3 倍文字、从右到左布局及减少动效。遥控按键在截图后发送。</p>
+</section></main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.querySelector(s), modes=['浅色','深色','墨水浅色','墨水深色'];
+const scenes={home:'推荐',library:'片库',player:'模拟播放',menu:'字幕菜单',settings:'设置'};
+const demo=data.scenes.length>0, ids=Object.keys(data.items), entries=demo?['scenes',...ids]:ids;
+const action=key=>({确认:'确认键',下:'向下键',横向:size==='800x600'?'向左键':'向右键'})[key];
+let id,mode,size;
+function go(a,b,c){location.hash=[a,b,c].join('/')}
+function button(host,label,current,fn){
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('active',current);$(host).append(b);return b
+}
+function filter(){for(const b of $('nav').children)b.style.display=b.title.toLowerCase().includes($('#search').value.trim().toLowerCase())?'':'none'}
+$('#search').oninput=filter;
+for (const key of entries){
+ const item=data.items[key]||{name:'放映室',symbol:'VisionPage'};
+ const b=button('nav',item.name,false,()=>go(key,mode,key==='scenes'?'home':id==='scenes'?'1280x720':size));
+ b.title=item.name+' '+item.symbol;
+ const n=document.createElement('span');n.textContent=key==='scenes'?'▶':String(ids.indexOf(key)+1).padStart(2,'0');b.prepend(n);
+}
+for(const s of data.sizes)$('#size').add(new Option(s.replace('x',' × '),s));
+$('#size').onchange=e=>go(id,mode,e.target.value);
+function render(){
+ const [a,b,c]=location.hash.slice(1).split('/');
+ id=entries.includes(a)?a:entries[0];mode=data.modes.includes(b)?b:'dark';
+ const scene=id==='scenes', slots=scene?data.scenes:data.sizes;
+ size=slots.includes(c)?c:scene?'home':'1280x720';
+ const path=s=>scene?`scenes/${mode}/${s}.png`:`tv/${mode}/${s}/${id}.png`;
+ const item=data.items[id], key=path(size), focus=data.focus[key];
+ const [w,h]=(scene?'1280x720':size).split('x').map(Number);
+ [...$('nav').children].forEach((n,i)=>n.classList.toggle('active',entries[i]===id));
+ $('h1').textContent=scene?'放映室 · '+scenes[size]:item.name;
+ $('code').textContent=scene?'VisionPage':item.symbol;
+ $('#link').href=scene?'https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/vision-0000002321377950':item.url;
+ $('#size').hidden=scene;$('#size').value=size;$('#guides').hidden=scene;
+ $('#themes').replaceChildren();$('#tiles').replaceChildren();
+ data.modes.forEach((m,i)=>button('#themes',modes[i],m===mode,()=>go(id,m,size)));
+ $('#action').textContent=scene?'方向键选择内容，确认键进入，菜单键打开字幕选项，返回键逐层退出。下方可切换场景。':item.notes[1]+'　·　'+(focus?'已检查初始焦点与指向命中，发送'+action(item.notes[0]):'已检查方向键不会让静态内容获得焦点');
+ $('#frame').href=key;$('#frame').style.maxWidth=`min(${w}px, ${58*w/h}vh)`;
+ const img=new Image();img.src=key;img.alt=$('h1').textContent;$('#frame').replaceChildren(img);
+ function overlay([x,y,r,t],cls){
+   const box=document.createElement('i');box.className=cls;
+   Object.assign(box.style,{left:x*100/w+'%',top:y*100/h+'%',width:r*100/w+'%',height:t*100/h+'%'});
+   $('#frame').append(box)
+ }
+ if(!scene && $('#show').checked){overlay([56,22,w-112,h-44],'');if(focus)overlay(focus,'mark')}
+ const fmt=r=>r.map(n=>Math.round(n*10)/10).join(' / ');
+ $('figcaption').textContent=`${w} × ${h}　·　${modes[data.modes.indexOf(mode)]}`+(scene?'　·　场景演示': '　·　样例 x / y / 宽 / 高　'+fmt(data.bounds[key])+(focus?'　·　焦点　'+fmt(focus):''));
+ for(const s of slots){
+   const t=button('#tiles',scene?scenes[s]:s.replace('x',' × '),s===size,()=>go(id,mode,s));
+   const thumb=new Image();thumb.src=path(s);thumb.alt='';t.prepend(thumb)
+ }
+ $('details').hidden=!item?.reference;$('#ref').replaceChildren();
+ if(item?.reference){const r=new Image();r.src=item.reference;r.alt=item.name+' · 参考图';$('#ref').append(r)}
+}
+$('#show').onchange=render;window.onhashchange=render;render();
+</script></html>

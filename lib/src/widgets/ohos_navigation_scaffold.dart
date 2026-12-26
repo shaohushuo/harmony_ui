@@ -6,6 +6,8 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_fold_layout.dart';
+import 'vision_navigation.dart';
 import 'ohos_light_material.dart';
 import 'ohos_press_feedback.dart';
 
@@ -108,6 +110,9 @@ class OhosNavToolbarItem {
 ///   [navBarMaxWidth] / [minContentWidth] / [splitPlaceholder] /
 ///   [showDivider]：双栏布局。
 /// * [blurredBackground]：标题栏的动态模糊背板。
+///
+/// 页面转场由 Navigator 的 OhosPageRoute 管理。使用 transitionsBuilder 可自定义，
+/// 标题跟随内容折叠和越界联动可在 CustomScrollView 中使用 OhosSliverAppBar。
 ///
 /// ## 刻意没有实现的
 ///
@@ -360,16 +365,23 @@ class OhosNavigationScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final Color background = backgroundColor ?? theme.cardColor;
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double width = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
-        if (!resolvesToSplit(width)) {
-          return _singleColumn(context, theme, background);
-        }
-        return _split(context, theme, background, width);
-      },
+    return ColoredBox(
+      color: background,
+      child: VisionPage(
+        child: OhosFoldLayout(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double width = constraints.hasBoundedWidth
+                  ? constraints.maxWidth
+                  : MediaQuery.sizeOf(context).width;
+              if (!resolvesToSplit(width)) {
+                return _singleColumn(context, theme, background);
+              }
+              return _split(context, theme, background, width);
+            },
+          ),
+        ),
+      ),
     );
   }
 

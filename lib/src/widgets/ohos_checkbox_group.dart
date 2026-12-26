@@ -1,12 +1,16 @@
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
-import 'ohos_press_feedback.dart';
+
+import 'choice_target.dart';
+import 'device_style.dart';
 import 'ohos_checkbox.dart';
 import 'ohos_interaction_region.dart';
+import 'ohos_press_feedback.dart';
 
 /// 群组的选中状态，对应官方 `SelectStatus` 枚举。
 enum OhosSelectStatus {
@@ -216,42 +220,46 @@ class OhosCheckboxGroup extends StatelessWidget {
             ? () => onChanged!(state != OhosSelectStatus.all)
             : null,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: enabled
               ? () => onChanged!(state != OhosSelectStatus.all)
               : null,
-          child: AnimatedContainer(
-            duration: ohosMotion(context, OhosGeometry.durationShort),
-            curve: OhosGeometry.spring,
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              // 与 OhosCheckbox 同一条规则：只有禁用态才铺那层 15% 灰底。
-              color: enabled && checked
-                  ? active
-                  : (enabled
-                        ? Colors.transparent
-                        : policy.tint(theme.textTertiaryColor, 0.15)),
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(
-                color: checked && enabled
+          child: choiceTarget(
+            context,
+            AnimatedContainer(
+              duration: ohosMotion(context, OhosGeometry.durationShort),
+              curve: OhosGeometry.spring,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                // 与 OhosCheckbox 同一条规则：只有禁用态才铺那层 15% 灰底。
+                color: enabled && checked
                     ? active
-                    : policy.line(theme.textTertiaryColor, 0.5),
-                width: ohosStrokeWidth(context, 1.5),
+                    : (enabled
+                          ? Colors.transparent
+                          : policy.tint(theme.textTertiaryColor, 0.15)),
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: checked && enabled
+                      ? active
+                      : policy.line(theme.textTertiaryColor, 0.5),
+                  width: ohosStrokeWidth(context, 1.5),
+                ),
               ),
+              child: checked
+                  ? Icon(
+                      // 半选是一横，不是勾。16 级灰上「浅一点的勾」与勾分不开。
+                      partial ? Icons.remove_rounded : Icons.check_rounded,
+                      size: size * 0.72,
+                      // 与 OhosCheckbox 同一条规则：反白勾走 onHighlightColor
+                      // （对应 ohos_id_color_foreground_contrary），不写死白——
+                      // 自定义高亮色或非标准背景下，纯白会失去对比度。
+                      color: enabled
+                          ? theme.onHighlightColor
+                          : theme.textTertiaryColor,
+                    )
+                  : null,
             ),
-            child: checked
-                ? Icon(
-                    // 半选是一横，不是勾。16 级灰上「浅一点的勾」与勾分不开。
-                    partial ? Icons.remove_rounded : Icons.check_rounded,
-                    size: size * 0.72,
-                    // 与 OhosCheckbox 同一条规则：反白勾走 onHighlightColor
-                    // （对应 ohos_id_color_foreground_contrary），不写死白——
-                    // 自定义高亮色或非标准背景下，纯白会失去对比度。
-                    color: enabled
-                        ? theme.onHighlightColor
-                        : theme.textTertiaryColor,
-                  )
-                : null,
           ),
         ),
       ),
@@ -291,6 +299,29 @@ class OhosCheckboxGroupController extends ChangeNotifier {
 
   final List<String> _allNames;
   Set<String> _selected;
+  String? _rangeStart;
+
+  // Group commands only affect mounted, enabled members in this scope.
+  // Programmatic selection continues to use the controller's full set.
+  void _selectMembers(Set<String> available, {String? through}) {
+    final ordered = _allNames.where(available.contains).toList();
+    int start = 0, end = ordered.length - 1;
+    if (through != null) {
+      if (_rangeStart == null ||
+          !ordered.contains(_rangeStart) ||
+          !ordered.contains(through)) {
+        _rangeStart = through;
+        toggle(through);
+        return;
+      }
+      start = ordered.indexOf(_rangeStart!);
+      end = ordered.indexOf(through);
+      if (start > end) (start, end) = (end, start);
+    }
+    final oldLength = _selected.length;
+    _selected.addAll(ordered.getRange(start, end + 1));
+    if (oldLength != _selected.length) notifyListeners();
+  }
 
   /// 群组全集，顺序即回调里 `names` 的顺序。
   List<String> get allNames => _allNames;
@@ -326,6 +357,7 @@ class OhosCheckboxGroupController extends ChangeNotifier {
 
   /// 全不选。
   void clear() {
+    _rangeStart = null;
     if (_selected.isEmpty) {
       return;
     }
@@ -521,15 +553,25 @@ class OhosCheckboxGroupTile extends StatelessWidget {
     final OhosCheckboxGroupController c =
         controller ?? OhosCheckboxGroupScope.of(context);
     final bool checked = c.isSelected(name);
-    return _GroupRow(
-      onTap: enabled ? () => c.toggle(name) : null,
+    final scoped = isOhosPc(context) && controller == null;
+    void toggle() {
+      if (scoped && HardwareKeyboard.instance.isShiftPressed) {
+        c._selectMembers(_enabledMembers(context), through: name);
+      } else {
+        c._rangeStart = name;
+        c.toggle(name);
+      }
+    }
+
+    final row = _GroupRow(
+      onTap: enabled ? toggle : null,
       padding: padding,
       children: <Widget>[
         OhosCheckbox(
           value: checked,
           size: size,
           activeColor: activeColor,
-          onChanged: enabled ? (bool _) => c.toggle(name) : null,
+          onChanged: enabled ? (bool _) => toggle() : null,
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -544,6 +586,43 @@ class OhosCheckboxGroupTile extends StatelessWidget {
         ),
       ],
     );
+    if (!scoped || !enabled) return row;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(
+          LogicalKeyboardKey.keyA,
+          control: true,
+          includeRepeats: false,
+        ): () =>
+            c._selectMembers(_enabledMembers(context)),
+      },
+      child: row,
+    );
+  }
+
+  // Enumerate only in response to a shortcut. Avoid nested scopes and
+  // hidden lists. Selection order is still the controller's allNames order.
+  Set<String> _enabledMembers(BuildContext context) {
+    final members = <String>{};
+    void visit(Element e) {
+      final widget = e.widget;
+      if (widget is OhosCheckboxGroupScope ||
+          (widget is Offstage && widget.offstage)) {
+        return;
+      }
+      if (widget is OhosCheckboxGroupTile) {
+        if (widget.enabled && widget.controller == null) {
+          members.add(widget.name);
+        }
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    context
+        .getElementForInheritedWidgetOfExactType<OhosCheckboxGroupScope>()
+        ?.visitChildren(visit);
+    return members;
   }
 }
 

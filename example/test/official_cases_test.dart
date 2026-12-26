@@ -10,8 +10,41 @@ import 'package:harmony_ui/harmony_ui.dart';
 import 'package:ohos_ui_example/official/case_frame.dart';
 import 'package:ohos_ui_example/official/catalog.dart';
 import 'package:ohos_ui_example/official/official_gallery.dart';
+import 'package:ohos_ui_example/official/overlay_cases.dart';
 
 const _output = String.fromEnvironment('OFFICIAL_OUT');
+const _folds = bool.fromEnvironment('FOLD_MATRIX');
+const _car = String.fromEnvironment('HARMONY_UI_DEVICE') == 'car';
+final _windows =
+    (jsonDecode(
+              File('../test/fixtures/cockpit_windows.json').readAsStringSync(),
+            )
+            as List)
+        .cast<List>();
+Widget _host(Widget child, [Size? size]) {
+  if (!_car) return child;
+  final kind = size == null
+      ? 'car'
+      : _windows.firstWhere((w) => w[1] == size.width)[3];
+  return OhosCockpitScope(
+    data: OhosCockpitData(
+      travel: OhosTravelState.parked,
+      seat: OhosCockpitSeat.driver,
+      rightHandDrive: kind == 'right',
+      hiCar: kind == 'hicar' || kind == 'edge',
+      systemInsets: kind == 'edge' ? const EdgeInsets.only(bottom: 76) : null,
+      usableArea: switch (kind) {
+        'right' => const Rect.fromLTRB(16, 24, 856, 516),
+        'left' => const Rect.fromLTRB(124, 28, 1416, 840),
+        _ => null,
+      },
+    ),
+    child: child,
+  );
+}
+
+const _tv = String.fromEnvironment('HARMONY_UI_DEVICE') == 'tv';
+const _devices = bool.fromEnvironment('DEVICE_MATRIX');
 const _font = String.fromEnvironment('SCENE_FONT');
 const _icons = String.fromEnvironment('SCENE_ICON_FONT');
 
@@ -69,9 +102,11 @@ void main() {
 
   testWidgets('按名称和标识筛选，切换半星后复位', (tester) async {
     await tester.pumpWidget(
-      OhosTheme(
-        data: light,
-        child: const MaterialApp(home: OfficialGallery()),
+      _host(
+        OhosTheme(
+          data: light,
+          child: const MaterialApp(home: OfficialGallery()),
+        ),
       ),
     );
     await tester.enterText(find.byType(TextField), '评分');
@@ -101,8 +136,46 @@ void main() {
       try {
         debugDisableShadows = false;
         for (final (size, theme, scale) in [
-          (const Size(360, 780), light, 1.0),
-          if (_output.isEmpty) ...[
+          if (_devices)
+            for (final size
+                in _car
+                    ? [
+                        for (final w in _windows)
+                          Size(
+                            (w[1] as num).toDouble(),
+                            (w[2] as num).toDouble(),
+                          ),
+                      ]
+                    : _tv
+                    ? const [
+                        Size(480, 360),
+                        Size(640, 360),
+                        Size(800, 600),
+                        Size(960, 540),
+                        Size(1280, 720),
+                        Size(1600, 900),
+                        Size(1920, 1080),
+                        Size(2560, 1080),
+                      ]
+                    : _folds
+                    ? const [Size(800, 780), Size(800, 960)]
+                    : const [Size(360, 780), Size(1200, 800)])
+              for (final theme in [
+                light,
+                OhosThemeData.dark(),
+                OhosThemeData.ink(),
+                OhosThemeData.ink(brightness: Brightness.dark),
+              ])
+                (
+                  size,
+                  theme,
+                  (_tv && size.width == 800) || (_car && size.width == 960)
+                      ? 1.3
+                      : 1.0,
+                )
+          else
+            (const Size(360, 780), light, 1.0),
+          if (!_devices && _output.isEmpty) ...[
             (const Size(320, 640), OhosThemeData.dark(), 1.3),
             (const Size(800, 360), OhosThemeData.ink(), 1.15),
             (
@@ -113,22 +186,36 @@ void main() {
           ],
         ]) {
           tester.view.physicalSize = size;
+          if (_folds) {
+            tester.view.displayFeatures = [
+              ui.DisplayFeature(
+                bounds: size.height == 780
+                    ? const Rect.fromLTRB(400, 0, 400, 780)
+                    : const Rect.fromLTRB(0, 440, 800, 440),
+                type: ui.DisplayFeatureType.fold,
+                state: ui.DisplayFeatureState.postureHalfOpened,
+              ),
+            ];
+          }
           await tester.pumpWidget(
             RepaintBoundary(
               key: boundary,
-              child: OhosTheme(
-                data: theme,
-                child: MaterialApp(
-                  debugShowCheckedModeBanner: false,
-                  theme: ThemeData(fontFamily: theme.typography.fontFamily),
-                  builder: (context, child) => MediaQuery(
-                    data: MediaQuery.of(
-                      context,
-                    ).copyWith(textScaler: TextScaler.linear(scale)),
-                    child: child!,
+              child: _host(
+                OhosTheme(
+                  data: theme,
+                  child: MaterialApp(
+                    debugShowCheckedModeBanner: false,
+                    theme: ThemeData(fontFamily: theme.typography.fontFamily),
+                    builder: (context, child) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      child: child!,
+                    ),
+                    home: OfficialDetail(item),
                   ),
-                  home: OfficialDetail(item),
                 ),
+                size,
               ),
             ),
           );
@@ -155,7 +242,7 @@ void main() {
           }
           final target = _subject(slug);
           expect(target, findsAtLeastNWidgets(1), reason: '$slug $size');
-          if (size.width == 360) {
+          if (_devices || size.width == 360) {
             final bounds = tester.getRect(target.first);
             // Blank contributes horizontal space and can be zero-height.
             if (slug == 'blank') {
@@ -167,7 +254,9 @@ void main() {
                 reason: '$slug $bounds',
               );
             }
-            if (_output.isNotEmpty) await _frame(tester, boundary, slug);
+            if (!_devices && _output.isNotEmpty) {
+              await _frame(tester, boundary, slug);
+            }
             await _operate(tester, slug, boundary);
           }
           await tester.pumpWidget(const SizedBox.shrink());
@@ -233,10 +322,27 @@ Future<void> _operate(
   String slug,
   GlobalKey boundary,
 ) async {
+  // Short TV and car windows can expose only part of an Exhibit. Bring the
+  // actual target into its scroll viewport before sending pointer input.
+  Future<void> reveal(Finder target) async {
+    if (!_devices ||
+        (!_tv && !_car) ||
+        target.hitTestable().evaluate().isNotEmpty) {
+      return;
+    }
+    await Scrollable.ensureVisible(tester.element(target), alignment: .5);
+    await tester.pump();
+  }
+
+  Future<void> tap(Finder target) async {
+    await reveal(target);
+    await tester.tap(target);
+  }
+
   final subject = _subject(slug);
   switch (slug) {
     case 'bottomtab':
-      await tester.tap(find.byIcon(Icons.account_circle).at(2));
+      await tap(find.byIcon(Icons.account_circle).at(2));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -245,19 +351,19 @@ Future<void> _operate(
         [2, 2],
       );
     case 'chipsgroup':
-      await tester.tap(find.text('Recommended'));
+      await tap(find.text('Recommended'));
       await tester.pumpAndSettle();
       expect(tester.widget<OhosChipGroup>(subject).selectedIndexes, {1});
     case 'swiper':
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tap(find.byIcon(Icons.chevron_right));
       await tester.pumpAndSettle();
       expect(tester.widget<OhosPageIndicator>(subject).currentIndex, 2);
     case 'subheader':
-      await tester.tap(find.text('More').first);
+      await tap(find.text('More').first);
       await tester.pumpAndSettle();
       expect(find.text('App 1'), findsOneWidget);
     case 'toolbar':
-      await tester.tap(find.text('Action').first);
+      await tap(find.text('Action').first);
       await tester.pumpAndSettle();
       expect(tester.widget<OhosToolbar>(subject).activeIndex, 0);
     case 'alphabetindexer':
@@ -275,42 +381,44 @@ Future<void> _operate(
         greaterThan(0),
       );
     case 'divider':
-      await tester.tap(find.text('Single list').first);
+      await tap(find.text('Single list').first);
       await tester.pump();
       expect(find.byType(OhosToast), findsOneWidget);
       expect(subject, findsAtLeastNWidgets(1));
     case 'blank':
-      await tester.tap(find.text('more'));
+      await tap(find.text('more'));
       await tester.pump();
       expect(find.text('less'), findsOneWidget);
     case 'badge':
       expect(tester.widget<OhosBadge>(subject.at(1)).count, 123);
-      await tester.tap(subject.at(1));
+      await tap(subject.at(1));
       await tester.pump();
       expect(tester.widget<OhosBadge>(subject.at(1)).count, 0);
     case 'text':
-      await tester.tap(subject.at(1));
-      await tester.pump();
-      expect(
-        tester.widget<OhosText>(subject.at(1)).level,
-        OhosTextLevel.bodyLarge,
+      // A lazy ListView may dispose the heading as the passage scrolls.
+      final passage = find.byWidgetPredicate(
+        (w) => w is OhosText && w.data.startsWith('A bridge begins'),
       );
+      await tap(passage);
+      await tester.pump();
+      expect(tester.widget<OhosText>(passage).level, OhosTextLevel.bodyLarge);
     case 'textclock':
       expect(tester.widget<OhosTextClock>(subject).clockSource, isNotNull);
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pump();
       expect(tester.widget<OhosTextClock>(subject).clockSource, isNull);
     case 'datapanel':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pumpAndSettle();
       expect(find.text('50%'), findsOneWidget);
     case 'progress':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pump();
       expect(tester.widget<OhosProgressIndicator>(subject).value, 1);
     case 'button':
-      await tester.tap(find.byType(OhosRadio).last);
+      await tap(find.byType(OhosRadio).last);
       await tester.pumpAndSettle();
+      await reveal(subject);
       final hold = await tester.startGesture(tester.getCenter(subject));
       await tester.pump(const Duration(milliseconds: 120));
       expect(find.text('Dark · Saved'), findsNothing);
@@ -319,22 +427,22 @@ Future<void> _operate(
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Dark · Saved'), findsOneWidget);
     case 'togglebutton':
-      await tester.tap(subject.at(1));
+      await tap(subject.at(1));
       await tester.pumpAndSettle();
       expect(find.text('Sarah Wilson'), findsNothing);
       expect(find.text('David Davis'), findsOneWidget);
     case 'chips':
-      await tester.tap(subject.at(1));
+      await tap(subject.at(1));
       await tester.pumpAndSettle();
       expect(tester.widget<OhosChip>(subject.at(1)).selected, isTrue);
     case 'select':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Company').last);
+      await tap(find.text('Company').last);
       await tester.pumpAndSettle();
       expect(tester.widget<OhosSelect<int>>(subject).value, 2);
     case 'counter':
-      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
       expect(tester.widget<OhosCounter>(subject).value, 1000);
     case 'rating':
@@ -344,20 +452,20 @@ Future<void> _operate(
       await tester.pumpAndSettle();
       expect(tester.widget<OhosRatingBar>(subject).value, 5);
     case 'segmentbutton':
-      await tester.tap(find.text('004').first);
+      await tap(find.text('004').first);
       await tester.pumpAndSettle();
       expect(
         tester.widget<OhosSegmentedButton<int>>(subject.at(1)).selected,
         3,
       );
-      await tester.tap(find.text('004').last);
+      await tap(find.text('004').last);
       await tester.pumpAndSettle();
       expect(
         tester.widget<OhosSegmentedButton<int>>(subject.last).selectedValues,
         {0, 1, 3},
       );
     case 'checkbox':
-      await tester.tap(subject.first);
+      await tap(subject.first);
       await tester.pumpAndSettle();
       expect(tester.widget<OhosCheckbox>(subject.first).value, isFalse);
       expect(tester.widget<OhosCheckbox>(subject.at(1)).onChanged, isNull);
@@ -374,42 +482,49 @@ Future<void> _operate(
       expect(selected.isCollapsed, isFalse);
       expect(subject, findsOneWidget);
     case 'color':
-      await tester.tapAt(
-        tester.getRect(subject).bottomCenter + const Offset(-34, 26),
+      final yellow = find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration! as BoxDecoration).color ==
+                const Color(0xfffdb822),
       );
+      await tester.ensureVisible(yellow);
+      await tester.pump();
+      await tap(yellow);
       await tester.pumpAndSettle();
       expect(
         tester.widget<OhosColorPicker>(subject).selectedColor,
         const Color(0xfffdb822),
       );
     case 'popup':
-      await tester.tapAt(const Offset(12, 450));
+      await tap(find.byType(OverlayExample));
       await tester.pumpAndSettle();
       expect(subject, findsNothing);
       for (int i = 0; i < 2; i++) {
-        await tester.tap(find.byIcon(Icons.more_horiz));
+        await tap(find.byIcon(Icons.more_horiz));
         await tester.pump();
         expect(subject, findsOneWidget);
       }
       await tester.pump(const Duration(seconds: 3));
       expect(subject, findsNothing);
     case 'bindsheet':
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
       expect(subject, findsNothing);
     case 'toast':
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       expect(subject, findsNothing);
-      await tester.tap(find.text('Update'));
+      await tap(find.text('Update'));
       await tester.pump();
       expect(subject, findsOneWidget);
     case 'component_snackbar':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pumpAndSettle();
       expect(find.text('✓'), findsOneWidget);
     case 'radio':
-      await tester.tap(subject.at(3));
+      await tap(subject.at(3));
       await tester.pumpAndSettle();
       expect(
         tester.widgetList<OhosRadio>(subject).where((item) => item.value),
@@ -417,48 +532,51 @@ Future<void> _operate(
       );
       expect(tester.widget<OhosRadio>(subject.at(3)).value, true);
     case 'picker':
-      await tester.tap(find.text('显示农历'));
+      await tap(find.text('显示农历'));
       await tester.pumpAndSettle();
       expect(find.textContaining('农历 '), findsOneWidget);
     case 'search':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '5');
       await tester.pump();
       expect(find.text('Item 5'), findsOneWidget);
     case 'qrcode':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pump();
       expect(tester.widget<OhosQrCode>(subject).state, OhosQrCodeState.expired);
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pump();
       expect(tester.widget<OhosQrCode>(subject).state, OhosQrCodeState.ready);
     case 'component_actionbar':
-      await tester.tap(find.byIcon(Icons.play_arrow));
+      await tap(find.byIcon(Icons.play_arrow));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byIcon(Icons.pause), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.pause));
+      await tap(find.byIcon(Icons.pause));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.timer_outlined));
+      await tap(find.byIcon(Icons.timer_outlined));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump();
       expect(find.text('录音'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.bookmark_outline));
+      await tester.ensureVisible(find.byIcon(Icons.bookmark_outline));
+      await tester.pump();
+      await tap(find.byIcon(Icons.bookmark_outline));
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('模拟录音 · 1 个标记'), findsOneWidget);
       if (_output.isNotEmpty) await _frame(tester, boundary, 'recording');
-      await tester.tap(find.byIcon(Icons.pause));
+      await tap(find.byIcon(Icons.pause));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.play_arrow), findsNWidgets(2));
-      await tester.tap(find.byIcon(Icons.play_arrow).last);
+      await tap(find.byIcon(Icons.play_arrow).last);
       await tester.pump();
       expect(find.byIcon(Icons.pause), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.stop_rounded));
+      await tap(find.byIcon(Icons.stop_rounded));
       await tester.pumpAndSettle();
       expect(find.text('录音'), findsNothing);
     case 'patternlock':
       Future<void> draw(List<int> dots, {bool capture = false}) async {
+        await reveal(subject);
         final rect = tester.getRect(subject);
         Offset at(int dot) =>
             rect.topLeft +
@@ -491,23 +609,23 @@ Future<void> _operate(
       await tester.pumpAndSettle();
       expect(tester.widget<OhosSlider>(subject).value, greaterThan(12));
     case 'titlebar':
-      await tester.tap(find.byIcon(Icons.add));
+      await tap(find.byIcon(Icons.add));
       await tester.pump();
       expect(find.text('Item 1'), findsOneWidget);
     case 'menu':
-      await tester.tap(subject.at(1));
+      await tap(subject.at(1));
       await tester.pumpAndSettle();
       expect(find.text('Menu Item 2'), findsOneWidget);
     case 'image':
-      await tester.tap(subject);
+      await tap(subject);
       await tester.pump();
       expect(tester.widget<OhosImage>(subject).selected, isTrue);
     case 'dialog':
-      await tester.tap(find.text('OK'));
+      await tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(find.text('On'), findsOneWidget);
     case 'list':
-      await tester.tap(subject.last);
+      await tap(subject.last);
       await tester.pumpAndSettle();
       expect(tester.widget<OhosListTile>(subject.last).selected, isTrue);
     case 'textinput':

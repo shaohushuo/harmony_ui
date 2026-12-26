@@ -1,0 +1,7 @@
+{
+  "module": {
+    "name": "harmony_ui",
+    "type": "har",
+    "deviceTypes": ["phone", "tablet", "2in1", "tv", "car"]
+  }
+}

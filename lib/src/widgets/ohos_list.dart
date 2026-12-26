@@ -1,5 +1,6 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_divider.dart';
 import 'ohos_list_group.dart';
@@ -538,7 +539,11 @@ class _OhosListState extends State<OhosList> {
 
     return SizedBox(
       height: widget.height,
-      child: CustomScrollView(controller: _controller, slivers: slivers),
+      child: CustomScrollView(
+        controller: _controller,
+        physics: OhosScrollPhysics.maybeOf(context),
+        slivers: slivers,
+      ),
     );
   }
 }

@@ -3,9 +3,16 @@ import 'dart:math' as math;
 
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
+import 'package:flutter/services.dart';
+
+import 'cockpit_layout.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'fold_source.dart';
+
+import 'device_style.dart';
 import 'overlay_anchor.dart';
 
 /// 气泡的官方几何，取自参考文档 `ts-universal-attributes-popup.md` 的
@@ -99,105 +106,153 @@ Future<void> showOhosPopup({
   /// 自定义交互区。第二个参数用于主动关闭，点击外部也会关闭。
   Widget Function(BuildContext context, VoidCallback dismiss)? contentBuilder,
 
-  /// 可由宿主在鼠标离开或页面退出时触发。
+  /// 宿主更换锚点或退出页面时立即撤销，避免与新气泡重叠。
   Listenable? dismissSignal,
   Duration duration = const Duration(seconds: 2),
   OhosPopupPlacement placement = OhosPopupPlacement.bottom,
   bool showArrow = true,
   double? maxWidth,
 }) {
+  if (blockedCockpitCommand(context)) return Future<void>.value();
   final OverlayState overlay = Overlay.of(context);
   final OhosThemeData theme = OhosTheme.of(context);
+  final captured = InheritedTheme.capture(from: context, to: overlay.context);
+  final radius = controlRadius(context, OhosPopupMetrics.radius);
   final surface = overlay.context.findRenderObject()! as RenderBox;
   final anchor = overlayAnchor(targetKey);
   final done = Completer<void>();
+  final fade = ohosMotion(context, OhosMotion.small);
   Timer? timer;
+  Timer? exit;
+  bool leaving = false;
   late final OverlayEntry entry;
-  void dismiss() {
+  void finish() {
     if (done.isCompleted) return;
     timer?.cancel();
-    dismissSignal?.removeListener(dismiss);
+    exit?.cancel();
+    dismissSignal?.removeListener(finish);
     entry.remove();
     entry.dispose();
     done.complete();
   }
 
+  void dismiss() {
+    if (done.isCompleted || leaving) return;
+    if (!entry.mounted || fade == Duration.zero) {
+      finish();
+      return;
+    }
+    leaving = true;
+    entry.markNeedsBuild();
+    exit?.cancel();
+    exit = Timer(fade, finish);
+  }
+
   entry = OverlayEntry(
     builder: (context) => Positioned.fill(
-      child: IgnorePointer(
-        ignoring: contentBuilder == null,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final target = anchorRect(anchor, surface);
-            if (target == null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) => dismiss());
-              return const SizedBox.shrink();
-            }
-            final insets =
-                MediaQuery.paddingOf(context) +
-                MediaQuery.viewInsetsOf(context);
-            final bounds = insets
-                .deflateRect(Offset.zero & constraints.biggest)
-                .deflate(OhosPopupMetrics.edgeMargin);
-            if (bounds.isEmpty || !bounds.overlaps(target)) {
-              return const SizedBox.shrink();
-            }
-            // PopupOptions 要求两个圆角之间至少留出一个完整箭头。
-            final width = math.min(
-              bounds.width,
-              maxWidth ?? OhosPopupMetrics.maxWidth,
-            );
-            final fitsArrow =
-                width >=
-                OhosPopupMetrics.radius * 2 + OhosPopupMetrics.arrowWidth;
-            final layout = _PopupLayout(
-              bounds: bounds,
-              target: target,
-              preferred: placement,
-              arrow: showArrow && fitsArrow ? OhosPopupMetrics.arrowHeight : 0,
-              maxWidth: maxWidth ?? OhosPopupMetrics.maxWidth,
-              lineHeight: MediaQuery.textScalerOf(
-                context,
-              ).scale(theme.typography.bodySmall?.fontSize ?? 14),
-            );
-            return CustomSingleChildLayout(
-              delegate: layout,
-              child: TweenAnimationBuilder<double>(
-                duration: ohosMotion(
+      child: captured.wrap(
+        IgnorePointer(
+          ignoring: leaving || contentBuilder == null,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (restrictedCockpit(context)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) => finish());
+                return const SizedBox.shrink();
+              }
+              final target = anchorRect(anchor, surface);
+              if (target == null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) => finish());
+                return const SizedBox.shrink();
+              }
+              final insets =
+                  MediaQuery.paddingOf(context) +
+                  MediaQuery.viewInsetsOf(context);
+              final bounds = insets
+                  .deflateRect(Offset.zero & constraints.biggest)
+                  .intersect(
+                    foldRegion(
+                      context,
+                      MediaQuery.of(context),
+                      anchor: target.center,
+                    ),
+                  )
+                  .deflate(OhosPopupMetrics.edgeMargin);
+              if (bounds.isEmpty || !bounds.overlaps(target)) {
+                return const SizedBox.shrink();
+              }
+              // PopupOptions 要求两个圆角之间至少留出一个完整箭头。
+              final width = math.min(
+                bounds.width,
+                maxWidth ?? OhosPopupMetrics.maxWidth,
+              );
+              final fitsArrow =
+                  width >= radius * 2 + OhosPopupMetrics.arrowWidth;
+              final layout = _PopupLayout(
+                bounds: bounds,
+                target: target,
+                preferred: placement,
+                arrow: showArrow && fitsArrow
+                    ? OhosPopupMetrics.arrowHeight
+                    : 0,
+                maxWidth: maxWidth ?? OhosPopupMetrics.maxWidth,
+                lineHeight: MediaQuery.textScalerOf(
                   context,
-                  const Duration(milliseconds: 150),
-                ),
-                tween: Tween(begin: 0, end: 1),
-                builder: (_, value, child) =>
-                    Opacity(opacity: value, child: child),
-                child: _PopupBody(
-                  content: content,
-                  theme: theme,
-                  layout: layout,
-                  custom: contentBuilder == null
-                      ? null
-                      : TapRegion(
-                          onTapOutside: (_) => dismiss(),
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: SingleChildScrollView(
-                              child: Builder(
-                                builder: (c) => contentBuilder(c, dismiss),
+                ).scale(theme.typography.bodySmall?.fontSize ?? 14),
+              );
+              return CustomSingleChildLayout(
+                delegate: layout,
+                child: TweenAnimationBuilder<double>(
+                  duration: fade,
+                  curve: OhosMotion.decelerate,
+                  tween: Tween(
+                    begin: fade == Duration.zero ? 1 : 0,
+                    end: leaving ? 0 : 1,
+                  ),
+                  builder: (_, value, child) =>
+                      Opacity(opacity: value, child: child),
+                  child: _PopupBody(
+                    content: content,
+                    theme: theme,
+                    layout: layout,
+                    custom: contentBuilder == null
+                        ? null
+                        : TapRegion(
+                            onTapOutside: (_) => dismiss(),
+                            child: CallbackShortcuts(
+                              bindings: {
+                                const SingleActivator(
+                                  LogicalKeyboardKey.escape,
+                                ): dismiss,
+                              },
+                              child: _PopupFocus(
+                                child: Material(
+                                  type: MaterialType.transparency,
+                                  child: SingleChildScrollView(
+                                    child: Builder(
+                                      builder: (c) =>
+                                          contentBuilder(c, dismiss),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     ),
   );
   overlay.insert(entry);
-  dismissSignal?.addListener(dismiss);
-  timer = Timer(duration, dismiss);
+  dismissSignal?.addListener(finish);
+  // 自动关闭的退场计入总时长，超时清理不依赖 ticker。
+  timer = Timer(duration, finish);
+  if (fade > Duration.zero && duration > fade * 2) {
+    exit = Timer(duration - fade, dismiss);
+  }
   return done.future;
 }
 
@@ -275,6 +330,30 @@ class _PopupLayout extends SingleChildLayoutDelegate {
       maxWidth != oldDelegate.maxWidth;
 }
 
+// Overlay entries are siblings of the active route. Autofocus alone won't
+// transfer focus from an already focused anchor to interactive content.
+class _PopupFocus extends StatefulWidget {
+  const _PopupFocus({required this.child});
+  final Widget child;
+
+  @override
+  State<_PopupFocus> createState() => _PopupFocusState();
+}
+
+class _PopupFocusState extends State<_PopupFocus> {
+  final node = FocusNode(debugLabel: 'OhosPopup')..requestFocus();
+
+  @override
+  Widget build(BuildContext context) =>
+      Focus(focusNode: node, child: widget.child);
+
+  @override
+  void dispose() {
+    node.dispose();
+    super.dispose();
+  }
+}
+
 class _PopupBody extends StatelessWidget {
   const _PopupBody({
     required this.content,
@@ -294,7 +373,9 @@ class _PopupBody extends StatelessWidget {
       padding: OhosPopupMetrics.padding,
       decoration: BoxDecoration(
         color: theme.popupColor,
-        borderRadius: BorderRadius.circular(OhosPopupMetrics.radius),
+        borderRadius: BorderRadius.circular(
+          controlRadius(context, OhosPopupMetrics.radius),
+        ),
         // 墨水屏上浅阴影在白底上等于没有，改 1px 实线托住边界。
         border: theme.usesOutlines
             ? Border.all(

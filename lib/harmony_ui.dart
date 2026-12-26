@@ -22,6 +22,12 @@
 /// ```
 library;
 
+export 'src/motion/ohos_gesture_transition.dart';
+export 'src/motion/ohos_motion.dart';
+export 'src/motion/ohos_motion_scope.dart';
+export 'src/motion/ohos_motion_list.dart';
+export 'src/motion/ohos_page_route.dart';
+export 'src/motion/ohos_transitions.dart';
 export 'src/theme/ohos_colors.dart';
 export 'src/theme/ohos_chip_metrics.dart';
 export 'src/theme/ohos_contrast.dart';
@@ -41,6 +47,9 @@ export 'src/widgets/ohos_bottom_sheet.dart';
 export 'src/widgets/ohos_sheet_type.dart';
 export 'src/widgets/ohos_chip_group.dart';
 export 'src/widgets/ohos_light_material.dart';
+export 'src/widgets/ohos_device_scope.dart';
+export 'src/widgets/ohos_fold_layout.dart';
+export 'src/widgets/ohos_adaptive_panes.dart';
 export 'src/widgets/ohos_responsive.dart';
 export 'src/widgets/ohos_button.dart';
 export 'src/widgets/ohos_card.dart';

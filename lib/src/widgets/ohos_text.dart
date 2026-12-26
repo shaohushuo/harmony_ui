@@ -1,7 +1,13 @@
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_selection.dart';
+import 'device_style.dart';
+import 'ohos_press_feedback.dart';
+import 'ohos_selection_toolbar.dart';
 
 /// Text level of [OhosText], mirroring the HarmonyOS typography scale.
 enum OhosTextLevel {
@@ -99,7 +105,7 @@ class OhosText extends StatelessWidget {
       OhosTextLevel.labelMedium => theme.typography.labelMedium,
       OhosTextLevel.labelSmall => theme.typography.labelSmall,
     };
-    if (marquee) {
+    if (marquee && !restrictedCockpit(context)) {
       final style = DefaultTextStyle.of(
         context,
       ).style.merge(base).copyWith(color: color);
@@ -144,21 +150,40 @@ class OhosText extends StatelessWidget {
         },
       );
     }
-    if (color != null) {
-      return Text(
-        data,
-        maxLines: maxLines,
-        overflow: overflow,
-        textAlign: textAlign,
-        style: base?.copyWith(color: color),
-      );
-    }
-    return Text(
+    final text = Text(
       data,
-      maxLines: maxLines,
-      overflow: overflow,
+      maxLines: marquee ? 1 : maxLines,
+      overflow: marquee ? TextOverflow.ellipsis : overflow,
       textAlign: textAlign,
-      style: base ?? TextStyle(fontSize: 16, color: theme.textPrimaryColor),
+      style: color != null
+          ? base?.copyWith(color: color)
+          : base ?? TextStyle(fontSize: 16, color: theme.textPrimaryColor),
+    );
+    // Do not split an existing document selection or insert a keyboard stop
+    // inside a button. An explicit SelectionContainer.disabled also wins.
+    if (!isOhosPc(context) ||
+        maxLines == 1 ||
+        (level != OhosTextLevel.bodyLarge &&
+            level != OhosTextLevel.bodyMedium &&
+            level != OhosTextLevel.bodySmall) ||
+        SelectionContainer.maybeOf(context) != null ||
+        context.findAncestorWidgetOfExactType<SelectionContainer>() != null ||
+        context.findAncestorWidgetOfExactType<OhosPressFeedback>() != null ||
+        context.findAncestorWidgetOfExactType<GestureDetector>() != null ||
+        Localizations.of<MaterialLocalizations>(
+              context,
+              MaterialLocalizations,
+            ) ==
+            null) {
+      return text;
+    }
+    return deviceSelection(
+      context,
+      theme,
+      SelectionArea(
+        contextMenuBuilder: OhosSelectionToolbar.forRegion,
+        child: text,
+      ),
     );
   }
 }

@@ -2,9 +2,12 @@ import 'dart:math' as math;
 
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
 import 'ohos_button.dart';
 import 'ohos_press_feedback.dart';
 import 'overlay_anchor.dart';
@@ -190,6 +193,9 @@ class OhosSelect<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     final OhosVisualPolicy policy = theme.policy;
     final OhosSelectOption<T> selected = options.firstWhere(
@@ -216,6 +222,7 @@ class OhosSelect<T> extends StatelessWidget {
     const triggerIcon = Icon(Icons.expand_more_rounded, size: 20);
 
     Future<void> open() async {
+      if (blockedCockpitCommand(context)) return;
       final overlay =
           Navigator.of(context).overlay!.context.findRenderObject()!
               as RenderBox;
@@ -248,7 +255,9 @@ class OhosSelect<T> extends StatelessWidget {
         elevation: policy.allowsShadow ? null : 0,
         constraints: bounds,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(OhosSelectMetrics.popupRadius),
+          borderRadius: BorderRadius.circular(
+            controlRadius(context, OhosSelectMetrics.popupRadius),
+          ),
           // 墨水屏：下拉面板与页面同为纯白，阴影不存在 → 1px 实线
           side: theme.usesOutlines
               ? ohosBorderSide(
@@ -264,15 +273,18 @@ class OhosSelect<T> extends StatelessWidget {
               value: options[i].value,
               height: OhosSelectMetrics.optionMinHeight,
               padding: EdgeInsets.zero,
-              child: _OptionRow(
-                theme: theme,
-                option: options[i],
-                isSelected: options[i].value == value,
-                background: options[i].value == value ? selectedBg : normalBg,
-                foreground: options[i].value == value ? selectedFg : normalFg,
-                // 勾必须与字色同源：墨屏上「白勾 + 白字」都压不住，
-                // 「黑勾 + 黑字」才一致；写死品牌色会让勾在墨屏上消失。
-                showCheck: options[i].value == value && showDefaultSelectedIcon,
+              child: CockpitOverlay(
+                child: _OptionRow(
+                  theme: theme,
+                  option: options[i],
+                  isSelected: options[i].value == value,
+                  background: options[i].value == value ? selectedBg : normalBg,
+                  foreground: options[i].value == value ? selectedFg : normalFg,
+                  // 勾必须与字色同源：墨屏上「白勾 + 白字」都压不住，
+                  // 「黑勾 + 黑字」才一致；写死品牌色会让勾在墨屏上消失。
+                  showCheck:
+                      options[i].value == value && showDefaultSelectedIcon,
+                ),
               ),
             ),
             // 分割线插在两项之间，最后一项后面不画 —— 与官方 `divider`
@@ -288,7 +300,11 @@ class OhosSelect<T> extends StatelessWidget {
           ],
         ],
       );
-      if (context.mounted && result != null) onChanged(result);
+      if (context.mounted &&
+          !blockedCockpitCommand(context) &&
+          result != null) {
+        onChanged(result);
+      }
     }
 
     final content = ConstrainedBox(
@@ -317,7 +333,7 @@ class OhosSelect<T> extends StatelessWidget {
     );
     if (compact && style == OhosButtonStyle.plain) {
       final color = enabled ? theme.textPrimaryColor : theme.textTertiaryColor;
-      final radius = BorderRadius.circular(24);
+      final radius = BorderRadius.circular(controlRadius(context, 24));
       return DecoratedBox(
         decoration: BoxDecoration(
           color: policy.tint(theme.textPrimaryColor, .06),
@@ -346,6 +362,9 @@ class OhosSelect<T> extends StatelessWidget {
       );
     }
     return OhosButton(
+      shape: isOhosPc(context)
+          ? OhosButtonShape.rounded
+          : OhosButtonShape.capsule,
       onPressed: enabled ? open : null,
       style: style,
       child: content,

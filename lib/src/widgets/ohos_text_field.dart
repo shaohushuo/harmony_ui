@@ -1,8 +1,12 @@
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_selection.dart';
+import 'device_style.dart';
 import 'ohos_press_feedback.dart';
 import 'ohos_selection_toolbar.dart';
 
@@ -564,6 +568,9 @@ class _OhosTextFieldState extends State<OhosTextField> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     // 内联形态**不支持 showError**（官方原文），所以错误态在这里就被判成 false，
     // 不画红边也不算进 accent 的优先级链 —— 留下一个「红了但没提示文字」的框，
@@ -670,7 +677,7 @@ class _OhosTextFieldState extends State<OhosTextField> {
           // 填充形态：`textfield_border_radius` → 20。**不是** `radiusMedium`
           // (16) —— 原先取的是主题的中圆角，与官方令牌差 4vp。证据见
           // [OhosTextFieldMetrics.containerRadius] 的注释。
-          _ => OhosTextFieldMetrics.containerRadius,
+          _ => controlRadius(context, OhosTextFieldMetrics.containerRadius),
         },
         // 内联形态：上下各 2vp、左 **0**、右 12vp。
         //
@@ -785,7 +792,11 @@ class _OhosTextFieldState extends State<OhosTextField> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (label != null) label,
-        field,
+        deviceSelection(
+          context,
+          theme,
+          visionField(context, _focusNode, widget.enabled, field),
+        ),
         if (_counterVisible) _buildCounter(theme),
       ],
     );

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import '../material_compat.dart';
 
+import '../motion/ohos_motion_scope.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
@@ -328,7 +329,22 @@ class OhosLightMaterial extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final _OhosLightLevelSpec spec = _kLevelSpecs[level]!;
-    final OhosLightEffectTuning tuning = effectTuning;
+    final strength = OhosMotionScope.maybeOf(context)?.lightStrength;
+    final tuning = strength == OhosLightStrength.weak
+        ? effectTuning.copyWith(
+            glowScale: effectTuning.glowScale * .35,
+            surfaceScale: effectTuning.surfaceScale * 1.3,
+            scatterScale: 0,
+            specularScale: effectTuning.specularScale * .35,
+          )
+        : strength == OhosLightStrength.strong
+        ? effectTuning.copyWith(
+            glowScale: effectTuning.glowScale * 1.4,
+            surfaceScale: effectTuning.surfaceScale * .85,
+            scatterScale: effectTuning.scatterScale + .45,
+            specularScale: effectTuning.specularScale * 1.35,
+          )
+        : effectTuning;
     final Color tint = palette.surfaceTint ?? theme.cardColor;
     final double fillOpacity =
         (tintOpacity ?? spec.fillOpacity * tuning.surfaceScale).clamp(0.0, 1.0);

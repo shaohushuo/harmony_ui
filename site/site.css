@@ -334,6 +334,11 @@ p {
   line-height: 1.24;
   margin: 10px 0 15px;
 }
+.sceneLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
 .sectionhead {
   justify-content: space-between;
   align-items: baseline;

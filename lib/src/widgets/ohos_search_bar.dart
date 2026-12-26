@@ -1,9 +1,15 @@
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_selection.dart';
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_icon_button.dart';
 import 'ohos_light_material.dart';
 import 'ohos_selection_toolbar.dart';
@@ -195,10 +201,19 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     final floating = widget.floating && theme.policy.allowsBlur;
+    final radius = widget.borderRadius == OhosGeometry.radiusSearch
+        ? controlRadius(context, widget.borderRadius)
+        : widget.borderRadius;
+    final vision = OhosDeviceScope.usesLargeTargetsOf(context);
     final bar = SizedBox(
-      height: widget.height,
+      height: vision && widget.height == 40
+          ? OhosDeviceScope.minimumTargetSizeOf(context)
+          : widget.height,
       child: Container(
         // 墨水屏：胶囊白底压在白页面上没有任何边界（`cardColor` 与
         // `backgroundColor` 同一色），补 1px 实线。
@@ -208,7 +223,7 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
         // 用 `foregroundDecoration` 单独画在最上层，四条边落在同一套几何上。
         foregroundDecoration: theme.usesOutlines
             ? BoxDecoration(
-                borderRadius: BorderRadius.circular(widget.borderRadius),
+                borderRadius: BorderRadius.circular(radius),
                 border: Border.all(
                   color: theme.dividerColor,
                   width: ohosStrokeWidth(context, theme.outlineWidth),
@@ -217,7 +232,7 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
             : null,
         child: Material(
           color: floating ? Colors.transparent : theme.cardColor,
-          borderRadius: BorderRadius.circular(widget.borderRadius),
+          borderRadius: BorderRadius.circular(radius),
           child: Padding(
             // 官方把左侧留白交给 `search_icon_left_space`(=12)、把图标与文字的
             // 间距交给 `search_icon_right_space`(=8)，图标本身 16。这两条是
@@ -243,55 +258,60 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
                 IconTheme.merge(
                   data: IconThemeData(
                     color: theme.textSecondaryColor,
-                    size: 16,
+                    size: vision ? 24 : 16,
                   ),
                   child: widget.prefixIcon ?? const Icon(Icons.search_rounded),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    enabled: widget.enabled,
-                    autofocus: widget.autofocus,
-                    textInputAction: TextInputAction.search,
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    style: theme.typography.bodyMedium?.copyWith(
-                      color: theme.textPrimaryColor,
-                    ),
-                    contextMenuBuilder:
-                        (BuildContext context, EditableTextState state) =>
-                            OhosSelectionToolbar.editable(
-                              context: context,
-                              editableTextState: state,
-                              items: widget.selectionMenuItems,
-                            ),
-                    decoration: InputDecoration(
-                      hintText: widget.hintText,
-                      hintStyle: TextStyle(color: theme.textTertiaryColor),
-                      // 边框的六个状态槽位必须逐个钉成 none，只写 `border` 是不够的：
-                      // `InputDecoration.applyDefaults` 用的是
-                      // `enabledBorder ?? theme.enabledBorder`，装饰器自己的
-                      // `border` 不会回填状态槽位；而 `_getBorder` 先按状态取槽位，
-                      // 取到了就直接用，压根走不到读 `border` 那一步。
-                      //
-                      // 于是宿主只要给 Material 的 `inputDecorationTheme` 配过
-                      // `enabledBorder`（墨水屏上很常见 —— 没有填充色可用，只能靠
-                      // 1px 描边给输入框分层），胶囊里就会再套一圈圆角框。
-                      // 外层胶囊已经在 `foregroundDecoration` 里自己画了 1px 边，
-                      // 内层永远不该再画。
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      // 同一个 `applyDefaults` 还会把宿主的 `filled: true` 带进来，
-                      // 在胶囊里多出一块填充矩形。搜索框没有填充语义，显式关掉。
-                      filled: false,
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  child: visionField(
+                    context,
+                    _focusNode,
+                    widget.enabled,
+                    TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      autofocus: widget.autofocus,
+                      textInputAction: TextInputAction.search,
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      style: theme.typography.bodyMedium?.copyWith(
+                        color: theme.textPrimaryColor,
+                      ),
+                      contextMenuBuilder:
+                          (BuildContext context, EditableTextState state) =>
+                              OhosSelectionToolbar.editable(
+                                context: context,
+                                editableTextState: state,
+                                items: widget.selectionMenuItems,
+                              ),
+                      decoration: InputDecoration(
+                        hintText: widget.hintText,
+                        hintStyle: TextStyle(color: theme.textTertiaryColor),
+                        // 边框的六个状态槽位必须逐个钉成 none，只写 `border` 是不够的：
+                        // `InputDecoration.applyDefaults` 用的是
+                        // `enabledBorder ?? theme.enabledBorder`，装饰器自己的
+                        // `border` 不会回填状态槽位；而 `_getBorder` 先按状态取槽位，
+                        // 取到了就直接用，压根走不到读 `border` 那一步。
+                        //
+                        // 于是宿主只要给 Material 的 `inputDecorationTheme` 配过
+                        // `enabledBorder`（墨水屏上很常见 —— 没有填充色可用，只能靠
+                        // 1px 描边给输入框分层），胶囊里就会再套一圈圆角框。
+                        // 外层胶囊已经在 `foregroundDecoration` 里自己画了 1px 边，
+                        // 内层永远不该再画。
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        // 同一个 `applyDefaults` 还会把宿主的 `filled: true` 带进来，
+                        // 在胶囊里多出一块填充矩形。搜索框没有填充语义，显式关掉。
+                        filled: false,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      ),
                     ),
                   ),
                 ),
@@ -433,11 +453,25 @@ class _OhosSearchBarState extends State<OhosSearchBar> {
         ),
       ),
     );
-    if (!floating) return bar;
+    final styled = CallbackShortcuts(
+      bindings: {
+        if (widget.enabled &&
+            _focused &&
+            !_controller.value.isComposingRangeValid)
+          const SingleActivator(
+            LogicalKeyboardKey.escape,
+            includeRepeats: false,
+          ): widget.onCancel == null
+              ? () => _focusNode.unfocus()
+              : _handleCancel,
+      },
+      child: deviceSelection(context, theme, bar),
+    );
+    if (!floating) return styled;
     return OhosLightMaterial(
-      borderRadius: BorderRadius.circular(widget.borderRadius),
+      borderRadius: BorderRadius.circular(radius),
       showShadow: theme.policy.allowsShadow,
-      child: bar,
+      child: styled,
     );
   }
 }

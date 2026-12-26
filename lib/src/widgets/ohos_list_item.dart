@@ -1,9 +1,11 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'cockpit_layout.dart';
 import 'ohos_press_feedback.dart';
 
 /// A swipe action button of an [OhosListItem] (横滑动效按钮).
@@ -109,7 +111,7 @@ class _OhosListItemState extends State<OhosListItem>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
+    _controller = AnimationController.unbounded(
       vsync: this,
       duration: OhosGeometry.durationShort,
       reverseDuration: OhosGeometry.durationShort,
@@ -120,6 +122,11 @@ class _OhosListItemState extends State<OhosListItem>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final motion = ohosMotion(context, OhosGeometry.durationShort);
+    if (restrictedCockpit(context)) {
+      _dragging = false;
+      // Cancel pending full-swipe deletion before its animation completes.
+      _controller.value = 0;
+    }
     _controller.duration = motion;
     _controller.reverseDuration = motion;
   }
@@ -133,9 +140,9 @@ class _OhosListItemState extends State<OhosListItem>
   bool _dragging = false;
 
   void _cancelDrag() {
-    if (!_dragging) return;
+    if (!mounted || !_dragging) return;
     _dragging = false;
-    _controller.animateTo(_dragStart.roundToDouble());
+    _settle(_dragStart.roundToDouble().clamp(0, 1), 0);
   }
 
   void _onDragStart(DragStartDetails details) {
@@ -147,15 +154,29 @@ class _OhosListItemState extends State<OhosListItem>
 
   void _onHorizontalDragUpdate(DragUpdateDetails details) {
     _dragTotal += details.delta.dx;
-    final double overshoot = 40 / _actionsWidth;
-    _controller.value = (_dragStart - _dragTotal / _actionsWidth).clamp(
-      0.0,
-      1.0 + overshoot,
+    final raw = _dragStart * _actionsWidth - _dragTotal;
+    // 整行删除在动作区完全展开时封顶，普通侧滑可继续阻尼拖动。
+    final distance = !widget.fullDelete && raw > _actionsWidth
+        ? _actionsWidth + OhosMotion.damp(raw - _actionsWidth, 40)
+        : raw.clamp(0.0, _actionsWidth);
+    _controller.value = distance / _actionsWidth;
+  }
+
+  TickerFuture _settle(double target, double velocity) {
+    if (_controller.duration == Duration.zero) {
+      return _controller.animateTo(target, duration: Duration.zero);
+    }
+    return _controller.animateWith(
+      OhosSpring.settle.simulate(
+        _controller.value,
+        target,
+        velocity: (-velocity / _actionsWidth).clamp(-12, 12),
+      ),
     );
   }
 
   void _onHorizontalDragEnd(DragEndDetails details) {
-    if (!_dragging) return;
+    if (!mounted || !_dragging) return;
     _dragging = false;
     final double velocity = details.primaryVelocity ?? 0;
     final double revealed = _revealed;
@@ -163,7 +184,8 @@ class _OhosListItemState extends State<OhosListItem>
         revealed > _actionsWidth * widget.deleteThreshold &&
         widget.onFullDelete != null) {
       final VoidCallback? onDelete = widget.onFullDelete;
-      _controller.animateTo(1).whenComplete(() {
+      _settle(1, velocity).whenComplete(() {
+        if (!mounted || blockedCockpitCommand(context)) return;
         setState(() => _controller.value = 0);
         onDelete?.call();
       });
@@ -172,7 +194,7 @@ class _OhosListItemState extends State<OhosListItem>
     final bool open = velocity.abs() > 300
         ? velocity < 0
         : revealed > _actionsWidth / 2;
-    _controller.animateTo(open ? 1 : 0);
+    _settle(open ? 1 : 0, velocity);
   }
 
   @override
@@ -182,7 +204,8 @@ class _OhosListItemState extends State<OhosListItem>
     final Color highlight = theme.highlightColor;
     final Color fg = theme.textPrimaryColor;
     final List<OhosSwipeAction> actions = widget.actions;
-    final bool hasActions = actions.isNotEmpty;
+    final bool hasActions =
+        actions.isNotEmpty && _actionsWidth > 0 && !restrictedCockpit(context);
     // 选中背板色；墨屏下为透明，调用处改走 1px 描边。
     final Color selectedFill = policy.tint(highlight, 0.1);
     return ClipRRect(
@@ -208,7 +231,7 @@ class _OhosListItemState extends State<OhosListItem>
               // The gesture area travels with the content, so tapping a
               // revealed action behind it keeps working after the swipe.
               return Transform.translate(
-                offset: Offset(-_revealed, 0),
+                offset: Offset(-_revealed.clamp(0.0, _actionsWidth + 40), 0),
                 child: child,
               );
             },
@@ -259,7 +282,7 @@ class _OhosListItemState extends State<OhosListItem>
       color: theme.policy.quantize(action.backgroundColor),
       child: OhosPressFeedback(
         onTap: () {
-          _controller.reverse();
+          _settle(0, 0);
           action.onTap?.call();
         },
         child: SizedBox(

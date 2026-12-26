@@ -1,6 +1,7 @@
 import '../material_compat.dart';
 
 import '../theme/ohos_geometry.dart';
+import 'ohos_fold_layout.dart';
 
 /// Window size category resolved from the official HarmonyOS breakpoints
 /// (断点系统): the grid switches at 600vp and 840vp window widths.
@@ -102,10 +103,15 @@ class OhosResponsiveBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return builder(context, OhosWindowSize.fromWidth(constraints.maxWidth));
-      },
+    return OhosFoldLayout(
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return builder(
+            context,
+            OhosWindowSize.fromWidth(constraints.maxWidth),
+          );
+        },
+      ),
     );
   }
 }
@@ -299,4 +305,51 @@ class OhosGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => child;
+}
+
+/// Width classes for structural changes. Kept separate from the three
+/// [OhosWindowSizeType] values so existing exhaustive switches still work.
+enum OhosWidthClass { xs, sm, md, lg, xl }
+
+/// Based on height divided by width, independent of device orientation.
+enum OhosWindowAspect { landscape, square, portrait }
+
+/// A snapshot of available layout space, in Flutter logical pixels.
+/// Pass the local content size after safe areas and host chrome are removed.
+/// Breakpoints follow Huawei's bpta-multi-device-responsive-layout.
+@immutable
+class OhosWindowMetrics {
+  OhosWindowMetrics(Size available)
+    : size = Size(_extent(available.width), _extent(available.height));
+
+  static double _extent(double value) =>
+      value.isFinite && value > 0 ? value : 0;
+
+  final Size size;
+
+  OhosWindowSize get grid => OhosWindowSize.fromWidth(size.width);
+
+  OhosWidthClass get widthClass {
+    if (size.width < 320) return OhosWidthClass.xs;
+    if (size.width < OhosGeometry.breakpointCompact) return OhosWidthClass.sm;
+    if (size.width < OhosGeometry.breakpointMedium) return OhosWidthClass.md;
+    if (size.width < 1440) return OhosWidthClass.lg;
+    return OhosWidthClass.xl;
+  }
+
+  /// Null while the view is empty or its size is unknown.
+  OhosWindowAspect? get aspect {
+    if (size.isEmpty) return null;
+    final ratio = size.height / size.width;
+    if (ratio < 0.8) return OhosWindowAspect.landscape;
+    if (ratio < 1.2) return OhosWindowAspect.square;
+    return OhosWindowAspect.portrait;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is OhosWindowMetrics && other.size == size;
+
+  @override
+  int get hashCode => size.hashCode;
 }

@@ -1,9 +1,14 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
+import 'package:flutter/rendering.dart' show RenderOffstage;
+
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
-import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'ohos_device_scope.dart';
 import 'overlay_anchor.dart';
 
 /// Menu style of [showOhosMenu].
@@ -27,8 +32,7 @@ class OhosMenuMetrics {
   /// 最小宽度，但不得低于 64vp」）。
   ///
   /// 与手机不同：电脑上菜单随内容自适应，224 只是下限，且下限本身可调但不能
-  /// 低于 64。这一档本库不做自动判定（`showOhosMenu` 拿不到设备类型），由
-  /// 调用方通过 `minWidth` / `width` 表达。
+  /// 低于 64。识别为鸿蒙电脑时自动采用，显式参数优先。
   static const double desktopMinWidth = 224;
 
   /// 电脑上可配置的最小宽度下限（文档原文「不得低于 **64vp**」）。
@@ -54,8 +58,11 @@ class OhosMenuMetrics {
   /// `ohos_id_corner_radius_menu = 20.0vp` 同一档）。
   ///
   /// 老实现取 `OhosGeometry.radiusMedium = 16` —— 那是卡片档，菜单官方比它
-  /// 大一档。设计规范另写「2in1 = 8vp」，那是电脑设备风格，本库不做设备判定。
+  /// 大一档。
   static const double radius = 20;
+
+  /// 电脑菜单圆角，参照 2in1 规格及共用 Sketch 的 Controls/Menu/PC/PopupMenu。
+  static const double desktopRadius = 8;
 }
 
 /// Shows a rounded HarmonyOS menu anchored at a position (菜单 in the
@@ -87,19 +94,22 @@ Future<T?> showOhosMenu<T>({
   /// triggering control. When provided the menu is positioned right below it.
   Object? anchor,
 
-  /// 菜单宽度。null 时按手机规格的**固定 224vp**（见
+  /// 菜单宽度。未指定设备和最小宽度时按手机规格的**固定 224vp**（见
   /// [OhosMenuMetrics.mobileWidth]）。
   ///
   /// 传 `double.infinity` 退回「跟随内容自适应」的老行为；电脑设备上要
   /// 「自适应但至少 224」就传 [minWidth] 而不是这个。
   double? width,
 
-  /// 最小宽度。null 时不加下限。电脑设备按官方传
+  /// 最小宽度。电脑配置且未指定宽度时默认为
   /// [OhosMenuMetrics.desktopMinWidth]（可调，但不低于
   /// [OhosMenuMetrics.desktopMinWidthFloor]）。
   double? minWidth,
 }) {
   final OhosThemeData theme = OhosTheme.of(context);
+  if (blockedCockpitCommand(context)) return Future<T?>.value();
+  final device = OhosDeviceScope.deviceOf(context);
+  final desktop = device == OhosDeviceType.pc;
   // showMenu 默认进入最近的 Navigator。分栏时根 Overlay 的尺寸和原点
   // 都不适用，且窗口变化后要重新取锚点。
   final overlay =
@@ -111,7 +121,16 @@ Future<T?> showOhosMenu<T>({
     position: position,
     positionBuilder: position != null
         ? null
-        : (_, constraints) {
+        : (menuContext, constraints) {
+            // A hidden pane remains mounted to preserve its editor. On
+            // relayout, dismiss only this route after the frame has settled.
+            if (device != null && target != null) {
+              final route = ModalRoute.of(menuContext);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (route == null || !route.isCurrent) return;
+                if (_anchorHidden(target)) route.navigator?.pop();
+              });
+            }
             final rect = anchorRect(target, overlay);
             if (rect != null) {
               const gap = 4.0;
@@ -124,7 +143,9 @@ Future<T?> showOhosMenu<T>({
           },
     color: theme.popupColor,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(OhosMenuMetrics.radius),
+      borderRadius: BorderRadius.circular(
+        desktop ? OhosMenuMetrics.desktopRadius : OhosMenuMetrics.radius,
+      ),
       // 彩屏保持发丝级，墨水屏按 1px 算；宽度换算与「画在盒内」都收在
       // ohosBorderSide 里
       side: ohosBorderSide(
@@ -134,74 +155,83 @@ Future<T?> showOhosMenu<T>({
       ),
     ),
     elevation: theme.policy.allowsShadow ? 8 : 0,
-    popUpAnimationStyle: AnimationStyle(
-      duration: ohosMotion(context, const Duration(milliseconds: 300)),
+    popUpAnimationStyle: OhosMotion.overlay(
+      context,
+      enter: OhosMotion.complex,
+      exit: OhosMotion.small,
     ),
     // 固定宽 / 最小宽都由 `PopupMenu` 的约束层承担：它给内层的是
     // `constraints`，所以条目里的 `Row` / `Wrap` 拿到的就是最终宽，不用逐条
     // 去钉 `SizedBox`。
-    constraints: _menuConstraints(width: width, minWidth: minWidth),
+    constraints: _menuConstraints(
+      width: width,
+      minWidth:
+          minWidth ??
+          (desktop && width == null ? OhosMenuMetrics.desktopMinWidth : null),
+    ),
     items: <PopupMenuEntry<T>>[
       if (style == OhosMenuStyle.grid)
         PopupMenuItem<T>(
           enabled: false,
-          child: Wrap(
-            spacing: OhosGeometry.spaceMd,
-            runSpacing: OhosGeometry.spaceSm,
-            children: <Widget>[
-              for (final OhosMenuItem<T> item in items)
-                PopupMenuItem<T>(
-                  value: item.value,
-                  enabled: item.enabled,
-                  padding: EdgeInsets.zero,
-                  child: SizedBox(
-                    width: 64,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: theme.policy.tint(
-                              theme.textPrimaryColor,
-                              0.06,
+          child: CockpitOverlay(
+            child: Wrap(
+              spacing: OhosGeometry.spaceMd,
+              runSpacing: OhosGeometry.spaceSm,
+              children: <Widget>[
+                for (final OhosMenuItem<T> item in items)
+                  PopupMenuItem<T>(
+                    value: item.value,
+                    enabled: item.enabled,
+                    padding: EdgeInsets.zero,
+                    child: SizedBox(
+                      width: 64,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: theme.policy.tint(
+                                theme.textPrimaryColor,
+                                0.06,
+                              ),
+                              border: theme.usesOutlines
+                                  ? Border.fromBorderSide(
+                                      ohosBorderSide(
+                                        context,
+                                        theme.dividerColor,
+                                        width: theme.outlineWidth,
+                                      ),
+                                    )
+                                  : null,
+                              borderRadius: BorderRadius.circular(22),
                             ),
-                            border: theme.usesOutlines
-                                ? Border.fromBorderSide(
-                                    ohosBorderSide(
-                                      context,
-                                      theme.dividerColor,
-                                      width: theme.outlineWidth,
-                                    ),
-                                  )
-                                : null,
-                            borderRadius: BorderRadius.circular(22),
+                            child: Icon(
+                              item.icon ?? Icons.square_rounded,
+                              size: 20,
+                              color: item.danger
+                                  ? theme.dangerColor
+                                  : theme.textSecondaryColor,
+                            ),
                           ),
-                          child: Icon(
-                            item.icon ?? Icons.square_rounded,
-                            size: 20,
-                            color: item.danger
-                                ? theme.dangerColor
-                                : theme.textSecondaryColor,
+                          const SizedBox(height: 6),
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.labelSmall?.copyWith(
+                              color: item.danger
+                                  ? theme.dangerColor
+                                  : theme.textPrimaryColor,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.typography.labelSmall?.copyWith(
-                            color: item.danger
-                                ? theme.dangerColor
-                                : theme.textPrimaryColor,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         )
       else
@@ -224,34 +254,36 @@ Future<T?> showOhosMenu<T>({
                 horizontal: OhosMenuMetrics.contentPaddingHorizontal,
                 vertical: OhosMenuMetrics.contentPaddingVertical,
               ),
-              child: Row(
-                children: <Widget>[
-                  if (item.icon != null) ...<Widget>[
-                    Icon(
-                      item.icon,
-                      size: 18,
-                      color: item.danger
-                          ? theme.dangerColor
-                          : theme.textSecondaryColor,
-                    ),
-                    const SizedBox(width: 12),
-                  ],
-                  // 菜单宽度是固定的（手机 224vp），条目文案长度不可控 —— 必须
-                  // 省略号收尾。裸 `Text` 会 `RenderFlex overflowed`，而且溢出
-                  // 是 4vp 级的，肉眼几乎看不出来，只有断言能抓住。
-                  Expanded(
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.bodyMedium?.copyWith(
+              child: CockpitOverlay(
+                child: Row(
+                  children: <Widget>[
+                    if (item.icon != null) ...<Widget>[
+                      Icon(
+                        item.icon,
+                        size: 18,
                         color: item.danger
                             ? theme.dangerColor
-                            : theme.textPrimaryColor,
+                            : theme.textSecondaryColor,
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    // 菜单宽度是固定的（手机 224vp），条目文案长度不可控 —— 必须
+                    // 省略号收尾。裸 `Text` 会 `RenderFlex overflowed`，而且溢出
+                    // 是 4vp 级的，肉眼几乎看不出来，只有断言能抓住。
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.typography.bodyMedium?.copyWith(
+                          color: item.danger
+                              ? theme.dangerColor
+                              : theme.textPrimaryColor,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
         ],
@@ -259,11 +291,18 @@ Future<T?> showOhosMenu<T>({
   );
 }
 
+bool _anchorHidden(RenderBox target) {
+  if (!target.attached) return true;
+  for (RenderObject? node = target; node != null; node = node.parent) {
+    if (node is RenderOffstage && node.offstage) return true;
+  }
+  return false;
+}
+
 /// 菜单的宽高约束。
 ///
 /// `width` 与 `minWidth` 互斥：给了 `width` 就锁死（手机固定 224），给了
-/// `minWidth` 就先保底再跟随内容（电脑）。都没给时默认走手机规格 ——
-/// `showOhosMenu` 拿不到设备类型，而手机是主场景。
+/// `minWidth` 就先保底再跟随内容（电脑）。设备未知时保持固定宽度。
 BoxConstraints? _menuConstraints({double? width, double? minWidth}) {
   if (width == null && minWidth == null) {
     return const BoxConstraints.tightFor(width: OhosMenuMetrics.mobileWidth);
@@ -314,28 +353,30 @@ class _Branch<T> extends PopupMenuItem<T> {
   _Branch({required this.item, required OhosThemeData theme})
     : super(
         enabled: item.enabled,
-        child: Row(
-          children: [
-            if (item.icon != null) ...[
-              Icon(item.icon, size: 18, color: theme.textSecondaryColor),
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.bodyMedium?.copyWith(
-                  color: theme.textPrimaryColor,
+        child: CockpitOverlay(
+          child: Row(
+            children: [
+              if (item.icon != null) ...[
+                Icon(item.icon, size: 18, color: theme.textSecondaryColor),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.bodyMedium?.copyWith(
+                    color: theme.textPrimaryColor,
+                  ),
                 ),
               ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: theme.textSecondaryColor,
-            ),
-          ],
+              Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: theme.textSecondaryColor,
+              ),
+            ],
+          ),
         ),
       );
   final OhosMenuItem<T> item;

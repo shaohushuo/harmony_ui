@@ -69,7 +69,16 @@ def gallery_pages(symbols):
         for match in re.finditer(r'^class (\w+Page) extends ', text, re.M):
             sources[match[1]] = (path, match.start())
 
-    pages = {}
+    pages = {
+        'desktop': ('体验桌面', '点图标打开应用，左右滑动浏览场景。长按可打开快捷菜单，底部可搜索或恢复最近任务。', '体验入口', LIB / 'desktop/desktop_page.dart', 0),
+        'themes': ('主题中心', '预览四色主题，更换桌面和所有应用的外观。', '体验入口', LIB / 'desktop/theme_page.dart', 0),
+        'scenes': ('场景演示', '在应用场景、动效和完整画廊之间切换。', '体验入口', LIB / 'scenes/scene_gallery.dart', 0),
+        'official': ('官方案例', '按名称和英文标识查找 42 个控件。', '体验入口', LIB / 'official/official_gallery.dart', 0),
+        'light': ('沉浸光感', '移动触点，比较三种强度、五档材质和按压阴影。', '体验入口', LIB / 'desktop/light_page.dart', 0),
+        'settings': ('体验设置', '调整设备、外观、字号、动效速度和光感。', '体验入口', LIB / 'desktop/settings_page.dart', 0),
+        'home': ('完整画廊', '选择分类进入示例，使用返回按钮回到目录。', '互动演示',
+                 LIB / 'main.dart', main.index('class HomePage ')),
+    }
     # These child routes are reachable inside the gallery but not listed on its home.
     nested = [
         ('explore', '探索 · 滚动收起搜索框', '向上滚动，让搜索框收起。向下滚动可重新展开。'),
@@ -86,7 +95,7 @@ def gallery_pages(symbols):
         pages[slug] = (name, hint, group, path, 0)
 
     entries = re.findall(r"GalleryCategory\(\s*title: '([^']+)',\s*subtitle: '([^']+)',"
-                         r"\s*icon: [^,]+,\s*builder: \([^)]+\) => (?:const )?(\w+)\(\),", main)
+                         r"\s*icon: [^,]+,\s*builder: \([^)]+\) =>\s*(?:const )?(\w+)\([^\n]*\),", main)
     if len(entries) != main.count('GalleryCategory(') - 1:
         raise ValueError('Cannot read every HomePage category builder')
     for name, hint, widget in entries:
@@ -95,8 +104,13 @@ def gallery_pages(symbols):
         path, start = sources[widget]
         slug = re.sub(r'(?<!^)([A-Z])', r'-\1', widget[:-4]).lower()
         group = '经典示例' if slug.startswith('classic-') else '分类演示' if name.endswith('类') else '专题演示'
+        if slug == 'motion':
+            group = '互动演示'
         pages[slug] = (name, hint, group, path, start)
     primary = {
+        'desktop': 'OhosLightMaterial', 'light': 'OhosLightMaterial',
+        'scenes': 'OhosMotionSection', 'official': 'OhosSearchBar', 'settings': 'OhosSlider',
+        'home': 'OhosPageRoute', 'motion': 'OhosSharedContainer',
         'explore': 'OhosSearchBar', 'game': 'OhosChipGroup', 'navigation': 'OhosAppBar',
         'app-bar-title': 'OhosAppBar', 'input': 'OhosTextField', 'icons': 'OhosSegmentedButton',
         'kit': 'OhosLightSource', 'classic-feedback': 'OhosProgressIndicator',
@@ -108,6 +122,9 @@ def gallery_pages(symbols):
                   default=len(text))
         body = text[start:end]
         titles = re.findall(r"DemoSection\(\s*title: '([^']+)'", body)
+        if slug == 'motion':
+            titles.extend(re.findall(r"(?:heading|button)\(\s*'([^']+)'", body))
+            titles.extend(['动效中心','基础动效','控件微动效','光感动效','列表重排','帧耗时','共享元素', '共享容器', '搜索转场', '新建', '编辑', '层级', '非线性形变'])
         samples = {}
         for call in re.finditer(r'\b((?:show)?Ohos\w+)(?:<[^>()]+>)?(\.\w+)?\(', body):
             symbol = call[1]

@@ -1,16 +1,21 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+
 // `OneSequenceGestureRecognizer` / `GestureDisposition` 不在 material 的
 // 导出链里（material 只 re-export `gestures.dart` 的一部分），必须显式引入，
 // 否则 `extends OneSequenceGestureRecognizer` 直接是「类型找不到」。
 import 'package:flutter/gestures.dart';
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'package:flutter/services.dart';
+import 'ohos_device_scope.dart';
+import 'vision_navigation.dart';
 
 /// A 3x3 pattern lock input (图案锁 in the HarmonyOS guideline).
 ///
@@ -92,6 +97,77 @@ class OhosPatternLock extends StatefulWidget {
 
 class _OhosPatternLockState extends State<OhosPatternLock> {
   final List<int> _pattern = <int>[];
+  int _cursor = 0;
+  bool _keyboard = false;
+  bool _focused = false;
+
+  // A keyboard draft is private to this focus session. Never announce the
+  // entered sequence, submit it on blur, or mix it with an active pointer.
+  void _cancelKeys() {
+    if (!_keyboard) return;
+    _keyboard = false;
+    _pattern.clear();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent || _activePointer != null) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isAltPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final tv = OhosDeviceScope.isVisionOf(context);
+    final confirm = tv && visionConfirm(key);
+    if (tv && _keyboard && visionBack(key)) {
+      setState(_cancelKeys);
+      return KeyEventResult.handled;
+    }
+    if (confirm && _keyboard && _pattern.last == _cursor) {
+      _keyboard = false;
+      _finish();
+      return KeyEventResult.handled;
+    }
+    final delta = switch (key) {
+      LogicalKeyboardKey.arrowUp => -3,
+      LogicalKeyboardKey.arrowDown => 3,
+      LogicalKeyboardKey.arrowLeft => _cursor % 3 == 0 ? 0 : -1,
+      LogicalKeyboardKey.arrowRight => _cursor % 3 == 2 ? 0 : 1,
+      _ => null,
+    };
+    if (delta != null) {
+      final next = _cursor + delta;
+      if (tv && (delta == 0 || next < 0 || next >= 9)) {
+        return KeyEventResult.ignored;
+      }
+      if (next >= 0 && next < 9) setState(() => _cursor = next);
+    } else if (key == LogicalKeyboardKey.space || confirm) {
+      if (event is KeyDownEvent &&
+          (!_keyboard || !_pattern.contains(_cursor))) {
+        setState(() {
+          if (!_keyboard) _pattern.clear();
+          _error = false;
+          _keyboard = true;
+          _pattern.add(_cursor);
+        });
+        widget.onDotConnect?.call(_cursor);
+      }
+    } else if (_keyboard &&
+        (key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.numpadEnter)) {
+      _keyboard = false;
+      _finish();
+    } else if (_keyboard && key == LogicalKeyboardKey.escape) {
+      setState(_cancelKeys);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
   Offset? _current;
   bool _error = false;
 
@@ -255,6 +331,7 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
     if (_activePointer != null) {
       return;
     }
+    _keyboard = false;
     _activePointer = d.pointer;
     _drawing = true;
     setState(() {
@@ -270,7 +347,7 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
   }
 
   void _onPointerMove(PointerMoveEvent d) {
-    if (d.pointer != _activePointer) {
+    if (!mounted || d.pointer != _activePointer) {
       return;
     }
     // 起笔位置不在圆点附近也要能继续：官方是「按下」进入输入状态，之后
@@ -314,14 +391,14 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
   }
 
   void _onPointerUp(PointerUpEvent d) {
-    if (d.pointer != _activePointer) {
+    if (!mounted || d.pointer != _activePointer) {
       return;
     }
     _finish();
   }
 
   void _onPointerCancel(PointerCancelEvent d) {
-    if (d.pointer != _activePointer) {
+    if (!mounted || d.pointer != _activePointer) {
       return;
     }
     setState(() {
@@ -348,6 +425,16 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      _activePointer = null;
+      _keyboard = false;
+      _drawing = false;
+      _pattern.clear();
+      _current = null;
+      _error = false;
+      _cursor = 0;
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     // 错误态的整条路径换 danger 色（官方 `setChallengeResult(WRONG)` 的观感）。
     final base = theme.brightness == Brightness.dark || theme.usesOutlines
@@ -367,54 +454,93 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
     // 抢过来**（详见 [_onPointerDown] 的注释）。识别器在 `addPointer` 里就
     // `resolve(accepted)`，因此不需要任何回调；`behavior: opaque` 与内层
     // `Listener` 一致，四周留白也算组件区域。
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: RawGestureDetector(
-        behavior: HitTestBehavior.opaque,
-        gestures: <Type, GestureRecognizerFactory>{
-          _AcceptImmediatelyRecognizer:
-              GestureRecognizerFactoryWithHandlers<
-                _AcceptImmediatelyRecognizer
-              >(
-                _AcceptImmediatelyRecognizer.new,
-                (_AcceptImmediatelyRecognizer instance) {},
-              ),
-        },
-        child: Listener(
-          // 原始指针事件：按下即判定命中，不等 `kTouchSlop`。`behavior` 必须是
-          // `opaque` —— 默认的 `deferToChild` 会让 `CustomPaint` 之外的透明区域
-          // （九宫格四周 72vp 的留白）收不到事件，而官方是「在组件区域按下」
-          // 就进入输入状态，四周留白也算组件区域。
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: _onPointerDown,
-          onPointerMove: _onPointerMove,
-          onPointerUp: _onPointerUp,
-          onPointerCancel: _onPointerCancel,
-          child: TweenAnimationBuilder<double>(
-            key: ValueKey(_pattern.length),
-            duration: ohosMotion(context, OhosGeometry.durationShort),
-            curve: OhosGeometry.easeOut,
-            tween: Tween(begin: _pattern.isEmpty ? 1.0 : 0.0, end: 1.0),
-            builder: (context, progress, _) => CustomPaint(
-              size: Size.square(widget.size),
-              painter: _PatternLockPainter(
-                pattern: List.of(_pattern),
-                progress: _error ? 1 : progress,
-                outline: theme.usesOutlines ? ohosStrokeWidth(context) : 0,
-                current: _current,
-                centers: <Offset>[for (int i = 0; i < 9; i++) _position(i)],
-                circleRadius: _circleRadius,
-                ringRadius: _ringRadius,
-                strokeWidth: _strokeWidth,
-                pathColor: path,
-                circleColor: circle,
-                ringColor: theme.usesOutlines ? circle : ring,
+    final grid = Focus(
+      onKeyEvent: _onKey,
+      onFocusChange: (value) {
+        if (!mounted) return;
+        setState(() {
+          _focused = value;
+          if (!value) _cancelKeys();
+        });
+      },
+      child: VisionPointer(
+        child: Semantics(
+          label: '图案锁',
+          hint: OhosDeviceScope.isVisionOf(context)
+              ? '方向键移动，确认选点，在最后一个点再次确认提交，返回取消'
+              : '方向键移动，空格选点，回车提交，Esc 取消',
+          value: _focused
+              ? '第 ${_cursor ~/ 3 + 1} 行，第 ${_cursor % 3 + 1} 列'
+              : null,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              gestures: <Type, GestureRecognizerFactory>{
+                _AcceptImmediatelyRecognizer:
+                    GestureRecognizerFactoryWithHandlers<
+                      _AcceptImmediatelyRecognizer
+                    >(
+                      _AcceptImmediatelyRecognizer.new,
+                      (_AcceptImmediatelyRecognizer instance) {},
+                    ),
+              },
+              child: Listener(
+                // 原始指针事件：按下即判定命中，不等 `kTouchSlop`。`behavior` 必须是
+                // `opaque` —— 默认的 `deferToChild` 会让 `CustomPaint` 之外的透明区域
+                // （九宫格四周 72vp 的留白）收不到事件，而官方是「在组件区域按下」
+                // 就进入输入状态，四周留白也算组件区域。
+                behavior: HitTestBehavior.opaque,
+                onPointerHover: OhosDeviceScope.isVisionOf(context)
+                    ? (event) {
+                        // Preview a dot without committing it or altering a draft.
+                        if (_drawing || _keyboard) return;
+                        final dot = _hit(event.localPosition);
+                        if (dot != null && dot != _cursor) {
+                          setState(() => _cursor = dot);
+                        }
+                      }
+                    : null,
+                onPointerDown: _onPointerDown,
+                onPointerMove: _onPointerMove,
+                onPointerUp: _onPointerUp,
+                onPointerCancel: _onPointerCancel,
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(_pattern.length),
+                  duration: ohosMotion(context, OhosGeometry.durationShort),
+                  curve: OhosGeometry.easeOut,
+                  tween: Tween(begin: _pattern.isEmpty ? 1.0 : 0.0, end: 1.0),
+                  builder: (context, progress, _) => CustomPaint(
+                    size: Size.square(widget.size),
+                    painter: _PatternLockPainter(
+                      pattern: List.of(_pattern),
+                      progress: _error ? 1 : progress,
+                      outline: theme.usesOutlines
+                          ? ohosStrokeWidth(context)
+                          : 0,
+                      current: _current,
+                      cursor: _focused && !_drawing ? _cursor : null,
+                      centers: <Offset>[
+                        for (int i = 0; i < 9; i++) _position(i),
+                      ],
+                      circleRadius: _circleRadius,
+                      ringRadius: _ringRadius,
+                      strokeWidth: _strokeWidth,
+                      pathColor: path,
+                      circleColor: circle,
+                      ringColor: theme.usesOutlines ? circle : ring,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+    return OhosDeviceScope.isVisionOf(context)
+        ? VisionEditing(active: _keyboard, child: grid)
+        : grid;
   }
 }
 
@@ -467,6 +593,7 @@ class _PatternLockPainter extends CustomPainter {
     required this.progress,
     required this.outline,
     required this.current,
+    required this.cursor,
     required this.centers,
     required this.circleRadius,
     required this.ringRadius,
@@ -480,6 +607,7 @@ class _PatternLockPainter extends CustomPainter {
   final double progress;
   final double outline;
   final Offset? current;
+  final int? cursor;
   final List<Offset> centers;
   final double circleRadius;
   final double ringRadius;
@@ -524,6 +652,16 @@ class _PatternLockPainter extends CustomPainter {
         canvas.drawCircle(centers[i], radius, paint);
       }
       canvas.drawCircle(centers[i], circleRadius, Paint()..color = circleColor);
+      if (cursor == i) {
+        canvas.drawCircle(
+          centers[i],
+          circleRadius + 4,
+          Paint()
+            ..color = circleColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
     }
   }
 
@@ -536,6 +674,7 @@ class _PatternLockPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.outline != outline ||
         oldDelegate.current != current ||
+        oldDelegate.cursor != cursor ||
         !listEquals(oldDelegate.pattern, pattern) ||
         !listEquals(oldDelegate.centers, centers) ||
         oldDelegate.circleRadius != circleRadius ||

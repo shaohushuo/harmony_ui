@@ -38,7 +38,7 @@ python3 tool/ai_lookup.py OhosButton --json # 给程序消费的原始记录
 3. **`showOhosDialog` 的内容必须显式包 `DefaultTextStyle`。** `showDialog` 挂在 Navigator Overlay，没有 `Material` 祖先，会吃到 `DefaultTextStyle.fallback` 的 `#FFFF00` 双下划线警报色。`showOhosMenu` / `showOhosBottomSheet` / Toast / Popup 自带 `Material`，不需要。单测也测不出来（测试默认样式同样是黄的），只有真机截图能抓到。
 4. **「最大宽度」是上限，不是必然宽度**：还要与「可用宽度 − 边距」取小。`RenderFlex` 挤出屏幕不会报错。这一条已经在 328vp 列表卡片和 400vp 弹窗上各翻车一次。
 5. **固定宽度容器里的文案**用 `Expanded` + `maxLines: 1` + `TextOverflow.ellipsis`。菜单固定 224vp，裸 `Text` 只溢出几像素，肉眼几乎看不出。
-6. **官方规格按设备形态分节**（手机 / 电脑 / 智能穿戴 / 大屏）。手机与鸿蒙 PC 通过 `OhosDeviceScope` 逐窗启用新规则，未配置时保留原有手机、平板与大屏默认行为。窗口宽度只用于布局，不推断设备。折叠姿态、智慧屏和座舱专项见 [五端计划](doc/harmony-design/README.md)，按设备单独验证。**别把穿戴值用到手机布局**。
+6. **官方规格按设备形态分节**（手机 / 电脑 / 智能穿戴 / 大屏）。鸿蒙手机与 PC 默认按 `OH_GetDeviceType()` 的 `phone`、`2in1` 选择规则，`OhosDeviceScope` 可逐窗覆盖或禁用。未知设备、Web 与其他系统保留原有默认行为。窗口宽度只用于布局，不推断设备。折叠状态由 [Flutter 窗口特征和鸿蒙桥接层](doc/harmony-design/FOLD.md) 提供，交给页面容器分区，控件按分区内的约束和安全区排版。[智慧屏](doc/harmony-design/VISION.md) 按 `tv` 自动适配，查询用 `OhosDeviceScope.isVisionOf(context)`。`OhosDeviceType` 仍只有手机与 PC。保留方向键、确认和返回路径，展示项不可抢焦点。[智能座舱](doc/harmony-design/COCKPIT.md)由 `car` 自动启用，车况、屏位与 HiCar 由宿主提供，未知或失联时撤销受限操作。**别把穿戴值用到手机布局**。
 7. **查数值的优先级**：`pattern.json` → `float_sys.json` → `float.json` → `source/*.ets` → 标注配图。设计稿建议值不等于组件令牌。资源表里没有的项（如半模态 8vp 顶距、按钮 448vp 上限、菜单 12vp 左右留白）写成带出处的常量就是对的，**不要编造 `sys.float.*` 名字**。查令牌用 `tool/token_lookup.py`。
 8. **不要手改 `doc/reference/`**（官方镜像）。刷新只用 `./tool/upstream.sh`，直接跑 `fetch_*.sh` 不写 manifest。
 

@@ -5,6 +5,7 @@ import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_light_material.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 
 /// 背板模糊的生效策略，对应官方 `BlurStrategy`
@@ -609,7 +610,10 @@ class _SecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double size =
-        button.width ?? OhosActionBarMetrics.secondaryButtonSize;
+        button.width ??
+        (OhosDeviceScope.usesLargeTargetsOf(context)
+            ? OhosActionBarMetrics.buttonSize
+            : OhosActionBarMetrics.secondaryButtonSize);
 
     return _CircleButton(
       size: size,

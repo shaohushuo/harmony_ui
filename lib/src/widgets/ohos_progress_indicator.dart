@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_contrast.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
@@ -763,7 +764,9 @@ class _IndeterminateCycleState extends State<_IndeterminateCycle>
   }
 
   void _sync() {
-    final Duration scaled = OhosTheme.of(context).policy.statusMotion(_cycle);
+    final Duration scaled = restrictedCockpit(context)
+        ? Duration.zero
+        : OhosTheme.of(context).policy.statusMotion(_cycle);
     if (!widget.enabled || scaled == Duration.zero) {
       if (_controller.isAnimating) {
         _controller.stop();

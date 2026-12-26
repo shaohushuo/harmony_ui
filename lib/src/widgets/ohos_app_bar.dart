@@ -3,7 +3,10 @@ import 'dart:ui' as ui;
 
 import '../material_compat.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart'
+    show OverScrollHeaderStretchConfiguration;
 
+import '../motion/ohos_motion.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_icon_button.dart';
@@ -745,12 +748,23 @@ class OhosSliverAppBar extends StatelessWidget {
   final List<Widget>? actions;
   final OhosTitleMode mode;
   @override
-  Widget build(BuildContext context) =>
-      SliverPersistentHeader(pinned: true, delegate: _TitleHeader(this));
+  Widget build(BuildContext context) => SliverPersistentHeader(
+    pinned: true,
+    delegate: _TitleHeader(
+      this,
+      mode == OhosTitleMode.free && OhosMotion.enabledOf(context),
+    ),
+  );
 }
 
 class _TitleHeader extends SliverPersistentHeaderDelegate {
-  _TitleHeader(this.bar);
+  _TitleHeader(this.bar, this.stretch);
+  final bool stretch;
+
+  @override
+  OverScrollHeaderStretchConfiguration? get stretchConfiguration =>
+      stretch ? OverScrollHeaderStretchConfiguration() : null;
+
   final OhosSliverAppBar bar;
   bool get hasSubtitle => bar.subtitle?.isNotEmpty == true;
   bool get modal => bar.mode == OhosTitleMode.modal;
@@ -763,7 +777,8 @@ class _TitleHeader extends SliverPersistentHeaderDelegate {
   @override
   double get minExtent => bar.mode == OhosTitleMode.free ? 56 : maxExtent;
   @override
-  bool shouldRebuild(_TitleHeader oldDelegate) => bar != oldDelegate.bar;
+  bool shouldRebuild(_TitleHeader oldDelegate) =>
+      bar != oldDelegate.bar || stretch != oldDelegate.stretch;
 
   @override
   Widget build(
@@ -833,37 +848,50 @@ class _TitleHeader extends SliverPersistentHeaderDelegate {
               end: 16,
               top: 56,
               bottom: 0,
-              child: ClipRect(
-                child: OverflowBox(
-                  alignment: Alignment.topLeft,
-                  minHeight: 0,
-                  maxHeight: maxExtent - 56,
-                  child: ExcludeSemantics(
-                    excluding: progress >= .5,
-                    child: Opacity(
-                      opacity: 1 - progress,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Flexible(
-                            flex: 2,
-                            child: Text(
-                              bar.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: theme.textPrimaryColor,
-                                fontSize: 32 - 12 * progress,
-                                fontWeight: FontWeight.w600,
-                              ),
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  // 内容跟随整个越界量，标题只走一部分；向上滚动仍沿原折叠轨迹。
+                  final over = math.max(
+                    0.0,
+                    bounds.maxHeight - (maxExtent - 56),
+                  );
+                  final shift = stretch ? OhosMotion.damp(over * .5, 48) : 0.0;
+                  return ClipRect(
+                    child: Transform.translate(
+                      offset: Offset(0, shift),
+                      child: OverflowBox(
+                        alignment: Alignment.topLeft,
+                        minHeight: 0,
+                        maxHeight: maxExtent - 56,
+                        child: ExcludeSemantics(
+                          excluding: progress >= .5,
+                          child: Opacity(
+                            opacity: 1 - progress,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Flexible(
+                                  flex: 2,
+                                  child: Text(
+                                    bar.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: theme.textPrimaryColor,
+                                      fontSize: 32 - 12 * progress,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                if (hasSubtitle) Flexible(child: sub),
+                              ],
                             ),
                           ),
-                          if (hasSubtitle) Flexible(child: sub),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
         ],

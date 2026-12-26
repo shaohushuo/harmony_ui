@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmony UI · 折叠屏控件复核</title>
+<style>
+:root{--ink:#131e32;--muted:#56687c;--line:#dce4ed;--blue:#0055be;--paper:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 3vw;background:#101f38;color:white}
+header strong{letter-spacing:1px}header span{color:#b9ceeb;font-size:13px}
+main{max-width:1740px;margin:auto;padding:26px 3vw;display:grid;grid-template-columns:222px minmax(0,1fr);gap:2.5vw}
+aside{position:sticky;top:16px;align-self:start}nav{overflow:auto;max-height:calc(100vh - 130px);margin-top:10px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:10px;padding:8px 12px}
+button,select{cursor:pointer}button:hover,button.active{background:#dce9ff;color:var(--blue)}
+nav button{display:flex;gap:10px;background:transparent;border:none;width:100%;text-align:left}
+nav small{font:12px/24px ui-monospace,monospace;color:var(--muted)}input{width:100%}button.active{font-weight:600}
+h1{margin:0;font-size:30px;letter-spacing:-1px}a{color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}
+h1+code,p,figcaption,.hint,summary{color:var(--muted)}h1+code{font-size:13px}
+.row,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.controls{padding:16px 0}.controls>div{display:flex;gap:5px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure,details{margin:0;border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}
+h3{font-size:15px;margin:0;padding:11px 16px}figure a{display:flex;align-items:center;justify-content:center;background:#e5ebf2;overflow:hidden;border-block:1px solid var(--line)}
+figure img{display:block;width:100%;object-fit:contain;max-height:54vh}figcaption{padding:9px 14px;font:12px/1.6 ui-monospace,monospace}
+summary{cursor:pointer;padding:12px 16px}details{margin-top:14px}details img{max-height:52vh;max-width:97%;display:block;margin:0 auto 14px}
+.hint{font-size:13px}.note{margin:0 15px 13px;font-size:13px;color:#36465c;line-height:1.55}#overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;padding:12px}
+#overview button{font:12px/1.5 system-ui;padding:8px 4px}#overview img{margin-bottom:6px;height:94px;width:100%;object-fit:contain}
+@media(max-width:980px){main{display:block}aside{position:static}nav{display:flex;gap:4px;overflow:auto;margin-bottom:16px}nav button{white-space:nowrap;width:auto}header span{display:none}}
+@media(max-width:610px){.grid{grid-template-columns:1fr}h1{font-size:25px}.controls button{padding:6px 9px}}
+</style>
+<style>
+#stage{position:relative;display:block;background:#e5ebf2}
+#stage img{max-height:none;width:100%}
+#stage b{position:absolute;pointer-events:none;outline:2px solid #198afa;outline-offset:-2px;background:#3fa6ff0c}
+#stage i{position:absolute;background:repeating-linear-gradient(135deg,#ff964649 0 5px,#ff964614 5px 10px);pointer-events:none}
+.focus{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}
+#overview{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+#overview button{border-radius:12px;overflow:hidden}
+#overview img{height:118px}#overview button span{display:block;font:12px ui-monospace,monospace;color:#5d6e81}
+#overview button.active{border-color:var(--blue)}
+#variants{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#variants img{max-height:130px;width:100%;object-fit:contain;display:block;margin-bottom:4px}
+#variants button{min-width:0}#targets{font:13px/1.7 ui-monospace,monospace}
+@media(max-width:760px){.focus{grid-template-columns:1fr}#overview{grid-template-columns:1fr 1fr}}
+</style>
+<header><strong>HARMONY UI　/　折叠屏</strong><span id="total"></span></header>
+<main><aside><input id="search" placeholder="查找控件或 API" aria-label="查找控件或 API"><nav></nav></aside>
+<section>
+<div class="row"><div><h1></h1><code></code></div><a id="official" target="_blank" rel="noopener">华为设计规范 ↗</a></div>
+<div class="controls"><div id="theme"></div><select id="pose" aria-label="选择折叠状态"></select></div>
+<div class="focus">
+<figure><h3 id="caption"></h3><a target="_blank" id="stage"><img alt="Flutter 渲染原图"><i></i><b></b></a><figcaption id="targets"></figcaption></figure>
+<div><div id="variants"></div>
+<p><label><input id="guides" type="checkbox" checked style="width:auto"> 显示目标与避让区域</label></p>
+<p class="hint">蓝框标出样本或浮层目标文字，橙色斜纹标出避让区域。点击大图可查看原始截图。坐标为逻辑像素。</p>
+<p id="note"></p>
+<details id="reference"><summary>对照官方参考图</summary><img alt="官方参考"></details>
+</div></div>
+<h2>同一控件在不同窗口中的表现</h2>
+<p class="hint">在 Flutter 主机测试中注入窗口、折痕、主题及设备类型。机型名称用于标识尺寸比例，截图未经过真机采集。点击缩略图切换上方原图。</p>
+<div id="overview"></div>
+</section></main>
+<script>
+const data=/*DATA*/;
+const $=q=>document.querySelector(q), keys=Object.keys(data.items), poses=Object.keys(data.poses), modes=['浅色','深色','浅墨','深墨'];
+const names={'x6-cover':'X6 外屏','x6-open':'X6 内屏','pura-cover':'阔折叠外屏','pura-open':'阔折叠内屏','xt-single':'XT 单屏','xt-dual':'XT 双屏','xt-triple':'XT 三屏',book:'书本','book-rtl':'书本 · RTL 大字','two-folds':'双折痕',tabletop:'悬停','tabletop-short':'悬停 · 短窗','tabletop-tall':'悬停 · 竖窗',hinge:'实体铰链',small:'窄窗 · 大字',landscape:'横屏','pc-flat':'PC 展开','pc-book':'PC 书本','pc-table':'PC 悬停','pc-window':'PC 悬停 · 分窗'};
+const [item,mode,slot]=location.hash.slice(1).split('/');
+let id=keys.includes(item)?item:'bindsheet',theme=data.modes.includes(mode)?mode:'light',pose=poses.includes(slot)?slot:'tabletop';
+const path=(p,m)=>[data.poses[p].profile,m,data.poses[p].slot,id+'.png'].join('/');
+const dim=p=>data.poses[p].width+' × '+data.poses[p].height;
+$('#total').textContent=keys.length+' 个控件　·　4 种主题　·　'+poses.length+' 个窗口与姿态组合　·　'+Object.keys(data.bounds).length.toLocaleString()+' 张渲染图';
+function button(text,on,fn,src){
+ const b=document.createElement('button');b.textContent=text;b.classList.toggle('active',on);
+ if(src){const img=new Image();img.alt='';img.src=src;b.prepend(img)}
+ b.onclick=()=>{fn();render()};return b
+}
+function filter(){
+ const q=$('#search').value.trim().toLowerCase();$('nav').replaceChildren();
+ keys.forEach((k,i)=>{const t=data.items[k];if((t.name+t.symbol+k).toLowerCase().includes(q))$('nav').append(button(String(i+1).padStart(2,'0')+'　'+t.name,k===id,()=>id=k))})
+}
+function render(){
+ filter();const it=data.items[id],p=data.poses[pose],src=path(pose,theme),r=data.bounds[src];
+ $('h1').textContent=it.name;$('code').textContent=it.symbol;$('#official').href=it.url;
+ $('#reference').hidden=!it.reference;if(it.reference)$('#reference img').src=it.reference;
+ $('#note').textContent=it.notes[p.profile==='phone'?0:1];
+ $('#pose').value=pose;$('#caption').textContent=names[pose]+'　'+dim(pose);
+ $('#theme').replaceChildren();$('#variants').replaceChildren();
+ data.modes.forEach((m,i)=>{for(const box of ['#theme','#variants'])$(box).append(button(modes[i],m===theme,()=>theme=m,box==='#theme'?null:path(pose,m)))});
+ $('#stage').href=src;$('#stage img').src=src;
+ function mark(el,[x,y,w,h]){el.style.cssText='left:'+100*x/p.width+'%;top:'+100*y/p.height+'%;width:'+100*w/p.width+'%;height:'+100*h/p.height+'%';el.hidden=!$('#guides').checked}
+ mark($('#stage b'),r);$('#stage').querySelectorAll('i').forEach(e=>e.remove());
+ if(p.kind!=='flat'&&p.kind!=='none'){
+ const gap=p.profile==='phone'?16:32;
+ for(const a of p.kind==='hinge'?[p.axes[0]]:p.axes){const el=document.createElement('i');$('#stage').append(el);
+ mark(el,p.kind==='table'?[0,a-gap,p.width,p.profile==='phone'?56:64]:p.kind==='hinge'?[a,0,p.axes[1]-a,p.height]:[a-gap,0,2*gap,p.height])}}
+ $('#targets').textContent='目标　('+r[0]+', '+r[1]+')　'+r[2]+' × '+r[3];
+ $('#overview').replaceChildren();poses.forEach(s=>{const b=button(names[s],pose===s,()=>pose=s,path(s,theme));const t=document.createElement('span');t.textContent=dim(s);b.append(t);$('#overview').append(b)});
+ history.replaceState(null,'','#'+[id,theme,pose].join('/'))
+}
+poses.forEach(s=>$('#pose').add(new Option(names[s]+' · '+dim(s),s)));
+$('#search').oninput=filter;$('#guides').onchange=render;$('#pose').onchange=e=>{pose=e.target.value;render()};render()
+</script></html>

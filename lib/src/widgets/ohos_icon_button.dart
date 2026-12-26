@@ -2,6 +2,7 @@ import '../material_compat.dart';
 
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
+import 'ohos_device_scope.dart';
 
 /// A square icon button with HarmonyOS press feedback, the counterpart of
 /// Flutter's [IconButton].
@@ -48,7 +49,10 @@ class OhosIconButton extends StatelessWidget {
     final bool enabled = onPressed != null;
     final Color effective =
         color ?? (enabled ? theme.textPrimaryColor : theme.textTertiaryColor);
-    final BorderRadius radius = BorderRadius.circular(size / 2);
+    final extent = size == 48 && OhosDeviceScope.usesLargeTargetsOf(context)
+        ? OhosDeviceScope.minimumTargetSizeOf(context)!
+        : size;
+    final BorderRadius radius = BorderRadius.circular(extent / 2);
     final String? label = (tooltip != null && tooltip!.isNotEmpty)
         ? tooltip
         : null;
@@ -72,8 +76,8 @@ class OhosIconButton extends StatelessWidget {
           semanticLabel: label,
           borderRadius: radius,
           child: SizedBox(
-            width: size,
-            height: size,
+            width: extent,
+            height: extent,
             child: Center(
               child: IconTheme.merge(
                 data: IconThemeData(size: iconSize, color: effective),

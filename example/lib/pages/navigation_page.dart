@@ -168,7 +168,11 @@ class _SafeAreaDemoEntry extends StatelessWidget {
       child: OhosButton(
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute<void>(builder: (_) => const SafeAreaPage()),
+          OhosPageRoute<void>(
+            context: context,
+            settings: const RouteSettings(name: '安全区对照'),
+            builder: (_) => const SafeAreaPage(),
+          ),
         ),
         child: const Text('打开对照页'),
       ),

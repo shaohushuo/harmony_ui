@@ -187,7 +187,9 @@ class _ContactsSceneState extends State<ContactsScene> {
 
   Future<void> _add() async {
     final draft = await Navigator.of(context).push<_ContactDraft>(
-      MaterialPageRoute(
+      OhosPageRoute<_ContactDraft>(
+        context: context,
+        transition: OhosPageTransition.create,
         builder: (_) => _ContactForm(existingNames: _people.toSet()),
       ),
     );

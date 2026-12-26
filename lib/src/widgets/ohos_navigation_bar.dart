@@ -1,11 +1,14 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_transitions.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import 'press_light.dart';
 import '../theme/ohos_theme.dart';
 import '../theme/ohos_stroke.dart';
 import 'ohos_light_material.dart';
+import 'ohos_device_scope.dart';
+import 'cockpit_layout.dart';
 import 'ohos_press_feedback.dart';
 
 /// Destination model of an [OhosNavigationBar].
@@ -201,7 +204,9 @@ class _OhosNavigationBarState extends State<OhosNavigationBar> {
   double get _defaultHeight =>
       widget.type == OhosNavigationBarType.float ? 56 : 48;
 
-  double get _effectiveHeight => widget.height ?? _defaultHeight;
+  double get _effectiveHeight =>
+      widget.height ??
+      (OhosDeviceScope.usesLargeTargetsOf(context) ? 64 : _defaultHeight);
 
   // 《底部页签》图 19、21、22 的居中布局。HdsTabs 的 barWidth
   // 默认算法另见 OhosFloatingTabBar，此处使用设计稿的 80/88vp 档位。
@@ -339,6 +344,32 @@ class _OhosNavigationBarState extends State<OhosNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.dependOnInheritedWidgetOfExactType<CockpitRail>() != null) {
+      final theme = OhosTheme.of(context);
+      return ColoredBox(
+        color: widget.backgroundColor ?? theme.cardColor,
+        child: ListView(
+          primary: false,
+          padding: EdgeInsets.zero,
+          children: [
+            for (int i = 0; i < widget.destinations.length; i++)
+              SizedBox(
+                height: _effectiveHeight,
+                child: _OhosNavItem(
+                  destination: widget.destinations[i],
+                  selected: i == widget.currentIndex,
+                  onTap: () => widget.onDestinationSelected(i),
+                  inline: false,
+                  lit: false,
+                  barHeight: _effectiveHeight,
+                  iconSize: widget.iconSize,
+                  maxTextScaleFactor: widget.maxTextScaleFactor,
+                ),
+              ),
+          ],
+        ),
+      );
+    }
     final child = _buildBar(context);
     // 图 02 中 48/56 为栏体本身，不含手势安全区。
     final theme = OhosTheme.of(context);
@@ -567,16 +598,23 @@ class _OhosNavItem extends StatelessWidget {
       children: <Widget>[
         IconTheme.merge(
           data: IconThemeData(color: fgColor, size: iconSize),
-          child: selected
-              ? (destination.selectedIcon ?? destination.icon)
-              : destination.icon,
+          child: OhosSymbolTransition(
+            active: selected,
+            child: selected
+                ? (destination.selectedIcon ?? destination.icon)
+                : destination.icon,
+          ),
         ),
         if (destination.badge != null)
           Positioned(top: -6, right: -8, child: destination.badge!),
       ],
     );
 
-    final double labelSize = inline ? _floatLabelSize : _tileLabelSize;
+    final double labelSize = OhosDeviceScope.usesLargeTargetsOf(context)
+        ? 16
+        : inline
+        ? _floatLabelSize
+        : _tileLabelSize;
     final Text label = Text(
       destination.label,
       maxLines: 1,

@@ -21,11 +21,13 @@
     <header>
       <nav>
         <a class="brand" href="./"><img alt="" src="logo.svg" />harmony_ui</a>
+        <a id="toDesktop" data-demo="gallery-desktop" href="lab.html?item=gallery-desktop">桌面</a>
         <button id="browse" class="choose" aria-haspopup="dialog" aria-controls="catalog">
-          <i data-icon="grid"></i>场景与组件<span>⌄</span>
+          <i data-icon="grid"></i>全部功能<span>⌄</span>
         </button>
         <span id="breadcrumb"></span>
-        <a class="standalone" href="demo/" target="_blank" rel="noopener">完整画廊 ↗</a>
+        <a class="shortcut" data-demo="gallery-motion" href="lab.html?item=gallery-motion">动效与转场</a>
+        <a class="shortcut" data-demo="gallery-home" href="lab.html?item=gallery-home">完整画廊</a>
         <button id="share" aria-label="复制当前预览链接" title="复制当前预览链接">
           <i data-icon="share"></i>
         </button>
@@ -71,7 +73,16 @@
         <div id="viewport">
           <div id="frame">
             <div class="screen">
-              <div class="bar" aria-hidden="true"><span>09:41</span><i></i><span>5G ▰</span></div>
+              <div class="bar" aria-hidden="true">
+                <span id="systemClock"></span><i></i>
+                <svg width="76" height="16" viewBox="0 0 76 16" fill="currentColor">
+                  <path d="M0 5Q8 -2 16 5L14.5 6.5Q8 1 1.5 6.5ZM3 8Q8 3 13 8L11.5 9.5Q8 6 4.5 9.5ZM6 11Q8 9 10 11L8 14Z"/>
+                  <path d="M21 14v-3h2v3zm4 0V8h2v6zm4 0V5h2v9zm4 0V2h2v12zM39 14v-3h2v3zm4 0V8h2v6zm4 0V5h2v9zm4 0V2h2v12z"/>
+                  <rect x="56" y="2.5" width="17" height="11" rx="3" fill="none" stroke="currentColor"/>
+                  <rect x="57.5" y="4" width="14" height="8" rx="2"/>
+                  <rect x="74.5" y="6" width="1.5" height="4" rx=".75"/>
+                </svg>
+              </div>
               <div class="display">
                 <div class="appWindow">
                   <div class="desktop">
@@ -194,6 +205,7 @@
           <div class="eyebrow"><span id="category"></span><button id="next">下一个 →</button></div>
           <h1 id="title">载入体验馆</h1>
           <p id="hint"></p>
+          <div id="launchpad" hidden></div>
           <div id="related" aria-label="选择场景中的组件"></div>
         </div>
         <div class="technical">

@@ -4,6 +4,11 @@ import 'dart:js_interop';
 import 'package:flutter/widgets.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 import 'package:ohos_ui_example/main.dart' as gallery;
+import 'package:ohos_ui_example/desktop/desktop_page.dart';
+import 'package:ohos_ui_example/desktop/experience.dart';
+import 'package:ohos_ui_example/desktop/settings_page.dart';
+import 'package:ohos_ui_example/desktop/light_page.dart';
+import 'package:ohos_ui_example/desktop/theme_page.dart';
 import 'package:ohos_ui_example/official/case_frame.dart';
 import 'package:ohos_ui_example/official/catalog.dart';
 import 'package:ohos_ui_example/official/immersive_sample.dart';
@@ -22,7 +27,7 @@ void notify(String type, String value) => _send(type.toJS, value.toJS);
 
 void main() {
   if (Uri.base.queryParameters['embed'] != '1') {
-    gallery.main();
+    runApp(const gallery.OhosUiGalleryApp());
     return;
   }
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +40,13 @@ void main() {
 }
 
 // Keep the original gallery builders. Nested examples also have direct links.
+final _homeSignal = ValueNotifier(0);
 final _pages = <String, WidgetBuilder>{
+  '体验桌面': (_) => DesktopPage(homeSignal: _homeSignal),
+  '主题中心': (_) => const ThemePage(),
+  '沉浸光感': (_) => const LightPage(),
+  '体验设置': (_) => const SettingsPage(),
+  '完整画廊': (_) => const gallery.HomePage(),
   for (final page in gallery.HomePage.categories) page.title: page.builder,
   '安全区对照': (_) => const SafeAreaPage(),
   '探索 · 滚动收起搜索框': (_) => const ImmersiveSample(),
@@ -48,6 +59,10 @@ void _configure(
   JSString theme,
   JSNumber revision,
 ) {
+  if (item.toDart == '@home') {
+    _homeSignal.value++;
+    return;
+  }
   final mode = theme.toDart;
   if (mode == 'ink_dark') {
     showDarkInk();
@@ -67,7 +82,8 @@ void _configure(
   runApp(
     _Preview(
       key: ValueKey((id, revision.toDartInt)),
-      pc: device.toDart == 'pc',
+      device: device.toDart,
+      id: id,
       scene: scene,
       standalone: sample != null,
       child: page != null
@@ -78,39 +94,56 @@ void _configure(
   WidgetsBinding.instance.addPostFrameCallback((_) => notify('rendered', id));
 }
 
-class _Preview extends StatelessWidget {
+class _Preview extends StatefulWidget {
   const _Preview({
     super.key,
-    required this.pc,
+    required this.device,
+    required this.id,
     required this.scene,
     required this.standalone,
     required this.child,
   });
-  final bool pc;
+  final String device;
+  final String id;
   final bool standalone;
   final GalleryScene? scene;
   final Widget child;
 
   @override
+  State<_Preview> createState() => _PreviewState();
+}
+
+class _PreviewState extends State<_Preview> {
+  late final observer = ExampleObserver(
+    (name) => notify('page', name),
+    fallback: widget.id,
+  );
+  @override
   Widget build(BuildContext context) {
+    final desktop = widget.id == '体验桌面';
     return gallery.OhosUiGalleryApp(
-      platform: pc ? TargetPlatform.windows : TargetPlatform.android,
+      platform: widget.device == 'pc'
+          ? TargetPlatform.windows
+          : TargetPlatform.android,
+      device: widget.device,
+      observers: [observer],
+      onPage: (name) => notify('page', name),
       home: PopScope(
         canPop: false,
         onPopInvokedWithResult: (popped, _) {
-          if (!popped) notify('browse', '');
+          if (!popped && !desktop) notify('browse', '');
         },
-        child: child,
+        child: widget.child,
       ),
       builder: (context, navigator) => Listener(
         behavior: HitTestBehavior.translucent,
-        onPointerDown: standalone
+        onPointerDown: widget.standalone
             ? null
             : (event) {
                 final slug = _componentAt(
                   context,
                   event.position,
-                  scene?.controls,
+                  widget.scene?.controls,
                 );
                 if (slug != null) notify('focus', slug);
               },
@@ -124,6 +157,8 @@ class _Preview extends StatelessWidget {
 // Use type checks instead of runtimeType strings, which are minified on web.
 String? _componentAt(BuildContext root, Offset point, List<String>? controls) {
   String? found;
+  String? motion;
+  String? sample;
   void visit(Element element) {
     if (element.widget case Offstage(offstage: true)) return;
     if (element is RenderObjectElement && element.renderObject is RenderBox) {
@@ -134,8 +169,30 @@ String? _componentAt(BuildContext root, Offset point, List<String>? controls) {
         return;
       }
     }
+    if (element.widget case SizedBox(
+      key: ValueKey<String>(:final value),
+    ) when controls == null && value.startsWith('sample:')) {
+      sample = value.substring('sample:'.length);
+    }
     if (element.widget case DemoSection(:final title) when controls == null) {
       found = RegExp(r'(?:show)?Ohos\w+').firstMatch(title)?.group(0);
+    }
+    // Keep the transition sample selected when its photo or icon is hit.
+    if (controls == null) {
+      motion = switch (element.widget) {
+        OhosSharedContainer() => motion ?? 'OhosSharedContainer',
+        OhosSharedElement() => motion ?? 'OhosSharedElement',
+        OhosSearchTransition() => 'OhosSearchTransition',
+        OhosLightMaterial() => 'OhosLightMaterial',
+        OhosMotionList() => 'OhosMotionList',
+        OhosPressShadow() => 'OhosPressShadow',
+        OhosLightSource() => 'OhosLightSource',
+        OhosGestureTransition() => 'OhosGestureTransition',
+        OhosSymbolTransition() => 'OhosSymbolTransition',
+        OhosSpringBuilder() => 'OhosSpringBuilder',
+        OhosTransitionSwitcher() => motion ?? 'OhosTransitionSwitcher',
+        _ => motion,
+      };
     }
     final id = switch (element.widget) {
       OhosNavigationBar() => 'bottomtab',
@@ -176,5 +233,5 @@ String? _componentAt(BuildContext root, Offset point, List<String>? controls) {
   }
 
   root.visitChildElements(visit);
-  return found;
+  return sample ?? motion ?? found;
 }

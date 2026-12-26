@@ -63,7 +63,7 @@ function foldSize() {
 devices.fold = foldSize();
 const github = 'https://github.com/shaohushuo/harmony_ui/blob/main/';
 const iframe = $('preview');
-let current,
+let rootItem, current,
   focusId,
   tab = 'code',
   device = Object.hasOwn(devices, param.get('device')) ? param.get('device') : 'phone';
@@ -109,7 +109,7 @@ function configure() {
     {
       channel: 'harmony-ui',
       type: 'configure',
-      item: scenes[current]?.name || demos[current]?.name || current,
+      item: scenes[rootItem]?.name || demos[rootItem]?.name || rootItem,
       theme: theme.value,
       device: device === 'foldpc' ? 'pc' : device,
       revision,
@@ -135,12 +135,21 @@ window.addEventListener('message', (event) => {
       $('loading').hidden = true;
       iframe.dataset.rendered = data.value;
       break;
+    case 'page': {
+      const id = Object.hasOwn(controls,data.value) ? data.value :
+        Object.keys({...scenes,...demos}).find(key => (scenes[key] || demos[key]).name === data.value);
+      if (id && id !== current) select(id, undefined, true);
+      break;
+    }
     case 'focus': {
       const symbol = controls[data.value]?.symbol || data.value;
       if (demos[current]?.samples[symbol]) showDocs(symbol);
       else if (scenes[current]?.controls.includes(data.value)) showDocs(data.value);
       break;
     }
+    case 'search':
+      searchCatalog();
+      break;
     case 'browse':
       browse();
       break;
@@ -398,9 +407,20 @@ function showDocs(id) {
     '的用法。设备外框与逻辑尺寸用于比较布局，智慧屏和车机不模拟原生系统、遥控器或车辆接口。';
   showTab(tab);
 }
-function select(id, focus) {
+function select(id, focus, internal = false) {
   if ($('studio').dataset.window === 'minimized') setWindow('maximized');
+  if (!internal) {
+    if (rootItem === 'gallery-desktop' && id === rootItem && ready) {
+      iframe.contentWindow.postMessage({channel:'harmony-ui', type:'configure', item:'@home',
+        device, theme:theme.value, revision}, location.origin);
+    } else if (rootItem === id) revision++;
+    rootItem = id;
+  }
+  $('launchpad').hidden = id !== 'gallery-desktop';
+  $('studio').toggleAttribute('data-home', id === 'gallery-desktop');
   current = id;
+  for (const link of all('[data-demo]'))
+    link.setAttribute('aria-current', link.dataset.demo === id ? 'page' : 'false');
   for (const tile of all('#sceneTiles button'))
     tile.setAttribute('aria-pressed', String(tile.dataset.scene === id));
   const scene = scenes[id],
@@ -428,6 +448,7 @@ function select(id, focus) {
     showDocs(scene ? (scene.controls.includes(focus) ? focus : scene.focus) : id);
   }
   $('docs').scrollTo(0, 0);
+  if (internal) { save(); return; }
   closeCatalog();
   configure();
   if (matchMedia('(max-width:940px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -435,8 +456,15 @@ function select(id, focus) {
 function matches() {
   const filter = $('query').value.trim().toLowerCase();
   const groups = new Map();
+  const sceneEntries = {
+    'gallery-desktop': demos['gallery-desktop'],
+    'gallery-scenes': demos['gallery-scenes'],
+    'gallery-motion': demos['gallery-motion'],
+    'gallery-home': demos['gallery-home'],
+    ...scenes,
+  };
   const items =
-    { scenes, demos, controls }[catalogKind] ||
+    { scenes: sceneEntries, demos, controls }[catalogKind] ||
     (filter ? { ...controls, ...scenes, ...demos } : { ...scenes, ...demos, ...controls });
   for (const [id, item] of Object.entries(items)) {
     const fields = [id, item.name, item.symbol, item.group];
@@ -492,6 +520,10 @@ function browse(event) {
   $('picker').hidden = false;
   $('catalog').show();
 }
+function searchCatalog() {
+  if (!$('catalog').open) browse();
+  $('query').focus({ preventScroll: true });
+}
 function closeCatalog() {
   if (!$('catalog').open) return;
   iframe.inert = false;
@@ -504,9 +536,38 @@ function escapePreview() {
   else if (document.body.classList.contains('full')) fullscreen();
 }
 async function start() {
+  function setClock(){
+    $('systemClock').textContent = new Date().toTimeString().slice(0,5);
+  }
+  setClock();
+  setInterval(setClock,15000);
   const response = await fetch('catalog.json');
   if (!response.ok) throw Error('目录加载失败');
   ({ controls, scenes, demos } = await response.json());
+  for (const [slug, label] of [
+    ['home','完整画廊'],['scenes','8 个应用场景'],['motion','动效中心'],
+    ['light','沉浸光感'],['official','42 个控件'],['icons','图标库'],
+    ['adaptive-workspace','自适应布局'],['themes','主题中心'],['settings','体验设置']
+  ]) {
+    const id='gallery-'+slug;
+    if (!demos[id]) throw Error('缺少入口 '+id);
+    const button=choice(label,()=>select(id),false);
+    button.dataset.launch=id;
+    $('launchpad').append(button);
+  }
+  document.addEventListener('keydown',event=>{
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==='k') {
+      event.preventDefault();
+      searchCatalog();
+    }
+  });
+  for (const link of all('[data-demo]')) {
+    link.onclick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(link.dataset.demo);
+    };
+  }
   $('samplePicker').onchange = (event) => showDocs(event.target.value);
   for (const button of all('[data-kind]')) button.onclick = () => filterCatalog(button.dataset.kind);
   $('browseFull').onclick = browse;
@@ -568,7 +629,7 @@ async function start() {
   select(
     Object.hasOwn(scenes, item) || Object.hasOwn(controls, item) || Object.hasOwn(demos, item)
       ? item
-      : 'discover',
+      : 'gallery-desktop',
     param.get('focus'),
   );
   resize(device);

@@ -34,7 +34,11 @@ class OfficialGallery extends StatelessWidget {
                     divider: !game,
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute<void>(
+                      OhosPageRoute<void>(
+                        context: context,
+                        settings: RouteSettings(
+                          name: game ? '游戏 · 分类移入标题栏' : '探索 · 滚动收起搜索框',
+                        ),
                         builder: (_) => ImmersiveSample(game: game),
                       ),
                     ),
@@ -91,7 +95,9 @@ class OfficialGallery extends StatelessWidget {
                                 FocusScope.of(context).unfocus();
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute<void>(
+                                  OhosPageRoute<void>(
+                                    context: context,
+                                    settings: RouteSettings(name: item.slug),
                                     builder: (_) => OfficialDetail(item),
                                   ),
                                 );

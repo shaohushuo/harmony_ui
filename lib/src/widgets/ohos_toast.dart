@@ -3,10 +3,15 @@ import 'dart:math' as math;
 
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_fold_layout.dart';
+
+import 'device_style.dart';
 import 'ohos_light_material.dart';
 
 final _dismissToast = Expando<VoidCallback>();
@@ -92,28 +97,39 @@ void showOhosToast(
   IconData? icon,
   bool lightMaterial = false,
 }) {
+  if (blockedCockpitCommand(context)) return;
   final OverlayState overlay = Overlay.of(context);
   final OhosThemeData theme = OhosTheme.of(context);
+  final captured = InheritedTheme.capture(from: context, to: overlay.context);
   _dismissToast[overlay]?.call();
   final transition = ohosMotion(context, OhosGeometry.durationShort);
   final fade = duration > transition * 2 ? transition : Duration.zero;
   bool leaving = false;
+  late final VoidCallback dismiss;
   final entry = OverlayEntry(
-    builder: (context) => OhosTheme(
-      data: theme,
-      child: TweenAnimationBuilder<double>(
-        duration: fade,
-        tween: Tween(
-          begin: fade == Duration.zero ? 1.0 : 0.0,
-          end: leaving ? 0.0 : 1.0,
-        ),
-        builder: (context, t, child) => Opacity(opacity: t, child: child),
-        child: _OhosToastOverlay(
-          message: message,
-          icon: icon,
-          theme: theme,
-          position: position,
-          lightMaterial: lightMaterial,
+    builder: (context) => CockpitOverlay(
+      dismiss: dismiss,
+      child: captured.wrap(
+        OhosTheme(
+          data: theme,
+          child: TweenAnimationBuilder<double>(
+            duration: fade,
+            tween: Tween(
+              begin: fade == Duration.zero ? 1.0 : 0.0,
+              end: leaving ? 0.0 : 1.0,
+            ),
+            curve: OhosMotion.decelerate,
+            builder: (context, t, child) => Opacity(opacity: t, child: child),
+            child: OhosFoldLayout(
+              child: _OhosToastOverlay(
+                message: message,
+                icon: icon,
+                theme: theme,
+                position: position,
+                lightMaterial: lightMaterial,
+              ),
+            ),
+          ),
         ),
       ),
     ),
@@ -127,7 +143,10 @@ void showOhosToast(
     });
   }
   late final Timer expiry;
-  void dismiss() {
+  bool closed = false;
+  dismiss = () {
+    if (closed) return;
+    closed = true;
     expiry.cancel();
     exit?.cancel();
     _dismissToast[overlay] = null;
@@ -135,7 +154,7 @@ void showOhosToast(
       entry.remove();
       entry.dispose();
     }
-  }
+  };
 
   expiry = Timer(duration, dismiss);
   _dismissToast[overlay] = dismiss;
@@ -161,33 +180,39 @@ class _OhosToastOverlay extends StatelessWidget {
     final double maxWidth = OhosToastMetrics.maxWidthFor(
       MediaQuery.sizeOf(context),
     );
-    return SafeArea(
-      child: Align(
-        // 底部时贴底留 80vp；顶部时贴安全区；居中时居中。
-        alignment: switch (position) {
-          OhosToastPosition.top => Alignment.topCenter,
-          OhosToastPosition.bottom => Alignment.bottomCenter,
-          OhosToastPosition.center => Alignment.center,
-        },
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: position == OhosToastPosition.top
-                ? OhosToastMetrics.topOffset
-                : 0,
-            bottom: position == OhosToastPosition.bottom
-                ? OhosToastMetrics.bottomOffset
-                : 0,
-            left: OhosToastMetrics.sideMargin,
-            right: OhosToastMetrics.sideMargin,
-          ),
-          child: IgnorePointer(
-            // 浮层形态与页面内形态是**同一个组件**：两处的宽度上限、内边距、
-            // 圆角都只有一份实现，不会各自漂移。
-            child: OhosToast(
-              message: message,
-              icon: icon,
-              maxWidth: maxWidth,
-              lightMaterial: lightMaterial,
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SafeArea(
+        child: Align(
+          // 底部时贴底留 80vp；顶部时贴安全区；居中时居中。
+          alignment: switch (position) {
+            OhosToastPosition.top => Alignment.topCenter,
+            OhosToastPosition.bottom => Alignment.bottomCenter,
+            OhosToastPosition.center => Alignment.center,
+          },
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: position == OhosToastPosition.top
+                  ? OhosToastMetrics.topOffset
+                  : 0,
+              bottom: position == OhosToastPosition.bottom
+                  ? (MediaQuery.sizeOf(context).height - keyboard < 180
+                        ? 8
+                        : OhosToastMetrics.bottomOffset)
+                  : 0,
+              left: OhosToastMetrics.sideMargin,
+              right: OhosToastMetrics.sideMargin,
+            ),
+            child: IgnorePointer(
+              // 浮层形态与页面内形态是**同一个组件**：两处的宽度上限、内边距、
+              // 圆角都只有一份实现，不会各自漂移。
+              child: OhosToast(
+                message: message,
+                icon: icon,
+                maxWidth: maxWidth,
+                lightMaterial: lightMaterial,
+              ),
             ),
           ),
         ),
@@ -231,7 +256,9 @@ class _ToastSurface extends StatelessWidget {
             : floats
             ? scrim
             : theme.cardColor,
-        borderRadius: BorderRadius.circular(OhosToastMetrics.radius),
+        borderRadius: BorderRadius.circular(
+          controlRadius(context, OhosToastMetrics.radius),
+        ),
         border: floats || lightMaterial
             ? null
             : Border.fromBorderSide(
@@ -261,7 +288,7 @@ class _ToastSurface extends StatelessWidget {
               // 断掉；字体族仍跟随主题，主题没设就用引擎默认。
               style: TextStyle(
                 color: textColor,
-                fontSize: 15,
+                fontSize: isOhosPc(context) ? 14 : 15,
                 fontFamily: theme.typography.fontFamily,
                 decoration: TextDecoration.none,
                 inherit: false,
@@ -304,6 +331,7 @@ class OhosToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = OhosTheme.of(context);
+    if (restrictedCockpit(context)) return const SizedBox.shrink();
     final light = lightMaterial && theme.policy.allowsBlur;
     final surface = _ToastSurface(
       theme: theme,
@@ -321,7 +349,9 @@ class OhosToast extends StatelessWidget {
       child: light
           ? OhosLightMaterial(
               level: OhosLightMaterialLevel.thick,
-              borderRadius: BorderRadius.circular(OhosToastMetrics.radius),
+              borderRadius: BorderRadius.circular(
+                controlRadius(context, OhosToastMetrics.radius),
+              ),
               showShadow: theme.policy.allowsShadow,
               child: surface,
             )

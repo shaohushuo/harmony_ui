@@ -1,8 +1,13 @@
 import '../material_compat.dart';
-import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
+import 'ohos_interaction_region.dart';
+import 'vision_navigation.dart';
 
 /// 滚动条的官方几何，出自系统资源表 `float.json` 的 `ohos_scroll_bar_pattern`
 /// 一组，以及设计规范《滚动条》正文与图注。
@@ -115,10 +120,52 @@ class OhosScrollbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget viewport() {
+      final content = child ?? const SizedBox.shrink();
+      if (!OhosDeviceScope.isVisionOf(context) || child == null) return content;
+      return Focus(
+        canRequestFocus: false,
+        onKeyEvent: (node, e) {
+          if (e is KeyUpEvent || controller.positions.length != 1) {
+            return KeyEventResult.ignored;
+          }
+          // Let focus traversal scroll interactive rows into view. Page only
+          // when the viewport itself is the primary target.
+          if (!node.children.any((child) => child.hasPrimaryFocus)) {
+            return KeyEventResult.ignored;
+          }
+          final position = controller.position;
+          if (!position.hasContentDimensions) return KeyEventResult.ignored;
+          final d = visionDirection(e.logicalKey);
+          final delta = switch (d) {
+            TraversalDirection.down when position.axis == Axis.vertical => 1,
+            TraversalDirection.up when position.axis == Axis.vertical => -1,
+            TraversalDirection.right when position.axis == Axis.horizontal => 1,
+            TraversalDirection.left when position.axis == Axis.horizontal => -1,
+            _ => 0,
+          };
+          if (delta == 0) return KeyEventResult.ignored;
+          final next =
+              (position.pixels +
+                      (axisDirectionIsReversed(position.axisDirection)
+                              ? -delta
+                              : delta) *
+                          position.viewportDimension *
+                          .8)
+                  .clamp(position.minScrollExtent, position.maxScrollExtent);
+          if (next == position.pixels) return KeyEventResult.ignored;
+          position.jumpTo(next);
+          return KeyEventResult.handled;
+        },
+        child: OhosInteractionRegion(child: content),
+      );
+    }
+
     final OhosThemeData theme = OhosTheme.of(context);
     final Color color =
         thumbColor ?? theme.policy.line(theme.textPrimaryColor, 0.30);
-    if (expandOnInteraction) {
+    final limited = OhosCockpitScope.maybeOf(context)?.restricted ?? false;
+    if (!limited && (expandOnInteraction || isOhosPc(context))) {
       return _ActiveScrollbar(
         controller: controller,
         thumbVisibility: thumbVisibility,
@@ -129,10 +176,11 @@ class OhosScrollbar extends StatelessWidget {
         timeToFade: OhosScrollbarMetrics.timeToFade,
         fadeDuration: ohosMotion(context, const Duration(milliseconds: 300)),
         padding: EdgeInsets.only(right: edgeMargin),
-        child: child ?? const SizedBox.shrink(),
+        child: viewport(),
       );
     }
     return RawScrollbar(
+      interactive: limited ? false : null,
       controller: controller,
       thickness: thickness,
       radius: Radius.circular(thumbRadius ?? thickness / 2),
@@ -146,7 +194,7 @@ class OhosScrollbar extends StatelessWidget {
       padding: EdgeInsets.only(right: edgeMargin),
       // 3.35.7 的 RawScrollbar 仍要求非空 child：无子节点时给零尺寸占位，
       // 拇指由 controller 关联的（外部）可滚动内容驱动，不影响渲染。
-      child: child ?? const SizedBox.shrink(),
+      child: viewport(),
     );
   }
 }
@@ -221,7 +269,7 @@ class _ActiveScrollbarState extends RawScrollbarState<_ActiveScrollbar> {
   }
 
   void _end(PointerEvent e) {
-    if (e.pointer == _pointer) {
+    if (mounted && e.pointer == _pointer) {
       _pointer = null;
       _hover = false;
       _animate();

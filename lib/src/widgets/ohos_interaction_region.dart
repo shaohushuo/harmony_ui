@@ -1,10 +1,14 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import '../material_compat.dart';
 
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'ohos_device_scope.dart';
 import 'ohos_focus_ring.dart';
+import 'vision_navigation.dart';
 
 /// 给「自己管手势」的控件补上 PC / 2in1 的指针与键盘反馈。
 ///
@@ -73,7 +77,7 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
   }
 
   void _release(PointerEvent event) {
-    if (_pressed == event.pointer) setState(() => _pressed = null);
+    if (mounted && _pressed == event.pointer) setState(() => _pressed = null);
   }
 
   bool _focused = false;
@@ -111,12 +115,14 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
     final Color hoverOverlay = theme.policy.tint(overlay, overlay.a);
     final bool showHover = widget.enabled && hoverOverlay.a > 0;
 
-    final Color focus =
-        widget.focusColor ?? theme.interactiveFocusColor ?? Colors.transparent;
+    final vision = OhosDeviceScope.isVisionOf(context);
+    final adaptive = OhosDeviceScope.isAdaptiveOf(context);
+    final focus = ohosFocusColor(theme, widget.focusColor, adaptive);
     final bool showFocus = widget.enabled && focus.a > 0 && _focused;
 
     return MouseRegion(
       cursor: widget.enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      onHover: adaptive && widget.enabled ? (_) => _setHovered(true) : null,
       onEnter: widget.enabled ? (_) => _setHovered(true) : null,
       onExit: widget.enabled ? (_) => _setHovered(false) : null,
       child: FocusableActionDetector(
@@ -133,64 +139,89 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
                 ),
               }
             : null,
-        child: Stack(
-          fit: StackFit.passthrough,
-          clipBehavior: Clip.none,
-          children: <Widget>[
-            if (widget.pressFeedback)
-              Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: widget.enabled
-                    ? (event) => setState(() => _pressed ??= event.pointer)
-                    : null,
-                onPointerMove: (event) {
-                  if (!(Offset.zero & context.size!).contains(
-                    event.localPosition,
-                  )) {
-                    _release(event);
-                  }
-                },
-                onPointerCancel: _release,
-                onPointerUp: _release,
-                child: widget.child,
-              )
-            else
-              widget.child,
-            if (showHover)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _hovered || _pressed != null ? 1 : 0,
-                    duration: ohosMotion(context, OhosGeometry.durationPress),
-                    curve: OhosGeometry.easeOut,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: hoverOverlay,
-                        borderRadius: radius,
+        child: VisionPointer(
+          child: Stack(
+            fit: StackFit.passthrough,
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              if (widget.pressFeedback || adaptive)
+                Listener(
+                  behavior: widget.pressFeedback
+                      ? HitTestBehavior.opaque
+                      : HitTestBehavior.deferToChild,
+                  onPointerDown: widget.enabled
+                      ? (event) {
+                          if (adaptive &&
+                              event.kind == PointerDeviceKind.touch) {
+                            _setHovered(false);
+                          }
+                          if (widget.pressFeedback) {
+                            setState(() => _pressed ??= event.pointer);
+                          }
+                        }
+                      : null,
+                  onPointerMove: (event) {
+                    // A host permission change may remove the target mid-gesture.
+                    if (!mounted || _pressed != event.pointer) return;
+                    if (!(Offset.zero & context.size!).contains(
+                      event.localPosition,
+                    )) {
+                      _release(event);
+                    }
+                  },
+                  onPointerCancel: _release,
+                  onPointerUp: _release,
+                  child: widget.child,
+                )
+              else
+                widget.child,
+              if (showHover)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _hovered || _pressed != null ? 1 : 0,
+                      duration: ohosMotion(context, OhosGeometry.durationPress),
+                      curve: OhosGeometry.easeOut,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: hoverOverlay,
+                          borderRadius: radius,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            if (showFocus)
-              Positioned.fill(
-                left: -widget.focusPadding,
-                top: -widget.focusPadding,
-                right: -widget.focusPadding,
-                bottom: -widget.focusPadding,
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: OhosFocusRingPainter(
-                      color: focus,
-                      gapColor: theme.cardColor,
-                      borderRadius:
-                          radius + BorderRadius.circular(widget.focusPadding),
-                      strokeWidth: ohosStrokeWidth(context, 2),
+              if (showFocus)
+                Positioned.fill(
+                  left: -widget.focusPadding,
+                  top: -widget.focusPadding,
+                  right: -widget.focusPadding,
+                  bottom: -widget.focusPadding,
+                  child: IgnorePointer(
+                    child: Builder(
+                      builder: (c) {
+                        if (vision && !Focus.of(c).hasPrimaryFocus) {
+                          return const SizedBox.shrink();
+                        }
+                        return CustomPaint(
+                          painter: OhosFocusRingPainter(
+                            color: focus,
+                            gapColor: theme.cardColor,
+                            borderRadius:
+                                radius +
+                                BorderRadius.circular(widget.focusPadding),
+                            strokeWidth: ohosStrokeWidth(
+                              context,
+                              vision ? 3 : 2,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

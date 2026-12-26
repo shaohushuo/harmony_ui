@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../material_compat.dart';
 
 import '../theme/ohos_theme.dart';
+
 import 'ohos_arc.dart';
 
 /// A segment of an [OhosGauge] ring.
@@ -225,56 +226,59 @@ class OhosGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        painter: _OhosGaugePainter(
-          theme: theme,
-          segments: _visibleSegments(theme),
-          sweep: ohosSweepRadians(startAngle, endAngle),
-          startRad: ohosCanvasAngle(startAngle),
-          progress: progress,
-          strokeWidth: strokeWidth,
-          showIndicator: showIndicator && indicatorIcon == null,
-          indicatorSpace: indicatorSpace,
-          shadow: trackShadow,
-        ),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final double side = math.min(
-              constraints.maxWidth,
-              constraints.maxHeight,
-            );
-            // Arc angular position → a point on the ring, shared by the custom
-            // pointer and the description box.
-            final double angle =
-                ohosCanvasAngle(startAngle) +
-                ohosSweepRadians(startAngle, endAngle) * progress;
-            final double radius = side / 2 + indicatorSpace;
-            final Offset iconCenter =
-                Offset(side / 2, side / 2) +
-                Offset(math.cos(angle), math.sin(angle)) * radius;
-            return Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                if (child != null) Center(child: child),
-                if (indicatorIcon != null)
-                  // Centre the widget on [iconCenter]; unconstrained so the
-                  // caller's own size wins instead of being stretched to the
-                  // gauge's box.
-                  Positioned(
-                    left: iconCenter.dx,
-                    top: iconCenter.dy,
-                    child: FractionalTranslation(
-                      translation: const Offset(-0.5, -0.5),
-                      child: indicatorIcon,
+    return Semantics(
+      value: '$value',
+      child: SizedBox.square(
+        dimension: size,
+        child: CustomPaint(
+          painter: _OhosGaugePainter(
+            theme: theme,
+            segments: _visibleSegments(theme),
+            sweep: ohosSweepRadians(startAngle, endAngle),
+            startRad: ohosCanvasAngle(startAngle),
+            progress: progress,
+            strokeWidth: strokeWidth,
+            showIndicator: showIndicator && indicatorIcon == null,
+            indicatorSpace: indicatorSpace,
+            shadow: trackShadow,
+          ),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double side = math.min(
+                constraints.maxWidth,
+                constraints.maxHeight,
+              );
+              // Arc angular position → a point on the ring, shared by the custom
+              // pointer and the description box.
+              final double angle =
+                  ohosCanvasAngle(startAngle) +
+                  ohosSweepRadians(startAngle, endAngle) * progress;
+              final double radius = side / 2 + indicatorSpace;
+              final Offset iconCenter =
+                  Offset(side / 2, side / 2) +
+                  Offset(math.cos(angle), math.sin(angle)) * radius;
+              return Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  if (child != null) Center(child: child),
+                  if (indicatorIcon != null)
+                    // Centre the widget on [iconCenter]; unconstrained so the
+                    // caller's own size wins instead of being stretched to the
+                    // gauge's box.
+                    Positioned(
+                      left: iconCenter.dx,
+                      top: iconCenter.dy,
+                      child: FractionalTranslation(
+                        translation: const Offset(-0.5, -0.5),
+                        child: indicatorIcon,
+                      ),
                     ),
-                  ),
-                if (description != null || min != null || max != null)
-                  _buildDescription(theme, side),
-              ],
-            );
-          },
+                  if (description != null || min != null || max != null)
+                    _buildDescription(theme, side),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

@@ -1,12 +1,18 @@
 import 'dart:math' as math;
 
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'fold_source.dart';
+
+import 'device_steps.dart';
 import 'ohos_button.dart';
+import 'ohos_interaction_region.dart';
 import 'ohos_press_feedback.dart';
 
 /// Option model of [showOhosPicker].
@@ -256,6 +262,9 @@ class OhosWheelPickerState extends State<OhosWheelPicker> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     final double extent = OhosWheelPicker.itemExtent;
     // 视口高度取「显示项数 × 行高」，与容器高度取小 —— 容器矮于视口时
@@ -311,50 +320,67 @@ class OhosWheelPickerState extends State<OhosWheelPicker> {
     final List<String> labels = loops
         ? <String>[for (int k = 0; k < copies; k++) ...data.labels]
         : data.labels;
-    final int base = loops ? data.labels.length : 0;
+    final int base = data.labels.length;
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification n) {
-        if (n is ScrollEndNotification) {
-          _report(column, _indexes[column], scrollStop: true);
-        }
-        return false;
-      },
-      child: ListWheelScrollView.useDelegate(
-        controller: _controllers[column],
-        itemExtent: extent,
-        perspective: 0.003,
-        diameterRatio: 1.6,
-        squeeze: 1,
-        overAndUnderCenterOpacity: 1,
-        physics: widget.enabled
-            ? const FixedExtentScrollPhysics()
-            : const NeverScrollableScrollPhysics(),
-        onSelectedItemChanged: (int raw) {
-          final int index = raw % base.clamp(1, 1 << 30);
-          if (_indexes[column] != index) {
-            _indexes[column] = index;
-            _report(column, index, scrollStop: false);
+    return stepNavigation(
+      context,
+      axis: Axis.vertical,
+      count: base,
+      index: _indexes[column],
+      label: (i) => data.labels[i],
+      onChanged: widget.enabled
+          ? (target) {
+              // Keep keys in the visible copy of a looping wheel. Jumping avoids
+              // sending intermediate choices when Home or End skips many rows.
+              final controller = _controllers[column];
+              final start = controller.selectedItem ~/ base * base;
+              controller.jumpToItem(start + target);
+            }
+          : null,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification n) {
+          if (n is ScrollEndNotification) {
+            _report(column, _indexes[column], scrollStop: true);
           }
+          return false;
         },
-        childDelegate: ListWheelChildBuilderDelegate(
-          childCount: labels.length,
-          builder: (BuildContext context, int raw) {
-            final int index = labels.isEmpty
-                ? 0
-                : raw % (loops ? base : labels.length);
-            return _WheelRow(
-              label: labels[raw],
-              // 选中项加重：官方没给字重差异（只说默认 20fp），但 3D 滚轮的
-              // 选中项本来就被拉正、其余被压缩 —— 不模拟透视时字重是唯一
-              // 的「当前项」线索。
-              selected: loops
-                  ? _indexes[column] == index
-                  : _indexes[column] == raw,
-              enabled: widget.enabled,
-              theme: theme,
-            );
+        child: ListWheelScrollView.useDelegate(
+          controller: _controllers[column],
+          itemExtent: extent,
+          perspective: 0.003,
+          diameterRatio: 1.6,
+          squeeze: 1,
+          overAndUnderCenterOpacity: 1,
+          physics: widget.enabled
+              ? const FixedExtentScrollPhysics()
+              : const NeverScrollableScrollPhysics(),
+          onSelectedItemChanged: (int raw) {
+            if (base == 0) return;
+            final int index = raw % base;
+            if (_indexes[column] != index) {
+              setState(() => _indexes[column] = index);
+              _report(column, index, scrollStop: false);
+            }
           },
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: labels.length,
+            builder: (BuildContext context, int raw) {
+              final int index = labels.isEmpty
+                  ? 0
+                  : raw % (loops ? base : labels.length);
+              return _WheelRow(
+                label: labels[raw],
+                // 选中项加重：官方没给字重差异（只说默认 20fp），但 3D 滚轮的
+                // 选中项本来就被拉正、其余被压缩 —— 不模拟透视时字重是唯一
+                // 的「当前项」线索。
+                selected: loops
+                    ? _indexes[column] == index
+                    : _indexes[column] == raw,
+                enabled: widget.enabled,
+                theme: theme,
+              );
+            },
+          ),
         ),
       ),
     );
@@ -742,9 +768,11 @@ Future<T?> showOhosPicker<T>({
   required List<OhosPickerItem<T>> items,
   T? initialValue,
 }) {
+  if (blockedCockpitCommand(context)) return Future<T?>.value();
   final OhosThemeData sheetTheme = OhosTheme.of(context);
   return showModalBottomSheet<T>(
     context: context,
+    anchorPoint: foldAnchor(context),
     backgroundColor: sheetTheme.popupColor,
     shape: RoundedRectangleBorder(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -754,6 +782,7 @@ Future<T?> showOhosPicker<T>({
           : BorderSide.none,
     ),
     builder: (BuildContext context) {
+      if (revokeCockpitRoute(context)) return const SizedBox.shrink();
       final OhosThemeData theme = OhosTheme.of(context);
       return SafeArea(
         child: Column(
@@ -892,17 +921,24 @@ class _OhosCalendarPickerState extends State<OhosCalendarPicker> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) return const CockpitUnavailable();
     final theme = OhosTheme.of(context);
     final loc = MaterialLocalizations.of(context);
     final offset = (month.weekday - widget.firstDayOfWeek) % 7;
+    bool inRange(DateTime next) =>
+        (widget.start == null || !next.isBefore(_first(widget.start!))) &&
+        (widget.end == null || !next.isAfter(_first(widget.end!)));
+    void turn(int delta) {
+      final next = DateTime(month.year, month.month + delta);
+      if (inRange(next)) setState(() => month = next);
+    }
+
     Widget move(int delta, IconData icon) {
       final next = DateTime(month.year, month.month + delta);
-      final enabled =
-          (widget.start == null || !next.isBefore(_first(widget.start!))) &&
-          (widget.end == null || !next.isAfter(_first(widget.end!)));
+      final enabled = inRange(next);
       return OhosPressFeedback(
         semanticLabel: loc.formatMonthYear(next),
-        onTap: enabled ? () => setState(() => month = next) : null,
+        onTap: enabled ? () => turn(delta) : null,
         child: SizedBox.square(
           dimension: 36,
           child: Icon(
@@ -969,49 +1005,61 @@ class _OhosCalendarPickerState extends State<OhosCalendarPicker> {
       );
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            move(-12, Icons.keyboard_double_arrow_left),
-            move(-1, Icons.chevron_left),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  loc.formatMonthYear(month),
-                  style: theme.typography.titleMedium?.copyWith(
-                    color: theme.textPrimaryColor,
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.pageUp): () => turn(-1),
+        const SingleActivator(LogicalKeyboardKey.pageDown): () => turn(1),
+      },
+      child: OhosInteractionRegion(
+        hoverColor: Colors.transparent,
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  move(-12, Icons.keyboard_double_arrow_left),
+                  move(-1, Icons.chevron_left),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        loc.formatMonthYear(month),
+                        style: theme.typography.titleMedium?.copyWith(
+                          color: theme.textPrimaryColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  move(1, Icons.chevron_right),
+                  move(12, Icons.keyboard_double_arrow_right),
+                ],
+              ),
+              Row(
+                children: [
+                  for (int i = 0; i < 7; i++)
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          loc.narrowWeekdays[(widget.firstDayOfWeek + i) % 7],
+                          style: TextStyle(color: theme.textSecondaryColor),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              for (int row = 0; row < 6; row++)
+                SizedBox(
+                  height: 40,
+                  child: Row(
+                    children: [for (int i = 0; i < 7; i++) day(row * 7 + i)],
                   ),
                 ),
-              ),
-            ),
-            move(1, Icons.chevron_right),
-            move(12, Icons.keyboard_double_arrow_right),
-          ],
-        ),
-        Row(
-          children: [
-            for (int i = 0; i < 7; i++)
-              Expanded(
-                child: Center(
-                  child: Text(
-                    loc.narrowWeekdays[(widget.firstDayOfWeek + i) % 7],
-                    style: TextStyle(color: theme.textSecondaryColor),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        for (int row = 0; row < 6; row++)
-          SizedBox(
-            height: 40,
-            child: Row(
-              children: [for (int i = 0; i < 7; i++) day(row * 7 + i)],
-            ),
+            ],
           ),
-      ],
+        ),
+      ),
     );
   }
 }

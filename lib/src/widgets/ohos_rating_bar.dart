@@ -1,7 +1,12 @@
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
+
+import 'ohos_interaction_region.dart';
+import 'ohos_device_scope.dart';
 
 /// 评分条的官方几何，全部取自系统资源表 `float.json`。
 ///
@@ -151,10 +156,15 @@ class OhosRatingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     final double size =
         starSize ??
-        (indicator
+        (OhosDeviceScope.isVisionOf(context) && _interactive
+            ? 48
+            : indicator
             ? OhosRatingMetrics.indicatorStarSize
             : OhosRatingMetrics.starSize);
     final bool interactive = _interactive;
@@ -221,6 +231,11 @@ class OhosRatingBar extends StatelessWidget {
       _select(index + 1, x - index * size, size);
     }
 
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    void change(double next) {
+      if (next != normalized) onChanged!(next);
+    }
+
     return Semantics(
       excludeSemantics: true,
       value: '$normalized / $count',
@@ -228,10 +243,33 @@ class OhosRatingBar extends StatelessWidget {
       decreasedValue: lower < normalized ? '$lower / $count' : null,
       onIncrease: higher > normalized ? () => onChanged!(higher) : null,
       onDecrease: lower < normalized ? () => onChanged!(lower) : null,
-      child: GestureDetector(
-        onHorizontalDragStart: (details) => update(details.localPosition.dx),
-        onHorizontalDragUpdate: (details) => update(details.localPosition.dx),
-        child: stars,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+              change(rtl ? lower : higher),
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+              change(rtl ? higher : lower),
+          if (!OhosDeviceScope.isVisionOf(context))
+            const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                change(higher),
+          if (!OhosDeviceScope.isVisionOf(context))
+            const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                change(lower),
+          if (!OhosDeviceScope.isVisionOf(context))
+            const SingleActivator(LogicalKeyboardKey.home): () => change(0),
+          if (!OhosDeviceScope.isVisionOf(context))
+            const SingleActivator(LogicalKeyboardKey.end): () =>
+                change(count.toDouble()),
+        },
+        child: OhosInteractionRegion(
+          child: GestureDetector(
+            onHorizontalDragStart: (details) =>
+                update(details.localPosition.dx),
+            onHorizontalDragUpdate: (details) =>
+                update(details.localPosition.dx),
+            child: stars,
+          ),
+        ),
       ),
     );
   }

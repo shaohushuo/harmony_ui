@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_theme.dart';
 
 /// HarmonyOS 加载动效，对应 ArkUI 的 `LoadingProgress`。
@@ -114,6 +115,7 @@ class _OhosLoadingIndicatorState extends State<OhosLoadingIndicator>
   void _syncAnimation() {
     final bool allowed =
         widget.enableLoading &&
+        !restrictedCockpit(context) &&
         OhosTheme.of(context).policy.statusMotion(widget.duration) !=
             Duration.zero;
     if (allowed && !_controller.isAnimating) {
@@ -137,7 +139,10 @@ class _OhosLoadingIndicatorState extends State<OhosLoadingIndicator>
     final Color active = widget.color ?? theme.textSecondaryColor;
     // 与 _syncAnimation 同一条判据：加载是状态动效，墨水屏也要转
     final Duration scaled = theme.policy.statusMotion(widget.duration);
-    final bool animating = widget.enableLoading && scaled != Duration.zero;
+    final bool animating =
+        widget.enableLoading &&
+        !restrictedCockpit(context) &&
+        scaled != Duration.zero;
     return SizedBox(
       width: widget.size,
       height: widget.size,

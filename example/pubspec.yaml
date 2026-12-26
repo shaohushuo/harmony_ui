@@ -26,5 +26,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/desktop/
     - assets/scenes/
     - assets/official/

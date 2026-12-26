@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_contrast.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_steps.dart';
 import 'ohos_magnifier.dart';
 
 /// 索引条的颜色与尺寸，取自参考文档 `ts-container-alphabet-indexer.md`
@@ -203,6 +207,11 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
   int _current = 0;
   bool _dragging = false;
   OhosMagnifierController? _magnifier;
+  Timer? _idle;
+  void _restartTimeout() {
+    _idle?.cancel();
+    _idle = Timer(const Duration(seconds: 3), _hideMagnifier);
+  }
 
   /// 泡泡与手指之间的留白，按「指肚接触半径」估：约 10mm 的接触面在手机
   /// 上折合 30vp 上下，再留一点余量取 32vp —— 否则泡泡的两个近边会被
@@ -300,6 +309,7 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
     }
     final OhosMagnifierController controller = _magnifier ??=
         OhosMagnifierController();
+    _restartTimeout();
     controller.show(
       context,
       anchor: anchor,
@@ -313,8 +323,10 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
   void _updateMagnifier(Offset anchor) {
     final OhosMagnifierController? controller = _magnifier;
     if (controller == null || !controller.isShowing) {
+      if (_dragging) _showMagnifier(anchor);
       return;
     }
+    _restartTimeout();
     final String? letter = _currentLetter;
     if (letter == null) {
       return;
@@ -327,6 +339,7 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
   }
 
   void _hideMagnifier() {
+    _idle?.cancel();
     _magnifier?.hide();
   }
 
@@ -507,126 +520,149 @@ class _OhosAlphabetIndexerState extends State<OhosAlphabetIndexer> {
 
   @override
   void dispose() {
+    _idle?.cancel();
     _magnifier?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      if (_dragging) {
+        _dragging = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _hideMagnifier();
+        });
+      }
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     final TextStyle base = DefaultTextStyle.of(context).style;
     final int count = widget.indexer.length;
     // 颜色与字母无关：一次构建算一次，别在每格里重算。
     final _IndexerPaint paint = _resolvePaint(theme);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        // 条高：以 size.height 为基准，父级约束优先 —— 可拖分隔条的面板会把可用
-        // 高度压到 size.height 以下，按 size 算就会溢出；反过来父级把组件撑得比
-        // size.height **更高**，只按 maxHeight 算会让字母挤在顶部、命中区却铺满
-        // 整条（点空白跳末格）。`constrainHeight` 同时看 min 与 max，命中格与
-        // 视觉格才重合；高度无界（`SingleChildScrollView` 里）时它会只吃
-        // minHeight，这正是「scroll 里再套 ConstrainedBox(minHeight)」的场景，
-        // 那时 hasBoundedHeight 为 false，绕过约束就会退回 size.height 而错位。
-        final double height = constraints.constrainHeight(widget.size.height);
-        // 宽度同理：`size.width` 是**期望**，父级更窄时实际只有 maxWidth。
-        // 几何一律按夹过之后的实际值算，否则「按 size.width 算出来的圆」会被
-        // 父级压成竖椭圆，与上面 height 的口径也对不上。
-        final double width = constraints.constrainWidth(widget.size.width);
-        if (count == 0 || height <= 0) {
-          return SizedBox(width: width, height: 0);
-        }
-        // 唯一来源：布局、字号、命中都用这个 slot，不再有第二套几何。
-        //
-        // [OhosAlphabetIndexer.itemSize] 给了就把每格锁成那个正方形的边长，
-        // 没给就按可用高平摊 —— 后者是 0.3.0 起的既有行为（父级压高度时整条
-        // 跟着缩）。官方 `itemSize` 的默认 16vp 是**组件默认**，本库不把它当
-        // 默认值，是因为索引条在真机上永远被放在一个刚好够高的容器里，
-        // 锁死 16 会让「5 个字母、160vp 高」的条只画 80vp 高、下面留白。
-        // 想严格对齐官方方形索引项：传 `itemSize: OhosIndexerMetrics.itemSize`。
-        final double? cap = widget.itemSize;
-        final preferred = cap != null && cap > 0 ? cap : 16.0;
-        final n = widget.autoCollapse && count > 3
-            ? (height / preferred).floor().clamp(3, count)
-            : count;
-        // 首尾独占一格。显示和命中共用同一组边界，组内按位置细分。
-        int boundary(int i) {
-          if (i == n) return count;
-          if (n == count || i == 0) return i;
-          return 1 + ((i - 1) * (count - 2) ~/ (n - 2));
-        }
+    return stepNavigation(
+      context,
+      axis: Axis.vertical,
+      count: count,
+      index: _current,
+      label: (i) => widget.indexer[i],
+      onChanged: (next) {
+        if (_dragging) return;
+        _selectAt(next.toDouble(), 1);
+        _selectEnd();
+        _applyControlled();
+      },
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          // 条高：以 size.height 为基准，父级约束优先 —— 可拖分隔条的面板会把可用
+          // 高度压到 size.height 以下，按 size 算就会溢出；反过来父级把组件撑得比
+          // size.height **更高**，只按 maxHeight 算会让字母挤在顶部、命中区却铺满
+          // 整条（点空白跳末格）。`constrainHeight` 同时看 min 与 max，命中格与
+          // 视觉格才重合；高度无界（`SingleChildScrollView` 里）时它会只吃
+          // minHeight，这正是「scroll 里再套 ConstrainedBox(minHeight)」的场景，
+          // 那时 hasBoundedHeight 为 false，绕过约束就会退回 size.height 而错位。
+          final double height = constraints.constrainHeight(widget.size.height);
+          // 宽度同理：`size.width` 是**期望**，父级更窄时实际只有 maxWidth。
+          // 几何一律按夹过之后的实际值算，否则「按 size.width 算出来的圆」会被
+          // 父级压成竖椭圆，与上面 height 的口径也对不上。
+          final double width = constraints.constrainWidth(widget.size.width);
+          if (count == 0 || height <= 0) {
+            return SizedBox(width: width, height: 0);
+          }
+          // 唯一来源：布局、字号、命中都用这个 slot，不再有第二套几何。
+          //
+          // [OhosAlphabetIndexer.itemSize] 给了就把每格锁成那个正方形的边长，
+          // 没给就按可用高平摊 —— 后者是 0.3.0 起的既有行为（父级压高度时整条
+          // 跟着缩）。官方 `itemSize` 的默认 16vp 是**组件默认**，本库不把它当
+          // 默认值，是因为索引条在真机上永远被放在一个刚好够高的容器里，
+          // 锁死 16 会让「5 个字母、160vp 高」的条只画 80vp 高、下面留白。
+          // 想严格对齐官方方形索引项：传 `itemSize: OhosIndexerMetrics.itemSize`。
+          final double? cap = widget.itemSize;
+          final preferred = cap != null && cap > 0 ? cap : 16.0;
+          final n = widget.autoCollapse && count > 3
+              ? (height / preferred).floor().clamp(3, count)
+              : count;
+          // 首尾独占一格。显示和命中共用同一组边界，组内按位置细分。
+          int boundary(int i) {
+            if (i == n) return count;
+            if (n == count || i == 0) return i;
+            return 1 + ((i - 1) * (count - 2) ~/ (n - 2));
+          }
 
-        int letter(int i) {
-          final start = boundary(i), end = boundary(i + 1);
-          if (_current >= start && _current < end) return _current;
-          return (start + end - 1) ~/ 2;
-        }
+          int letter(int i) {
+            final start = boundary(i), end = boundary(i + 1);
+            if (_current >= start && _current < end) return _current;
+            return (start + end - 1) ~/ 2;
+          }
 
-        final double slot = cap == null
-            ? height / n
-            : math.min(cap <= 0 ? height / n : cap, height / n);
-        // 字号按槽位高度摊分：索引条高度小于 letters × 12vp 时（手机竖屏）
-        // 原来 26 个字母会撑破 Column，出斑马线。系统字体放大（如 Mate 60 Pro
-        // 默认 1.15）会把文字等比撑高，只按 vp 摊分还会溢出 27px —— 先把缩放
-        // 折算回设计字号再取 95% 留余量。下限 1 而不是 5：槽位小到 5vp 以下时
-        // 宁可字更小，也不要把 Column 撑破。
-        double map(double y) {
-          if (n == count || slot <= 0) return y;
-          final row = (y / slot).floor().clamp(0, n - 1);
-          final offset = (y / slot - row).clamp(0.0, .999999);
-          return (boundary(row) +
-                  offset * (boundary(row + 1) - boundary(row))) *
-              slot;
-        }
+          final double slot = cap == null
+              ? height / n
+              : math.min(cap <= 0 ? height / n : cap, height / n);
+          // 字号按槽位高度摊分：索引条高度小于 letters × 12vp 时（手机竖屏）
+          // 原来 26 个字母会撑破 Column，出斑马线。系统字体放大（如 Mate 60 Pro
+          // 默认 1.15）会把文字等比撑高，只按 vp 摊分还会溢出 27px —— 先把缩放
+          // 折算回设计字号再取 95% 留余量。下限 1 而不是 5：槽位小到 5vp 以下时
+          // 宁可字更小，也不要把 Column 撑破。
+          double map(double y) {
+            if (n == count || slot <= 0) return y;
+            final row = (y / slot).floor().clamp(0, n - 1);
+            final offset = (y / slot - row).clamp(0.0, .999999);
+            return (boundary(row) +
+                    offset * (boundary(row + 1) - boundary(row))) *
+                slot;
+          }
 
-        final double scaled = MediaQuery.textScalerOf(context).scale(12);
-        final double textScale = scaled <= 0 ? 1 : scaled / 12;
-        final double fontSize = (slot / textScale * 0.95).clamp(1, 12);
-        // 选中圆标的直径：与格子同高；条本身比格子窄时（5 个字母、160vp 高的
-        // 条，slot 会到 32vp）收到条宽，免得圆被左右裁掉。这里取夹过约束的
-        // `width`，不是期望的 `size.width`。
-        final double dot = math.min(slot, width);
-        return SizedBox(
-          width: width,
-          height: height,
-          child: GestureDetector(
-            // opaque：整条（含字形两侧的留白与字间空隙）都参与命中。默认的
-            // deferToChild 只认字形本身，点偏一点就漏给下层，拖动也起不了手。
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (TapDownDetails d) =>
-                _selectAt(map(d.localPosition.dy), slot, force: true),
-            // tap 也要有收尾：`onSelected` 是过程（落指即报），`onSelectEnd`
-            // 是结果（抬手一次），两者并存调用方才会只订阅一个通道。
-            onTapUp: (TapUpDetails _) => _selectEnd(),
-            onVerticalDragUpdate: (DragUpdateDetails d) {
-              _selectAt(map(d.localPosition.dy), slot);
-              _updateMagnifier(d.globalPosition);
-            },
-            onVerticalDragStart: (DragStartDetails d) =>
-                _startDrag(d, slot, map(d.localPosition.dy)),
-            onVerticalDragEnd: (DragEndDetails _) => _finishDrag(),
-            onVerticalDragCancel: _finishDrag,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                for (int i = 0; i < n; i++)
-                  SizedBox(
-                    height: slot,
-                    child: Center(
-                      child: _letter(
-                        theme,
-                        base,
-                        letter(i),
-                        fontSize,
-                        dot,
-                        paint,
+          final double scaled = MediaQuery.textScalerOf(context).scale(12);
+          final double textScale = scaled <= 0 ? 1 : scaled / 12;
+          final double fontSize = (slot / textScale * 0.95).clamp(1, 12);
+          // 选中圆标的直径：与格子同高；条本身比格子窄时（5 个字母、160vp 高的
+          // 条，slot 会到 32vp）收到条宽，免得圆被左右裁掉。这里取夹过约束的
+          // `width`，不是期望的 `size.width`。
+          final double dot = math.min(slot, width);
+          return SizedBox(
+            width: width,
+            height: height,
+            child: GestureDetector(
+              // opaque：整条（含字形两侧的留白与字间空隙）都参与命中。默认的
+              // deferToChild 只认字形本身，点偏一点就漏给下层，拖动也起不了手。
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (TapDownDetails d) =>
+                  _selectAt(map(d.localPosition.dy), slot, force: true),
+              // tap 也要有收尾：`onSelected` 是过程（落指即报），`onSelectEnd`
+              // 是结果（抬手一次），两者并存调用方才会只订阅一个通道。
+              onTapUp: (TapUpDetails _) => _selectEnd(),
+              onVerticalDragUpdate: (DragUpdateDetails d) {
+                _selectAt(map(d.localPosition.dy), slot);
+                _updateMagnifier(d.globalPosition);
+              },
+              onVerticalDragStart: (DragStartDetails d) =>
+                  _startDrag(d, slot, map(d.localPosition.dy)),
+              onVerticalDragEnd: (DragEndDetails _) => _finishDrag(),
+              onVerticalDragCancel: _finishDrag,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  for (int i = 0; i < n; i++)
+                    SizedBox(
+                      height: slot,
+                      child: Center(
+                        child: _letter(
+                          theme,
+                          base,
+                          letter(i),
+                          fontSize,
+                          dot,
+                          paint,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

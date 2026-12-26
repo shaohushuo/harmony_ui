@@ -2,10 +2,14 @@ import 'dart:async';
 
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_steps.dart';
 import 'ohos_press_feedback.dart';
 
 /// Indicator style of an [OhosSwiper] — ArkUI's `DotIndicator` /
@@ -103,12 +107,25 @@ class OhosPageIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
-    switch (type) {
-      case OhosPageIndicatorType.dot:
-        return _buildDots(context, theme);
-      case OhosPageIndicatorType.digit:
-        return _buildDigits(theme);
+    // Static indicators may stay visible. Tiny interactive dots must not
+    // expose tap, drag, keyboard or custom actions while driving.
+    if (onSelected != null && restrictedCockpit(context)) {
+      return const CockpitUnavailable();
     }
+    final indicator = switch (type) {
+      OhosPageIndicatorType.dot => _buildDots(context, theme),
+      OhosPageIndicatorType.digit => _buildDigits(theme),
+    };
+    if (count < 1) return indicator;
+    return stepNavigation(
+      context,
+      axis: Axis.horizontal,
+      count: count,
+      index: currentIndex,
+      label: (i) => '${i + 1} / $count',
+      onChanged: onSelected,
+      child: indicator,
+    );
   }
 
   Widget _buildDots(BuildContext context, OhosThemeData theme) {
@@ -258,13 +275,17 @@ class _OhosPressableDotState extends State<_OhosPressableDot> {
 
   bool _pressed = false;
 
+  void _release(PointerEvent event) {
+    if (mounted) setState(() => _pressed = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     // 只观察指针，不和父级的翻页手势竞争。
     return Listener(
       onPointerDown: (_) => setState(() => _pressed = true),
-      onPointerUp: (_) => setState(() => _pressed = false),
-      onPointerCancel: (_) => setState(() => _pressed = false),
+      onPointerUp: _release,
+      onPointerCancel: _release,
       child: AnimatedScale(
         scale: _pressed ? pressedScale : 1.0,
         duration: ohosMotion(context, OhosGeometry.durationPress),
@@ -373,9 +394,27 @@ class _OhosSwiperState extends State<OhosSwiper> {
     if (widget.children.isNotEmpty) {
       _index = _controller.initialPage % widget.children.length;
     }
-    if (widget.autoPlay && widget.children.length > 1) {
-      _timer = Timer.periodic(widget.autoPlayInterval, (_) => _tick());
-    }
+  }
+
+  bool _restricted = false;
+  bool _autoMotion = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _restricted = restrictedCockpit(context);
+    _autoMotion = OhosMotion.enabledOf(context);
+    _syncTimer();
+  }
+
+  void _syncTimer() {
+    _timer?.cancel();
+    _timer =
+        _autoMotion &&
+            !_restricted &&
+            widget.autoPlay &&
+            widget.children.length > 1
+        ? Timer.periodic(widget.autoPlayInterval, (_) => _tick())
+        : null;
   }
 
   @override
@@ -393,10 +432,7 @@ class _OhosSwiperState extends State<OhosSwiper> {
     if (widget.children.length != oldWidget.children.length ||
         widget.autoPlay != oldWidget.autoPlay ||
         widget.autoPlayInterval != oldWidget.autoPlayInterval) {
-      _timer?.cancel();
-      _timer = widget.autoPlay && widget.children.length > 1
-          ? Timer.periodic(widget.autoPlayInterval, (_) => _tick())
-          : null;
+      _syncTimer();
     }
   }
 
@@ -409,7 +445,7 @@ class _OhosSwiperState extends State<OhosSwiper> {
       _controller.animateToPage(
         page,
         duration: duration,
-        curve: OhosGeometry.easeOut,
+        curve: OhosMotion.responsive,
       );
     }
   }
@@ -439,11 +475,15 @@ class _OhosSwiperState extends State<OhosSwiper> {
 
   @override
   Widget build(BuildContext context) {
+    if (_restricted) {
+      return SizedBox(height: widget.height, child: const CockpitUnavailable());
+    }
     final List<Widget> pages = widget.children;
     if (pages.isEmpty && !widget.indicator) {
       return const SizedBox.shrink();
     }
     // 「一屏放得下就没得翻」——官方在无导航点 / 只有一页时都不画箭头。
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final bool arrows = widget.showArrows && pages.length > 1;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -454,6 +494,7 @@ class _OhosSwiperState extends State<OhosSwiper> {
             alignment: Alignment.center,
             children: <Widget>[
               PageView.builder(
+                physics: OhosScrollPhysics.maybeOf(context),
                 controller: _controller,
                 itemCount: widget.loop && pages.isNotEmpty
                     ? null
@@ -482,7 +523,7 @@ class _OhosSwiperState extends State<OhosSwiper> {
                     icon: Icons.chevron_left,
                     backgroundSize: _arrowBackground,
                     iconSize: _arrowSize,
-                    onPressed: () => _step(-1),
+                    onPressed: () => _step(rtl ? 1 : -1),
                   ),
                 ),
                 Align(
@@ -491,7 +532,7 @@ class _OhosSwiperState extends State<OhosSwiper> {
                     icon: Icons.chevron_right,
                     backgroundSize: _arrowBackground,
                     iconSize: _arrowSize,
-                    onPressed: () => _step(1),
+                    onPressed: () => _step(rtl ? -1 : 1),
                   ),
                 ),
               ],

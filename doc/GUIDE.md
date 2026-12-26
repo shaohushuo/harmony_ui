@@ -6,7 +6,7 @@
 
 `harmony_ui` 在 Flutter 中实现 HarmonyOS 设计语言。组件用 Flutter 的布局、绘制和手势系统组合，参数与 Material、ArkUI 各有差异。请以[公开入口](../lib/harmony_ui.dart)和 API 索引为准。
 
-设计方向是 HarmonyOS 7 与 Flutter 3.50。当前光感由 Flutter 模糊、叠色和高光近似实现，尚未实现非线性形变。空间计算不在组件库范围内，代码仍使用 `package:flutter/material.dart`。
+设计方向是 HarmonyOS 7 与 Flutter 3.50。当前光感由 Flutter 模糊、叠色和高光近似实现，非线性形变由可选的 `OhosElasticTransform` 在 Flutter 侧近似。空间计算不在组件库范围内，代码仍使用 `package:flutter/material.dart`。
 
 ## 组件对照
 
@@ -40,7 +40,7 @@
 - **原生字体**：默认使用 HarmonyOS 系统字体 `HarmonyOS Sans`（非鸿蒙平台自动回退系统字体）。
 - **沉浸光感材质**：`OhosLightMaterial` 实现官方 ULTRA_THIN … ULTRA_THICK 五档毛玻璃背板，支持顶部/底部渐变模糊，AppBar、底部页签、半模态面板开箱即用。
 - **响应式布局**：`OhosResponsiveBuilder` + `OhosGrid` 实现 600/840vp 断点（4/8/12 列）、16/24/32vp 边距与 8/12/16vp 槽宽，侧边页签在 ≥840vp 自动生效。
-- **转场动效**：`OhosGeometry` 提供与官方「转场动效」一致的弹簧/缓出曲线与 90/200/300/400ms 时长，配套「一镜到底」共享元素演示。
+- **[动效与转场](harmony-design/MOTION.md)** 提供路由、共享元素、共享容器、分组进出场、弹簧和手势反馈。示例入口为「布局与动效 → 打开沿岸手记」。
 - **零平台依赖**：纯 Dart / Flutter 实现，唯一第三方依赖为二维码生成 `qr` 包。
 - **控件范围**涵盖「控件概览」的 6 类 42 个控件，各形态的实现状态见[控件覆盖](#控件覆盖)。
 - **UI Design Kit 增强能力**：点光源、按压阴影、侧边栏/侧边菜单、横滑列表项、常驻通知、动态模糊标题栏、可展开操作栏、分层图标、应用内多窗入口等，对照华为「UI Design Kit 能力」文档实现。
@@ -426,7 +426,15 @@ controller.toggle();   // 与墨水屏互切；切回来仍是 high_contrast
 
 ### 手机与电脑
 
-在[多窗口开发示例](../example/README.md#手机与电脑)里，`OhosDeviceScope` 提供设备类型，`OhosAdaptivePanes` 根据容器可用宽度安排页面。窄窗一次显示列表或详情。空间足够时列表和详情并排，电脑模式还可以在左侧显示分类。窗口收窄时，`showDetail` 决定保留列表还是详情。
+同一个控件可以保持原调用。库在鸿蒙上读取 `OH_GetDeviceType()`，分别为 `phone` 和 `2in1` 应用手机与 PC 默认值。横屏、缩窗和接入鼠标均不会改变机型。未知设备保留旧默认值。需要按窗口覆盖时使用 `OhosDeviceScope`，需要按构建回退时设置 `--dart-define=HARMONY_UI_DEVICE=legacy`。详见[自动适配说明](harmony-design/IMPLEMENTATION.md)和[42 项核查记录](harmony-design/DEVICE-COVERAGE.md)。
+
+遇到折叠屏时，`OhosScaffold` 及 `OhosNavigationScaffold` 会在可用分区内布局。已有控件调用无需修改。自建页面可用 `OhosFoldLayout` 包裹整页一次。姿态由窗口特征和鸿蒙桥接层提供，详情见[折叠屏适配](harmony-design/FOLD.md)。
+
+智慧屏由系统 `tv` 信号自动启用远距字阶、遥控器走焦和指向反馈。将已有 `OhosTheme` 保持在 `MaterialApp` 外，`OhosScaffold` 自动处理内容安全区。画廊的「智慧屏」提供找片、模拟播放及设置演示。详见[智慧屏适配与验证](harmony-design/VISION.md)。
+
+智能座舱由系统 `car` 标识自动启用。未知车况默认受限。宿主通过 `OhosCockpitScope` 更新主副驾、驻车和 HiCar 状态，普通控件沿用现有写法。业务命令需单独授权。非座舱画廊的「智能座舱」可模拟状态切换。详见[座舱接入与验证](harmony-design/COCKPIT.md)。
+
+在[多窗口开发示例](../example/README.md#手机与电脑)里，`OhosAdaptivePanes` 根据容器可用宽度安排页面。窄窗一次显示列表或详情。空间足够时列表和详情并排，电脑模式还可以在左侧显示分类。窗口收窄时，`showDetail` 决定保留列表还是详情。
 
 ![项目资料在两种窗口中的布局](../assets/brand/workspace.jpg)
 
@@ -506,10 +514,9 @@ OhosGrid(
 
 ### 转场动效（Transition / Motion）
 
-- 运动曲线：`OhosGeometry.spring`（按压反馈）、`easeOut`（界面转场）、`sharedElement`（一镜到底共享转场）。
-- 时长：90ms 按压反馈 / 200ms 普通转场 / 300ms 共享转场 / 400ms 页面转场。
-- 层级关系：同层级（编辑/页签）、上下层级（父子页面）、跨层级（应用间）分别对应不同曲线。
-- 一镜到底：共享元素放大转场演示见「转场动效 一镜到底」Demo（`AnimatedContainer` + `sharedElement` 曲线）。
+页面跳转使用 `OhosPageRoute<T>`，默认按设备选择手机层级平移或桌面淡变。搜索、新建、编辑和共享内容通过 `OhosPageTransition` 指定。同页切换可用 `OhosTransitionSwitcher`，分组动画可用 `OhosStaggeredTransition`。
+
+`OhosMotion` 统一时长和减动策略，`OhosSpringBuilder` 支持打断与速度继承。原有 `OhosGeometry` 曲线和时长保留兼容。详见[官方条款对应表、示例和关键帧复验](harmony-design/MOTION.md)。
 
 ### 与官方控件的重点一致性
 
@@ -1099,7 +1106,7 @@ OhosQrCode(data: 'https://github.com/shaohushuo/harmony_ui'); // 二维码
 - 沉浸光感：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053
 - 布局基础（栅格/断点）：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/design-layout-basics-0000001795579413
 - 响应式布局（结构/方法）：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/design-responsive-layout-structure-0000001748539684
-- 转场动效：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/design-concepts-0000001795698445
+- 转场动效：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/transition-animation-0000001750078488
 - 子页签规范：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/chipsgroup-0000001929788350
 - 底部页签规范：https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/bottomtab-0000001956787789
 - HarmonyOS-Design（设计原则 Skill 库）：https://github.com/dososo/HarmonyOS-Design

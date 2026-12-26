@@ -1,9 +1,15 @@
 import 'dart:math' as math;
 
+import 'cockpit_layout.dart';
+import 'ohos_icon_button.dart';
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_device_scope.dart';
+import 'ohos_interaction_region.dart';
+import 'vision_navigation.dart';
 
 /// 滑块与轨道的三种关系，对应 `SliderStyle` 枚举。
 enum OhosSliderStyle {
@@ -235,6 +241,38 @@ class _OhosSliderState extends State<OhosSlider> {
     );
     final double effectiveMin = range?.$1 ?? widget.min;
     final double effectiveMax = range?.$2 ?? widget.max;
+    if (restrictedCockpit(context)) {
+      // Keep explicit divisions and range. No fine dragging or live bubble.
+      final step = (effectiveMax - effectiveMin) / (widget.divisions ?? 10);
+      final value = widget.value.clamp(effectiveMin, effectiveMax);
+      Widget adjust(int direction) {
+        final next = (value + step * direction).clamp(
+          effectiveMin,
+          effectiveMax,
+        );
+        return OhosIconButton(
+          icon: Icon(direction < 0 ? Icons.remove : Icons.add),
+          tooltip: direction < 0 ? '减小' : '增大',
+          onPressed: widget.enabled && next != value
+              ? () => widget.onChanged(next)
+              : null,
+        );
+      }
+
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          adjust(-1),
+          Text(
+            value.toStringAsFixed(1),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.bodyLarge,
+          ),
+          adjust(1),
+        ],
+      );
+    }
 
     // 刻度点的颜色官方给了明确的默认值，不是「取背景色」：
     //
@@ -399,6 +437,43 @@ class _OhosSliderState extends State<OhosSlider> {
     final rtl =
         (vertical || Directionality.of(context) == TextDirection.rtl) !=
         widget.reverse;
+    Widget remote(Widget child) {
+      if (!OhosDeviceScope.isVisionOf(context) ||
+          !widget.enabled ||
+          effectiveMax <= effectiveMin) {
+        return child;
+      }
+      return Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, e) {
+          if (e is KeyUpEvent) return KeyEventResult.ignored;
+          final direction = visionDirection(e.logicalKey);
+          final delta = switch (direction) {
+            TraversalDirection.right when !vertical => 1,
+            TraversalDirection.left when !vertical => -1,
+            TraversalDirection.up when vertical => 1,
+            TraversalDirection.down when vertical => -1,
+            _ => 0,
+          };
+          if (delta == 0) return KeyEventResult.ignored;
+          final step = (effectiveMax - effectiveMin) / (widget.divisions ?? 20);
+          final next = (_display + delta * step * (rtl ? -1 : 1)).clamp(
+            effectiveMin,
+            effectiveMax,
+          );
+          if (next == _display) return KeyEventResult.ignored;
+          widget.onChanged(next);
+          return KeyEventResult.handled;
+        },
+        child: OhosInteractionRegion(
+          child: SizedBox(
+            height: OhosDeviceScope.minimumTargetSizeOf(context),
+            child: ExcludeFocus(child: child),
+          ),
+        ),
+      );
+    }
+
     Widget upright(Widget child) =>
         vertical ? RotatedBox(quarterTurns: 1, child: child) : child;
     final Widget row = Row(
@@ -415,7 +490,7 @@ class _OhosSliderState extends State<OhosSlider> {
           child: _withBubble(
             Directionality(
               textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-              child: slider,
+              child: remote(slider),
             ),
             upright(bubble),
             showBubble,

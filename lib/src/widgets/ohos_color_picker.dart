@@ -1,11 +1,13 @@
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
+import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
 import 'ohos_press_feedback.dart';
 import 'ohos_text_field.dart';
-import '../theme/ohos_geometry.dart';
 
 /// Tab / mode of the [OhosColorPicker], mirroring `HdsColorPickerTabType`.
 enum OhosColorPickerTab {
@@ -183,118 +185,128 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     final List<OhosColorPickerTab> tabs = widget.tabs;
     final Color fg = _hsv.toColor();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        if (_favorites.isNotEmpty) _favoritesRow(theme),
-        if (_favorites.isNotEmpty) const SizedBox(height: 12),
-        if (tabs.length > 1) ...<Widget>[
-          _tabStrip(theme),
-          const SizedBox(height: 10),
-        ],
-        _buildActive(theme),
-        if (widget.showEditor) ...[
-          const SizedBox(height: 12),
-          Text(
-            '不透明度 ${(_hsv.alpha * 100).round()}%',
-            style: theme.typography.labelSmall?.copyWith(
-              color: theme.textSecondaryColor,
-            ),
-          ),
-          LayoutBuilder(
-            builder: (context, c) => Semantics(
-              label: '不透明度',
-              value: '${(_hsv.alpha * 100).round()}%',
-              increasedValue:
-                  '${(_hsv.alpha * 100 + 1).round().clamp(0, 100)}%',
-              decreasedValue:
-                  '${(_hsv.alpha * 100 - 1).round().clamp(0, 100)}%',
-              onIncrease: () => _alpha(_hsv.alpha + .01),
-              onDecrease: () => _alpha(_hsv.alpha - .01),
-              child: _gradientBar(
-                value: _hsv.alpha,
-                colors: [fg.withAlpha(0), fg.withAlpha(255)],
-                width: c.maxWidth,
-                onChanged: _alpha,
-                checker: true,
+    // 横屏及 PC 短窗可滚到编辑器，纵向无界的表单仍由内容决定高度。
+    return SingleChildScrollView(
+      primary: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (_favorites.isNotEmpty) _favoritesRow(theme),
+          if (_favorites.isNotEmpty) const SizedBox(height: 12),
+          if (tabs.length > 1) ...<Widget>[
+            _tabStrip(theme),
+            const SizedBox(height: 10),
+          ],
+          _buildActive(theme),
+          if (widget.showEditor) ...[
+            const SizedBox(height: 12),
+            Text(
+              '不透明度 ${(_hsv.alpha * 100).round()}%',
+              style: theme.typography.labelSmall?.copyWith(
+                color: theme.textSecondaryColor,
               ),
             ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Row(
-          children: <Widget>[
-            if (widget.showEditor) ...[
-              AnimatedContainer(
-                duration: ohosMotion(context, OhosGeometry.durationShort),
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: fg,
-                  border: Border.fromBorderSide(
-                    ohosSwatchOutline(context, theme, fg),
-                  ),
-                ),
-              ),
-              if (widget.onPickColor != null)
-                OhosPressFeedback(
-                  onTap: _pick,
-                  enabled: !_picking,
-                  semanticLabel: '屏幕取色',
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Icon(
-                      Icons.colorize,
-                      size: 20,
-                      color: theme.textPrimaryColor,
-                    ),
-                  ),
-                ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: OhosTextField(
-                  controller: _hex,
-                  hintText: '#AARRGGBB',
-                  errorText: _invalid ? '请输入 6 或 8 位十六进制值' : null,
-                  onSubmitted: _submit,
-                ),
-              ),
-            ] else
-              Expanded(
-                child: Text(
-                  '#${fg.toARGB32().toRadixString(16).padLeft(8, '0')}',
-                  style: theme.typography.labelSmall?.copyWith(
-                    color: theme.textSecondaryColor,
-                  ),
-                ),
-              ),
-            OhosPressFeedback(
-              onTap: _toggleFavorite,
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Icon(
-                  _isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                  size: 20,
-                  // 收藏星是唯一的暖色装饰，灰阶屏上压成浅灰等于没点亮 ——
-                  // 所以走「点亮」通道：`quantize(#F7CE00)` 约等于 #C3C3C3，
-                  // 比未选中的 #767676 还淡，状态语义会反过来。`line()` 也不行，
-                  // 它内部同样走量化。彩屏原样保留黄色，灰阶屏给与纸面反差
-                  // 最大的实色。
-                  color: _isFavorite
-                      ? theme.policy.litFill(const Color(0xFFF7CE00))
-                      : theme.textTertiaryColor,
+            LayoutBuilder(
+              builder: (context, c) => Semantics(
+                label: '不透明度',
+                value: '${(_hsv.alpha * 100).round()}%',
+                increasedValue:
+                    '${(_hsv.alpha * 100 + 1).round().clamp(0, 100)}%',
+                decreasedValue:
+                    '${(_hsv.alpha * 100 - 1).round().clamp(0, 100)}%',
+                onIncrease: () => _alpha(_hsv.alpha + .01),
+                onDecrease: () => _alpha(_hsv.alpha - .01),
+                child: _gradientBar(
+                  value: _hsv.alpha,
+                  colors: [fg.withAlpha(0), fg.withAlpha(255)],
+                  width: c.maxWidth,
+                  onChanged: _alpha,
+                  checker: true,
                 ),
               ),
             ),
           ],
-        ),
-      ],
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              if (widget.showEditor) ...[
+                AnimatedContainer(
+                  duration: ohosMotion(context, OhosGeometry.durationShort),
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: fg,
+                    border: Border.fromBorderSide(
+                      ohosSwatchOutline(context, theme, fg),
+                    ),
+                  ),
+                ),
+                if (widget.onPickColor != null)
+                  OhosPressFeedback(
+                    onTap: _pick,
+                    enabled: !_picking,
+                    semanticLabel: '屏幕取色',
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        Icons.colorize,
+                        size: 20,
+                        color: theme.textPrimaryColor,
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: OhosTextField(
+                    controller: _hex,
+                    hintText: '#AARRGGBB',
+                    errorText: _invalid ? '请输入 6 或 8 位十六进制值' : null,
+                    onSubmitted: _submit,
+                  ),
+                ),
+              ] else
+                Expanded(
+                  child: Text(
+                    '#${fg.toARGB32().toRadixString(16).padLeft(8, '0')}',
+                    textDirection: TextDirection.ltr,
+                    style: theme.typography.labelSmall?.copyWith(
+                      color: theme.textSecondaryColor,
+                    ),
+                  ),
+                ),
+              OhosPressFeedback(
+                onTap: _toggleFavorite,
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    _isFavorite
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    size: 20,
+                    // 收藏星是唯一的暖色装饰，灰阶屏上压成浅灰等于没点亮 ——
+                    // 所以走「点亮」通道：`quantize(#F7CE00)` 约等于 #C3C3C3，
+                    // 比未选中的 #767676 还淡，状态语义会反过来。`line()` 也不行，
+                    // 它内部同样走量化。彩屏原样保留黄色，灰阶屏给与纸面反差
+                    // 最大的实色。
+                    color: _isFavorite
+                        ? theme.policy.litFill(const Color(0xFFF7CE00))
+                        : theme.textTertiaryColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -316,7 +328,9 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           for (final Color color in _favorites)
             Padding(
               padding: const EdgeInsets.only(right: 10),
-              child: GestureDetector(
+              child: OhosPressFeedback(
+                semanticLabel:
+                    '#${color.toARGB32().toRadixString(16).padLeft(8, '0')}',
                 onTap: () => _select(color),
                 child: Container(
                   width: 30,
@@ -461,6 +475,8 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           children: <Widget>[
             for (final Color color in widget.colors)
               OhosPressFeedback(
+                semanticLabel:
+                    '#${color.toARGB32().toRadixString(16).padLeft(8, '0')}',
                 onTap: () => _select(
                   widget.showEditor
                       ? color.withValues(alpha: _hsv.alpha)

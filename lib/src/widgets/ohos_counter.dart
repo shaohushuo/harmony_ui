@@ -3,8 +3,10 @@ import 'dart:async';
 import '../material_compat.dart';
 import 'package:flutter/services.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 
 /// A numeric stepper with minus/plus buttons (数字加减 in the HarmonyOS
@@ -109,11 +111,15 @@ class OhosCounter extends StatelessWidget {
     // 超出范围的值。
     final bool canMinus = (enableDec ?? enabled) && value - step >= min;
     final bool canPlus = (enableInc ?? enabled) && value + step <= max;
+    final extent =
+        buttonSize == 32 && OhosDeviceScope.usesLargeTargetsOf(context)
+        ? OhosDeviceScope.minimumTargetSizeOf(context)!
+        : buttonSize;
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         _CounterButton(
-          size: buttonSize,
+          size: extent,
           color: canMinus ? fg : disabled,
           onTap: canMinus
               ? () {
@@ -127,7 +133,7 @@ class OhosCounter extends StatelessWidget {
         Flexible(
           child: SizedBox(
             width: textWidth == 0 ? null : textWidth,
-            child: editable
+            child: editable && !restrictedCockpit(context)
                 ? _NumberInput(counter: this)
                 : Text(
                     '$value',
@@ -139,7 +145,7 @@ class OhosCounter extends StatelessWidget {
           ),
         ),
         _CounterButton(
-          size: buttonSize,
+          size: extent,
           color: canPlus ? fg : disabled,
           onTap: canPlus
               ? () {
@@ -273,7 +279,13 @@ class _CounterButtonState extends State<_CounterButton> {
 
   Timer? _repeatTimer;
 
-  bool get _canRepeat => widget.onTap != null;
+  bool get _canRepeat =>
+      widget.onTap != null && !blockedCockpitCommand(context);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (restrictedCockpit(context)) _stopRepeat();
+  }
 
   void _startRepeat() {
     if (!_canRepeat) {
@@ -285,7 +297,7 @@ class _CounterButtonState extends State<_CounterButton> {
     _repeatTimer = Timer.periodic(repeatInterval, (_) {
       // 到达 min/max 后父级重建会把 onTap 置 null：停止重复而不是空转。
       final VoidCallback? action = widget.onTap;
-      if (action == null) {
+      if (action == null || !_canRepeat) {
         _stopRepeat();
         return;
       }

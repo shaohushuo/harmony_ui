@@ -19,6 +19,10 @@ window.connectPreview = (configure) => {
 
 if (window.parent !== window) {
   window.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      notifyPreview('search', '');
+    }
     if (event.key === 'Escape') notifyPreview('escape', '');
   });
 }

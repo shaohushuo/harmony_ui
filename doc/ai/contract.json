@@ -77,7 +77,7 @@
     {
       "id": "I9",
       "severity": "warn",
-      "rule": "Official control specs are split by device class (phone / PC / wearable / large screen). Only phone, tablet and large-screen forms are in scope here. Never apply a wearable value to a phone layout.",
+      "rule": "Resolve the HarmonyOS phone or PC profile from the nearest OhosDeviceScope, HARMONY_UI_DEVICE override, then OH_GetDeviceType (phone or 2in1). Unknown hosts and disabled scopes use legacy defaults. Width determines layout, never device identity. Use OhosScaffold or OhosAdaptivePanes for fold avoidance, OhosFoldLayout for custom pages. Never infer a fold from size. Preserve the device profile across folds. For HarmonyOS tv use OhosDeviceScope.isVisionOf(context), not the phone/PC enum. Keep OhosTheme above the Navigator for overlay safety and remote navigation. OhosVisionScope optionally previews or calibrates targets. Native car takes precedence over profile overrides. Use OhosDeviceScope.isCockpitOf(context) and a trusted live OhosCockpitScope above the theme and navigator for driving, seat and HiCar state. Fail closed on stale or missing signals. Check named operations at dispatch with OhosCockpitScope.invoke. Verify remote, fold and vehicle signals on target hardware. Never apply wearable values to phones.",
       "why": "149 of 233 annotated image measurements come from the wearable section. The apparent 'subheader 15vp vs 18fp' conflict is two different device classes, not a contradiction.",
       "symbols": [],
       "source": "doc/AUDIT-IMAGE-SPECS.md"

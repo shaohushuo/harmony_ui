@@ -1,10 +1,13 @@
 import '../material_compat.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
 import 'ohos_light_material.dart';
 import 'ohos_menu.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 
 /// 内置选择菜单动作的固定顺序，取自设计规范：
@@ -222,6 +225,22 @@ class OhosSelectionToolbar extends StatelessWidget {
     ];
   }
 
+  /// Context menu for read-only selectable text. The framework owns the
+  /// selection and clipboard actions, including their enabled state.
+  static Widget forRegion(BuildContext context, SelectableRegionState region) {
+    final anchors = region.contextMenuAnchors;
+    return OhosSelectionToolbar._(
+      anchorAbove: anchors.primaryAnchor,
+      anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
+      children: _actionButtons(
+        context,
+        OhosTheme.of(context),
+        region.contextMenuButtonItems,
+        false,
+      ),
+    );
+  }
+
   static List<Widget> _actionButtons(
     BuildContext context,
     OhosThemeData theme,
@@ -358,6 +377,9 @@ class OhosSelectionToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     return TextSelectionToolbar(
       anchorAbove: anchorAbove,
@@ -435,7 +457,7 @@ class _IconActionButton extends StatefulWidget {
 }
 
 class _IconActionButtonState extends State<_IconActionButton> {
-  static const double _size = 40;
+  double get _size => OhosDeviceScope.usesLargeTargetsOf(context) ? 56 : 40;
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +474,7 @@ class _IconActionButtonState extends State<_IconActionButton> {
       pressedColor: theme.policy.tint(theme.textPrimaryColor, 0.06),
       child: widget.icon == null
           ? ConstrainedBox(
-              constraints: const BoxConstraints(
+              constraints: BoxConstraints(
                 minWidth: _size,
                 minHeight: _size,
                 maxWidth: 152,

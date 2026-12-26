@@ -19,12 +19,12 @@ class KitPage extends StatelessWidget {
           title: '点光源效果 OhosLightSource / OhosIlluminated',
           description:
               '点击中心按钮，切换受光类型：NONE / BORDER / CONTENT / BORDER_CONTENT / 羽化描边。',
-          child: _PointLightDemo(),
+          child: PointLightDemo(),
         ),
         DemoSection(
           title: '按压阴影 OhosPressShadow',
           description: '按压时呈现 BLEND_WHITE（白色混合）或 BLEND_GRADIENT（指尖径向渐变）。',
-          child: _PressShadowDemo(),
+          child: PressShadowDemo(),
         ),
         DemoSection(
           title: '侧边栏 OhosSideBar + OhosSideMenu',
@@ -81,14 +81,14 @@ class KitPage extends StatelessWidget {
 // 点光源
 // ---------------------------------------------------------------------------
 
-class _PointLightDemo extends StatefulWidget {
-  const _PointLightDemo();
+class PointLightDemo extends StatefulWidget {
+  const PointLightDemo({super.key});
 
   @override
-  State<_PointLightDemo> createState() => _PointLightDemoState();
+  State<PointLightDemo> createState() => PointLightDemoState();
 }
 
-class _PointLightDemoState extends State<_PointLightDemo> {
+class PointLightDemoState extends State<PointLightDemo> {
   static const List<OhosPointLightIlluminatedType> _types =
       <OhosPointLightIlluminatedType>[
         OhosPointLightIlluminatedType.none,
@@ -270,8 +270,8 @@ class _PointLightDemoState extends State<_PointLightDemo> {
 // 按压阴影
 // ---------------------------------------------------------------------------
 
-class _PressShadowDemo extends StatelessWidget {
-  const _PressShadowDemo();
+class PressShadowDemo extends StatelessWidget {
+  const PressShadowDemo({super.key});
 
   @override
   Widget build(BuildContext context) {

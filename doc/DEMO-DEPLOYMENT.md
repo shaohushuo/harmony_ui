@@ -23,7 +23,11 @@
 
 ## 在设备内选择演示
 
-点「场景与组件」或在示例首页点返回，即可在设备屏幕内打开「选择演示」。手机上从底部展开，电脑上随应用窗口缩放。搜索场景、画廊章节、组件名或 API 后选中一项，右侧文档和代码会同步切换。点关闭按钮或菜单外的暗色区域可回到当前示例。沉浸预览中按一次 Esc 关闭菜单，再按一次退出沉浸预览。
+未指定入口时加载 `gallery-desktop`。桌面内的应用使用独立导航栈。切换分段、推入已登记的页面或返回时，同步标题、示例代码、参数和分享地址。点击已映射的控件会切换代码焦点。弹窗不会改变所属页面。通过桌面键最小化应用后能在最近任务恢复状态。直接从站点目录切换到其他入口或重置预览会建立新的导航栈。独立链接只还原对应页面。
+
+在顶部点「动效与转场」或「完整画廊」，可直接在当前设备框中切换页面。窄屏可从「全部功能」的场景或示例画廊分区进入。两页的链接分别使用 `item=gallery-motion` 和 `item=gallery-home`。独立画廊仍可从 `/demo/` 访问。两页在手机、折叠手机和电脑预览中按所选设备应用对应的转场规则。
+
+点「全部功能」、按 Ctrl / ⌘ + K 或在直达示例的首页点返回，即可在设备屏幕内打开「选择演示」。手机上从底部展开，电脑上随应用窗口缩放。搜索场景、画廊章节、组件名或 API 后选中一项，右侧文档和代码会同步切换。点关闭按钮或菜单外的暗色区域可回到当前示例。沉浸预览中按一次 Esc 关闭菜单，再按一次退出沉浸预览。
 
 | [手机上的示例画廊](https://harmonyui.shaohushuo.com/lab.html?device=phone&browse=demos) | [折叠电脑下屏菜单](https://harmonyui.shaohushuo.com/lab.html?device=foldpc) |
 | --- | --- |
@@ -64,6 +68,8 @@
 ![鸿蒙电脑预览中的标题栏和 Dock](screenshots/desktop-preview.jpg)
 
 窗口样式参考华为[应用窗口与 Dock](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-computer/harmonyos-5/imgs/harmony-os-5-compatibility-phones.webp)，[本地图标](../site/media/desktop.svg)按[系统应用图标参考图](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-computer/harmonyos-5/imgs/harmony-os-5-premium-apps2.webp)用 SVG 绘制。应用名与活动图标使用 harmony_ui 标识，快捷方式只操作体验馆。
+
+[手机桌面布局参考](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-6/1024/images/safe/safe-section2-img1-1-2x.webp)中的大时钟、双栏卡片、四列图标和底部常驻区由 Flutter 布局。蓝色光环由画布绘制。体验桌面按需从华为[系统应用图标图集](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-computer/harmonyos-5/imgs/harmony-os-5-premium-apps2.webp)选取图标。原始图集保存在 `example/assets/desktop/`，共 16 列，单图宽 300 像素，步长 384 像素。素材仅用于示例，权利归原权利人，组件库不导出图标素材。墨屏及加载失败时回退到线框图标。
 
 ## 折叠屏与设备参考
 
@@ -107,9 +113,12 @@ python3 -m http.server 8080 --directory example/build/pages
 
 ```sh
 node tool/check_pages.cjs http://localhost:8080/
+node tool/desktop_review.cjs http://localhost:8080/
 ```
 
-脚本检查首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、中轴避让、下屏场景切换、菜单边界与滚动、组件搜索、文档和参数联动，并对 17 种视口逐一加载 8 个场景、42 个组件和画廊目录中的全部页面。渲染完成检查不覆盖每一种手势或像素级视觉对比。
+第二条命令生成 `example/build/desktop-review/index.html`。可查看七种设备、四种手机外观和四个应用入口的 Web 截图。
+
+第一条命令检查桌面图标启动、文档联动、回到桌面、键盘搜索、首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、中轴避让、下屏场景切换、菜单边界与滚动、组件搜索、文档和参数联动，并对 17 种视口逐一加载 8 个场景、42 个组件和画廊目录中的全部页面。渲染完成检查不覆盖每一种手势或像素级视觉对比。
 
 ## 部署与验收
 

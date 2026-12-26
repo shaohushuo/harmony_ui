@@ -1,9 +1,13 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_button.dart';
 import 'ohos_press_feedback.dart';
 
@@ -221,7 +225,9 @@ class OhosSegmentedButton<T> extends StatelessWidget {
       padding: EdgeInsets.all(_baseplatePadding),
       decoration: BoxDecoration(
         color: policy.tint(theme.textPrimaryColor, 0.06),
-        borderRadius: BorderRadius.circular(OhosGeometry.radiusCapsule),
+        borderRadius: BorderRadius.circular(
+          controlRadius(context, OhosGeometry.radiusCapsule),
+        ),
         border: theme.usesOutlines
             ? Border.fromBorderSide(
                 ohosBorderSide(
@@ -232,7 +238,11 @@ class OhosSegmentedButton<T> extends StatelessWidget {
               )
             : null,
       ),
-      child: isMultiple || !enabled || onSelected == null
+      child:
+          isMultiple ||
+              !enabled ||
+              onSelected == null ||
+              (OhosCockpitScope.maybeOf(context)?.restricted ?? false)
           ? row(null)
           : _SlidingRow(
               count: segments.length,
@@ -257,7 +267,9 @@ class OhosSegmentedButton<T> extends StatelessWidget {
             // 官方 `constraintSize({ minHeight: segment_button_height })` = 28。
             // 用 minHeight 而不是固定高：图标 + 文本形态自然要 57 左右，钉死
             // 28 会把它们压扁。
-            constraints: const BoxConstraints(minHeight: 28),
+            constraints: BoxConstraints(
+              minHeight: OhosDeviceScope.usesLargeTargetsOf(context) ? 48 : 28,
+            ),
             child: baseplate,
           )
         : SizedBox(height: height, child: baseplate);
@@ -317,7 +329,7 @@ class OhosSegmentedButton<T> extends StatelessWidget {
         color: sliding
             ? Colors.transparent
             : _fillColor(theme: theme, isSelected: isSelected),
-        borderRadius: _itemRadius(index: index, count: count),
+        borderRadius: _itemRadius(context, index: index, count: count),
         // 彩屏选中段靠色差浮起，墨屏色差不存在 —— 与基底一样补 1px 实线，
         // 否则「选中」只剩字重 w400 → w500 这一档差别，远看等于没有。
         border: theme.usesOutlines && isSelected && !sliding
@@ -343,7 +355,7 @@ class OhosSegmentedButton<T> extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: theme.typography.labelMedium?.copyWith(
-                fontSize: 14,
+                fontSize: OhosDeviceScope.usesLargeTargetsOf(context) ? 18 : 14,
                 color: textColor,
                 fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
               ),
@@ -389,11 +401,22 @@ class OhosSegmentedButton<T> extends StatelessWidget {
   /// clamp 到一半高，省掉「自适应高度时算不出段高」这件事）。
   /// 多选：只有首段左侧、末段右侧圆，中间两段直角 —— 这样才能看出「它们
   /// 属于同一块底板」而不是三个各自独立的胶囊。
-  BorderRadius _itemRadius({required int index, required int count}) {
+  BorderRadius _itemRadius(
+    BuildContext context, {
+    required int index,
+    required int count,
+  }) {
     if (!isMultiple) {
-      return BorderRadius.circular(OhosGeometry.radiusCapsule);
+      return BorderRadius.circular(
+        controlRadius(context, OhosGeometry.radiusCapsule),
+      );
     }
-    const Radius capsule = Radius.circular(OhosGeometry.radiusCapsule);
+    final Radius capsule = Radius.circular(
+      controlRadius(context, OhosGeometry.radiusCapsule),
+    );
+    if (Directionality.of(context) == TextDirection.rtl) {
+      index = count - 1 - index;
+    }
     return BorderRadius.only(
       topLeft: index == 0 ? capsule : Radius.zero,
       bottomLeft: index == 0 ? capsule : Radius.zero,
@@ -427,7 +450,9 @@ class _SegmentTapTarget extends StatelessWidget {
     return OhosPressFeedback(
       onTap: enabled ? onTap : null,
       enabled: enabled,
-      borderRadius: BorderRadius.circular(OhosGeometry.radiusCapsule),
+      borderRadius: BorderRadius.circular(
+        controlRadius(context, OhosGeometry.radiusCapsule),
+      ),
       pressedColor: theme.policy.tint(theme.textPrimaryColor, 0.06),
       child: child,
     );
@@ -470,7 +495,7 @@ class _SlidingRowState extends State<_SlidingRow> {
   }
 
   void cancel() {
-    if (position != null) setState(() => position = null);
+    if (mounted && position != null) setState(() => position = null);
   }
 
   @override
@@ -494,14 +519,11 @@ class _SlidingRowState extends State<_SlidingRow> {
           cancel();
           if (index != null) widget.onCommit(index);
         },
-        child: TweenAnimationBuilder<double>(
-          // segmentbutton.ets 的 springMotion(0.347, 0.99) 是响应参数。
-          // 此处用近临界阻尼的三次曲线近似。拖动期间不再叠加插值。
-          duration: position != null || widget.selectedIndex < 0
-              ? Duration.zero
-              : ohosMotion(context, const Duration(milliseconds: 347)),
-          curve: const Cubic(.16, .72, .30, 1),
-          tween: Tween(end: position ?? widget.selectedIndex.toDouble()),
+        child: OhosSpringBuilder(
+          // segmentbutton.ets springMotion(0.347, 0.99)，拖动时直接跟手。
+          spring: OhosSpring.motion(response: .347, dampingFraction: .99),
+          snap: position != null || widget.selectedIndex < 0,
+          value: position ?? widget.selectedIndex.toDouble(),
           builder: (context, offset, _) {
             final pos =
                 position ??
@@ -529,7 +551,10 @@ class _SlidingRowState extends State<_SlidingRow> {
                             decoration: BoxDecoration(
                               color: widget.color,
                               borderRadius: BorderRadius.circular(
-                                OhosGeometry.radiusCapsule,
+                                controlRadius(
+                                  context,
+                                  OhosGeometry.radiusCapsule,
+                                ),
                               ),
                               border: theme.usesOutlines
                                   ? Border.fromBorderSide(

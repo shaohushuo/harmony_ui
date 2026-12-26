@@ -143,6 +143,29 @@ async function check(page, base) {
   await page.focus('#lightCard');
   await page.keyboard.press('Space');
   assert.equal(await page.textContent('#materialName'), 'ultraThin');
+  await page.goto(new URL('lab.html',base).href,{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#preview[data-rendered="体验桌面"]',{timeout:60000});
+  assert.equal(await page.locator('[data-launch]').count(),9);
+  assert.equal(new URL(page.url()).searchParams.get('item'),'gallery-desktop');
+  const desktop = page.frames().find(f=>f.parentFrame());
+  const origin = await desktop.evaluate(()=>performance.timeOrigin);
+  const screen = await page.locator('#preview').boundingBox();
+  // Tap the motion app beside the two-row scene card and observe navigation via the bridge.
+  await page.mouse.click(screen.x+screen.width*.615,screen.y+screen.height*.64);
+  await page.waitForFunction(()=>document.getElementById('title').textContent==='动效与转场');
+  assert.equal(await page.inputValue('#samplePicker'),'OhosSharedContainer');
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('#catalog[open]');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'query');
+  await page.keyboard.press('Escape');
+  await page.click('#toDesktop');
+  await page.waitForSelector('#launchpad:not([hidden])');
+  assert.equal(await desktop.evaluate(()=>performance.timeOrigin),origin);
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('#catalog[open]');
+  await page.fill('#query','动效中心');
+  assert.equal(await page.locator('#choices [data-item=gallery-motion]').count(),1);
+  await page.click('#close');
   await page.goto(
     new URL('lab.html?device=fold&model=xt&posture=dual&theme=ink&item=button&tab=api', base).href,
     { waitUntil: 'domcontentloaded' },
@@ -166,6 +189,14 @@ async function check(page, base) {
   assert.equal(items.filter(([slug]) => !slug.startsWith('gallery-')).length, 50);
   const gallery = items.filter(([slug]) => slug.startsWith('gallery-'));
   for (const key of [
+    'home',
+    'motion',
+    'desktop',
+    'themes',
+    'light',
+    'settings',
+    'scenes',
+    'official',
     'explore',
     'game',
     'safe-area',
@@ -188,6 +219,22 @@ async function check(page, base) {
       gallery.some(([slug]) => slug === 'gallery-' + key),
       key,
     );
+  await page.click('#browse');
+  const embedded = page.frames().find((f) => f.parentFrame());
+  const started = await embedded.evaluate(() => performance.timeOrigin);
+  await page.click('[data-kind=scenes]');
+  assert.equal(await page.locator('#choices [data-item=gallery-home]').count(), 1);
+  await page.fill('#query', '共享容器');
+  await page.click('#choices [data-item=gallery-motion]');
+  await page.waitForSelector('#preview[data-rendered="动效与转场"]');
+  await page.selectOption('#samplePicker', 'OhosSharedElement');
+  assert.match(await page.innerText('#sample'), /OhosSharedElement/);
+  await page.click('[data-demo=gallery-home]');
+  await page.waitForSelector('#preview[data-rendered="完整画廊"]');
+  assert.equal(new URL(page.url()).searchParams.get('item'), 'gallery-home');
+  await page.click('[data-demo=gallery-motion]');
+  await page.waitForSelector('#preview[data-rendered="动效与转场"]');
+  assert.equal(await embedded.evaluate(() => performance.timeOrigin), started);
   await page.click('#browse');
   await page.click('[data-kind=demos]');
   assert.equal(await page.locator('#choices button').count(), gallery.length);

@@ -6,6 +6,9 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'choice_target.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_interaction_region.dart';
 
 /// 单选框选中态的图形，对应官方 `RadioIndicatorType` 枚举。
@@ -55,10 +58,8 @@ enum OhosRadioIndicator {
 /// 1vp、内部图形直径取 `ohos_id_radio_inner_size_ratio` = 0.5（12vp）。旧实现
 /// 的 `size * 0.22` 内边距与 1.5vp 描边都是自拟值。
 ///
-/// **命中区没有按官方加宽**：官方 `ohos_id_radio_hotzone_padding` = 14vp
-/// （每边），实际可点范围 24 + 28 = 52。本库不加 —— 加宽要么改布局尺寸
-/// （调用方按 24 排的间距会全部失效），要么用 `Stack` + 溢出绘制（父容器
-/// `clipBehavior` 一设就被切掉）。这是已知边界，不是遗漏。
+/// 手机配置为热区预留至少 52vp（24 + 两侧各 14，
+/// `ohos_id_radio_hotzone_padding`）。未配置设备时保持原占位。
 class OhosRadio extends StatelessWidget {
   const OhosRadio({
     super.key,
@@ -145,31 +146,46 @@ class OhosRadio extends StatelessWidget {
           // 选中态点自己不给回调：单选框没有「取消选中」这个动作，见 onChanged。
           onTap: enabled && !value ? () => onChanged!(true) : null,
           behavior: HitTestBehavior.opaque,
-          child: AnimatedContainer(
-            duration: ohosMotion(context, OhosGeometry.durationShort),
-            curve: OhosGeometry.spring,
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              // 未选中必须留白：底板色只在选中态出现，否则空心环里多一层浅色
-              // 垫底，与「已选中」的实心圆挤在同一档灰阶上。
-              color: value ? plate : Colors.transparent,
-              border: Border.all(
-                color: value
-                    ? plate
-                    : choiceColor(
-                        theme,
-                        uncheckedBorderColor ??
-                            theme.policy.line(theme.textTertiaryColor, 0.5),
-                        enabled,
+          child: choiceTarget(
+            context,
+            AnimatedContainer(
+              duration: ohosMotion(context, OhosGeometry.durationShort),
+              curve: OhosGeometry.spring,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                // 未选中必须留白：底板色只在选中态出现，否则空心环里多一层浅色
+                // 垫底，与「已选中」的实心圆挤在同一档灰阶上。
+                color: value ? plate : Colors.transparent,
+                border: Border.all(
+                  color: value
+                      ? plate
+                      : choiceColor(
+                          theme,
+                          uncheckedBorderColor ??
+                              theme.policy.line(theme.textTertiaryColor, 0.5),
+                          enabled,
+                        ),
+                  width: ohosStrokeWidth(context, 1),
+                ),
+              ),
+              child: TweenAnimationBuilder<double>(
+                duration: ohosMotion(context, OhosGeometry.durationShort),
+                tween: Tween(end: value ? 1 : 0),
+                curve: OhosGeometry.easeOut,
+                builder: (_, t, _) => t == 0
+                    ? const SizedBox.shrink()
+                    : Opacity(
+                        opacity: t,
+                        child: Transform.scale(
+                          scale: t,
+                          child: Center(child: _indicatorContent(theme, plate)),
+                        ),
                       ),
-                width: ohosStrokeWidth(context, 1),
               ),
             ),
-            child: value
-                ? Center(child: _indicatorContent(theme, plate))
-                : null,
+            phoneSize: 52,
           ),
         ),
       ),
@@ -213,7 +229,9 @@ class OhosRadioGroup extends StatelessWidget {
     return Focus(
       canRequestFocus: false,
       onKeyEvent: (group, event) {
-        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        if (event is! KeyDownEvent || OhosDeviceScope.isVisionOf(context)) {
+          return KeyEventResult.ignored;
+        }
         final rtl = Directionality.of(context) == TextDirection.rtl;
         final key = event.logicalKey;
         final delta = key == LogicalKeyboardKey.arrowDown

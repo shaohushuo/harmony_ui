@@ -5,6 +5,9 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'choice_target.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_interaction_region.dart';
 
 /// 复选框外形，对应官方 `CheckBoxShape`（API 11+）。
@@ -147,59 +150,71 @@ class OhosCheckbox extends StatelessWidget {
             ? BorderRadius.circular(size / 2)
             : BorderRadius.circular(radius),
         child: GestureDetector(
+          behavior: !OhosDeviceScope.isAdaptiveOf(context)
+              ? null
+              : HitTestBehavior.opaque,
           onTap: enabled ? () => onChanged!(!value) : null,
-          child: AnimatedContainer(
-            duration: ohosMotion(context, OhosGeometry.durationShort),
-            curve: OhosGeometry.spring,
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: value
-                  ? active
-                  : enabled
-                  ? Colors.transparent
-                  : policy.tint(theme.textTertiaryColor, 0.15),
-              shape: shape == OhosCheckboxShape.circle
-                  ? BoxShape.circle
-                  : BoxShape.rectangle,
-              borderRadius: shape == OhosCheckboxShape.circle
-                  ? null
-                  : BorderRadius.circular(radius),
-              border: Border.all(
-                // 未选中的 50% 灰（≈#BBB）在 16 级灰上是第 3 级，几乎等于没有；
-                // 策略一律换成实色，禁用时降一档以示区别。
+          child: choiceTarget(
+            context,
+            AnimatedContainer(
+              duration: ohosMotion(context, OhosGeometry.durationShort),
+              curve: OhosGeometry.spring,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
                 color: value
                     ? active
-                    : unselectedColor != null
-                    ? policy.line(unselectedColor!, 1)
-                    : choiceColor(
-                        theme,
-                        policy.line(theme.textTertiaryColor, 0.5),
-                        enabled,
-                      ),
-                width: ohosStrokeWidth(context, 1.5),
+                    : enabled
+                    ? Colors.transparent
+                    : policy.tint(theme.textTertiaryColor, 0.15),
+                shape: shape == OhosCheckboxShape.circle
+                    ? BoxShape.circle
+                    : BoxShape.rectangle,
+                borderRadius: shape == OhosCheckboxShape.circle
+                    ? null
+                    : BorderRadius.circular(radius),
+                border: Border.all(
+                  // 未选中的 50% 灰（≈#BBB）在 16 级灰上是第 3 级，几乎等于没有；
+                  // 策略一律换成实色，禁用时降一档以示区别。
+                  color: value
+                      ? active
+                      : unselectedColor != null
+                      ? policy.line(unselectedColor!, 1)
+                      : choiceColor(
+                          theme,
+                          policy.line(theme.textTertiaryColor, 0.5),
+                          enabled,
+                        ),
+                  width: ohosStrokeWidth(context, 1.5),
+                ),
               ),
-            ),
-            child: value
-                ? Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: SizedBox(
-                      width: markSize,
-                      height: markSize,
-                      child: CustomPaint(
-                        painter: _CheckMarkPainter(
-                          color:
-                              mark.strokeColor ??
-                              (!enabled && theme.usesOutlines
-                                  ? theme.textTertiaryColor
-                                  : theme.onHighlightColor),
-                          strokeWidth: mark.strokeWidth,
+              child: TweenAnimationBuilder<double>(
+                duration: ohosMotion(context, OhosGeometry.durationShort),
+                curve: OhosGeometry.easeOut,
+                tween: Tween(end: value ? 1 : 0),
+                builder: (_, progress, _) => progress == 0
+                    ? const SizedBox.shrink()
+                    : Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: SizedBox(
+                          width: markSize,
+                          height: markSize,
+                          child: CustomPaint(
+                            painter: _CheckMarkPainter(
+                              progress: progress,
+                              color:
+                                  mark.strokeColor ??
+                                  (!enabled && theme.usesOutlines
+                                      ? theme.textTertiaryColor
+                                      : theme.onHighlightColor),
+                              strokeWidth: mark.strokeWidth,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  )
-                : null,
+              ),
+            ),
           ),
         ),
       ),
@@ -213,8 +228,13 @@ class OhosCheckbox extends StatelessWidget {
 /// 的 `strokeWidth` 就没法生效 —— 而那个字段正是本项要补的东西。手画路径
 /// 顺带把「勾的大小」与「线宽」两个自由度都拿回来了。
 class _CheckMarkPainter extends CustomPainter {
-  const _CheckMarkPainter({required this.color, required this.strokeWidth});
+  const _CheckMarkPainter({
+    required this.progress,
+    required this.color,
+    required this.strokeWidth,
+  });
 
+  final double progress;
   final Color color;
   final double strokeWidth;
 
@@ -232,10 +252,15 @@ class _CheckMarkPainter extends CustomPainter {
       ..moveTo(size.width * 0.14, size.height * 0.52)
       ..lineTo(size.width * 0.40, size.height * 0.78)
       ..lineTo(size.width * 0.88, size.height * 0.24);
-    canvas.drawPath(path, paint);
+    final metric = path.computeMetrics().firstOrNull;
+    if (metric != null) {
+      canvas.drawPath(metric.extractPath(0, metric.length * progress), paint);
+    }
   }
 
   @override
   bool shouldRepaint(_CheckMarkPainter old) =>
-      old.color != color || old.strokeWidth != strokeWidth;
+      old.progress != progress ||
+      old.color != color ||
+      old.strokeWidth != strokeWidth;
 }

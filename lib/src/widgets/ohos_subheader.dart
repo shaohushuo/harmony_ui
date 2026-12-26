@@ -1,6 +1,7 @@
 import '../material_compat.dart';
 
 import '../theme/ohos_theme.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 import 'ohos_loading_indicator.dart';
 
@@ -300,7 +301,7 @@ class OhosSubheader extends StatelessWidget {
                 const SizedBox(width: _contentMarginEnd),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: c.maxWidth / 2),
-                  child: _buildTrailing(theme),
+                  child: _buildTrailing(context, theme),
                 ),
               ],
             ],
@@ -404,7 +405,8 @@ class OhosSubheader extends StatelessWidget {
     );
   }
 
-  Widget _buildTrailing(OhosThemeData theme) {
+  Widget _buildTrailing(BuildContext context, OhosThemeData theme) {
+    final tv = OhosDeviceScope.usesLargeTargetsOf(context);
     final Color color = onTrailingTap == null
         ? theme.textTertiaryColor
         : theme.highlightColor;
@@ -417,32 +419,38 @@ class OhosSubheader extends StatelessWidget {
       child: OhosPressFeedback(
         onTap: onTrailingTap,
         borderRadius: BorderRadius.circular(4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Flexible(
-              child: Text(
-                trailing!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    (theme.typography.bodySmall ??
-                            const TextStyle(fontSize: _subtitleFontSize))
-                        .copyWith(
-                          fontSize: _subtitleFontSize,
-                          fontWeight: _subtitleWeightSingle,
-                          color: color,
-                        ),
+        child: Padding(
+          padding: tv
+              ? const EdgeInsets.symmetric(horizontal: 8, vertical: 16)
+              : EdgeInsets.zero,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  trailing!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      (theme.typography.bodySmall ??
+                              const TextStyle(fontSize: _subtitleFontSize))
+                          .copyWith(
+                            fontSize: _subtitleFontSize,
+                            fontWeight: _subtitleWeightSingle,
+                            color: color,
+                          ),
+                ),
               ),
-            ),
-            if (showTrailingArrow) ...<Widget>[
-              const SizedBox(width: 2),
-              IconTheme.merge(
-                data: IconThemeData(size: 16, color: color),
-                child: trailingIcon ?? const Icon(Icons.chevron_right_rounded),
-              ),
+              if (showTrailingArrow) ...<Widget>[
+                const SizedBox(width: 2),
+                IconTheme.merge(
+                  data: IconThemeData(size: tv ? 24 : 16, color: color),
+                  child:
+                      trailingIcon ?? const Icon(Icons.chevron_right_rounded),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

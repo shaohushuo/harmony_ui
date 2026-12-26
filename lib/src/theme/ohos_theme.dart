@@ -3,12 +3,21 @@ import '../material_compat.dart';
 export 'ohos_theme_data.dart';
 export 'ohos_visual_policy.dart';
 
+import '../widgets/ohos_device_scope.dart';
+import '../widgets/cockpit_layout.dart';
+import '../widgets/vision_navigation.dart';
+import '../widgets/fold_source.dart';
 import 'ohos_theme_data.dart';
+import 'ohos_colors.dart';
+import 'ohos_typography.dart';
 
 /// Inherited widget that provides an [OhosThemeData] to the subtree, the
 /// `ohos_ui` counterpart of Flutter's [Theme].
 class OhosTheme extends InheritedTheme {
   const OhosTheme({super.key, required this.data, required super.child});
+
+  @override
+  InheritedElement createElement() => _ThemeElement(this);
 
   /// Design tokens for the subtree.
   final OhosThemeData data;
@@ -18,13 +27,64 @@ class OhosTheme extends InheritedTheme {
   static OhosThemeData of(BuildContext context) {
     final OhosTheme? theme = context
         .dependOnInheritedWidgetOfExactType<OhosTheme>();
-    return theme?.data ?? OhosThemeData.light();
+    return _resolve(
+      theme?.data ?? _fallback,
+      OhosDeviceScope.deviceOf(context),
+      OhosDeviceScope.isVisionOf(context),
+      OhosDeviceScope.isCockpitOf(context),
+    );
+  }
+
+  static final _fallback = OhosThemeData.light();
+  static final _desktop = Expando<OhosThemeData>();
+
+  static final _cockpit = Expando<OhosThemeData>();
+  static final _vision = Expando<OhosThemeData>();
+  static OhosThemeData _resolve(
+    OhosThemeData base,
+    OhosDeviceType? device,
+    bool vision,
+    bool cockpit,
+  ) {
+    if (vision || cockpit) {
+      final cache = cockpit ? _cockpit : _vision;
+      return cache[base] ??= base.copyWith(
+        textPrimaryColor:
+            cockpit &&
+                base.isDark &&
+                base.textPrimaryColor == OhosColors.inkForegroundDark
+            ? const Color(0xffdddddd)
+            : base.textPrimaryColor == OhosColors.textPrimaryDark
+            ? _visionDarkText
+            : base.textPrimaryColor,
+        typography: _deviceTypography(
+          base.typography,
+          vision: true,
+          cockpit: cockpit,
+        ),
+      );
+    }
+    if (device != OhosDeviceType.pc) return base;
+    final cached = _desktop[base];
+    if (cached != null) return cached;
+    final scale = _deviceTypography(base.typography);
+    return _desktop[base] = identical(scale, base.typography)
+        ? base
+        : base.copyWith(typography: scale);
   }
 
   /// Returns the [OhosThemeData] from the closest enclosing [OhosTheme] in an
   /// ancestor, without creating a dependency.
   static OhosThemeData? maybeOf(BuildContext context) {
-    return context.getInheritedWidgetOfExactType<OhosTheme>()?.data;
+    final base = context.getInheritedWidgetOfExactType<OhosTheme>()?.data;
+    return base == null
+        ? null
+        : _resolve(
+            base,
+            OhosDeviceScope.readDevice(context),
+            OhosDeviceScope.readVision(context),
+            OhosCockpitScope.read(context) != null,
+          );
   }
 
   // 让 Navigator 在创建弹窗、菜单、半模态路由时一并捕获局部主题。
@@ -434,4 +494,84 @@ class OhosThemeSwitcher extends StatelessWidget {
       },
     );
   }
+}
+
+// Approx. 15:1 on the stock black background, 11.4:1 on dark cards.
+const _visionDarkText = Color(0xffdadada);
+
+/// Map the stock phone type scale to PC and TV roles.
+/// A custom scale belongs to the caller, including partial scales.
+OhosTypography _deviceTypography(
+  OhosTypography base, {
+  bool vision = false,
+  bool cockpit = false,
+}) {
+  final family = base.fontFamily;
+  final stock = switch (base.bodyLarge?.color) {
+    OhosTypography.textPrimary => OhosTypography.light(fontFamily: family),
+    OhosTypography.textPrimaryDark => OhosTypography.dark(fontFamily: family),
+    OhosTypography.textPrimaryMonochrome => OhosTypography.monochrome(
+      fontFamily: family,
+    ),
+    OhosTypography.textPrimaryMonochromeDark => OhosTypography.monochrome(
+      fontFamily: family,
+      brightness: Brightness.dark,
+    ),
+    _ => null,
+  };
+  if (base != stock) return base;
+  // Distance-reading defaults, in logical pixels. Preserve custom scales.
+  if (vision) {
+    TextStyle role(TextStyle style, double size) => style.copyWith(
+      fontSize: size,
+      color: cockpit && style.color == OhosTypography.textPrimaryMonochromeDark
+          ? const Color(0xffdddddd)
+          : style.color == OhosTypography.textPrimaryDark
+          ? _visionDarkText
+          : style.color,
+    );
+    return OhosTypography(
+      fontFamily: family,
+      displayLarge: role(base.displayLarge!, 48),
+      displayMedium: role(base.displayMedium!, 40),
+      headlineLarge: role(base.headlineLarge!, 36),
+      headlineMedium: role(base.headlineMedium!, 32),
+      titleLarge: role(base.titleLarge!, 28),
+      titleMedium: role(base.titleMedium!, cockpit ? 20 : 24),
+      titleSmall: role(base.titleSmall!, 20),
+      bodyLarge: role(base.bodyLarge!, cockpit ? 18 : 20),
+      bodyMedium: role(base.bodyMedium!, cockpit ? 16 : 18),
+      bodySmall: role(base.bodySmall!, 16),
+      labelLarge: role(base.labelLarge!, 20),
+      labelMedium: role(base.labelMedium!, 16),
+      labelSmall: role(base.labelSmall!, 14),
+    );
+  }
+  return OhosTypography(
+    fontFamily: base.fontFamily,
+    displayLarge: base.displayLarge,
+    displayMedium: base.displayMedium,
+    headlineLarge: base.headlineLarge,
+    headlineMedium: base.headlineMedium!.copyWith(fontSize: 22),
+    titleLarge: base.titleLarge!.copyWith(fontSize: 18),
+    titleMedium: base.titleMedium!.copyWith(fontSize: 16),
+    titleSmall: base.titleSmall!.copyWith(fontSize: 14),
+    bodyLarge: base.bodyLarge!.copyWith(fontSize: 14),
+    bodyMedium: base.bodyMedium!.copyWith(fontSize: 14),
+    bodySmall: base.bodySmall,
+    labelLarge: base.labelLarge,
+    labelMedium: base.labelMedium,
+    labelSmall: base.labelSmall,
+  );
+}
+
+// Keep OhosTheme's const constructor, child identity and route capture
+// contract. A proxy adds no RenderObject between a child and its parent.
+class _ThemeElement extends InheritedElement {
+  _ThemeElement(OhosTheme super.widget);
+
+  @override
+  Widget build() => CockpitViewport(
+    child: VisionHost(child: FoldSource(child: super.build())),
+  );
 }

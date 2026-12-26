@@ -3,6 +3,7 @@ import 'package:harmony_icons/harmony_icons.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
 import 'demo_scaffold.dart';
+import 'motion_page.dart';
 
 /// 布局与动效：栅格 / 响应式断点 / 沉浸光感 / 转场动效
 class LayoutPage extends StatelessWidget {
@@ -13,6 +14,11 @@ class LayoutPage extends StatelessWidget {
     return DemoScaffold(
       title: '布局与动效',
       children: const <Widget>[
+        DemoSection(
+          title: '转场动效与手势',
+          description: '搜索、编辑、新建、共享容器和图片预览。试试双指缩放、旋转与下拉返回。',
+          child: MotionEntry(),
+        ),
         DemoSection(
           title: '栅格系统 OhosGrid',
           description: '4/8/12 列随断点切换，margin 16/24/32vp，gutter 8/12/16vp。',
@@ -32,13 +38,8 @@ class LayoutPage extends StatelessWidget {
           child: _LightDemo(),
         ),
         DemoSection(
-          title: '转场动效 一镜到底',
-          description: '共享元素：点击卡片后放大转场，使用 OhosGeometry.sharedElement 曲线。',
-          child: _SharedElementDemo(),
-        ),
-        DemoSection(
           title: '动效曲线对比',
-          description: '同一 AnimatedContainer 使用不同曲线与时长（90/200/300/400ms）。',
+          description: '点击切换方向，比较曲线和时长。弹簧运动中可再次点击。',
           child: _MotionCurveDemo(),
         ),
       ],
@@ -283,178 +284,6 @@ class _LightDemo extends StatelessWidget {
   }
 }
 
-class _SharedElementDemo extends StatefulWidget {
-  const _SharedElementDemo();
-
-  @override
-  State<_SharedElementDemo> createState() => _SharedElementDemoState();
-}
-
-class _SharedElementDemoState extends State<_SharedElementDemo> {
-  static const List<(int, Color, String)> _cards = <(int, Color, String)>[
-    (0, Color(0xFF0A59F7), '共享元素'),
-    (1, Color(0xFF64BB5C), '共享容器'),
-    (2, Color(0xFFED6F21), '共享动势'),
-  ];
-
-  /// 墨屏的三档填充：这三个彩色压到 16 级灰阶后都是中灰，而标签是白字 ——
-  /// 绿 / 橙两张卡会糊成一片，字基本读不出来。换成深灰阶（第 1/3/5 级），
-  /// 白字对比度仍在 7:1 以上，形式与彩屏一致（实心圆角块 + 白字）。
-  static const List<Color> _inkCards = <Color>[
-    Color(0xFF111111),
-    Color(0xFF333333),
-    Color(0xFF555555),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final OhosThemeData theme = OhosTheme.of(context);
-    return SizedBox(
-      height: 96,
-      child: Row(
-        children: <Widget>[
-          for (final (int index, _, String label) in _cards)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Hero(
-                  tag: 'shared-card-$index',
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => _open(context, index, _fill(theme, index)),
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        height: 96,
-                        decoration: BoxDecoration(
-                          color: _fill(theme, index),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Center(
-                          child: Text(
-                            label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Color _fill(OhosThemeData theme, int index) =>
-      theme.monochrome ? _inkCards[index] : _cards[index].$2;
-
-  /// Pushes a full-screen page with the same [Hero] tag, so Flutter morphs
-  /// the small card into the large one (一镜到底) with the shared-element
-  /// curve instead of an instant tree swap.
-  void _open(BuildContext context, int index, Color color) {
-    final String label = _cards[index].$3;
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: OhosGeometry.durationLong,
-        reverseTransitionDuration: OhosGeometry.durationMedium,
-        pageBuilder:
-            (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-            ) => _SharedCardPage(index: index, color: color, label: label),
-        transitionsBuilder:
-            (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-              Widget child,
-            ) {
-              return FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: OhosGeometry.easeOut,
-                ),
-                child: child,
-              );
-            },
-      ),
-    );
-  }
-}
-
-class _SharedCardPage extends StatelessWidget {
-  const _SharedCardPage({
-    required this.index,
-    required this.color,
-    required this.label,
-  });
-
-  final int index;
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final OhosThemeData theme = OhosTheme.of(context);
-    return Scaffold(
-      // 墨屏：35% 黑遮罩压成浅灰，深灰卡片仍立得住；彩屏保持原来的半透明黑。
-      backgroundColor: theme.monochrome
-          ? const Color(0xFFDDDDDD)
-          : Colors.black.withValues(alpha: 0.35),
-      body: Center(
-        child: GestureDetector(
-          onTap: () => Navigator.of(context).maybePop(),
-          child: Hero(
-            tag: 'shared-card-$index',
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                width: 260,
-                height: 160,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(24),
-                  // 阴影在白底上本来就看不见，墨屏更是一层噪点
-                  boxShadow: theme.monochrome
-                      ? null
-                      : const <BoxShadow>[
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            blurRadius: 24,
-                            offset: Offset(0, 8),
-                          ),
-                        ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    const Icon(
-                      OhosIcons.arrow_left,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '返回 · $label',
-                      style: const TextStyle(color: Colors.white, fontSize: 16),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _MotionCurveDemo extends StatefulWidget {
   const _MotionCurveDemo();
 
@@ -468,125 +297,26 @@ class _MotionCurveDemoState extends State<_MotionCurveDemo> {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
-    final List<(Curve, Duration, String)> rows = <(Curve, Duration, String)>[
-      (OhosGeometry.spring, OhosGeometry.durationPress, '按下反馈 · spring 90ms'),
-      (
-        OhosGeometry.easeOut,
-        OhosGeometry.durationShort,
-        '普通转场 · easeOut 200ms',
-      ),
-      (OhosGeometry.sharedElement, OhosGeometry.durationMedium, '共享转场 · 300ms'),
-      (Curves.easeInOut, OhosGeometry.durationLong, '页面转场 · 400ms'),
-    ];
     return Column(
       children: <Widget>[
-        GestureDetector(
+        OhosPressFeedback(
+          semanticLabel: '切换弹簧方向',
           onTap: () => setState(() => _pressed = !_pressed),
-          child: Container(
+          child: SizedBox(
+            height: 60,
             width: double.infinity,
-            height: 96,
-            decoration: BoxDecoration(
-              // 灰底在墨屏上等于白纸，跑道整块消失；换一档读得出来的浅灰。
-              color: theme.monochrome
-                  ? const Color(0xFFEEEEEE)
-                  : OhosColors.compBackgroundGray,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Stack(
-              children: <Widget>[
-                AnimatedPositioned(
-                  duration: OhosGeometry.durationMedium,
-                  curve: OhosGeometry.easeOut,
-                  top: _pressed ? 16 : 36,
-                  left: _pressed ? 16 : 60,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: theme.highlightColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  left: 0,
-                  right: 0,
-                  child: Text(
-                    '点击切换 · 位移+缩放（共享动势）',
-                    textAlign: TextAlign.center,
-                    // 跑道底色是固定浅灰（墨屏 #EEEEEE / 彩屏 #F1F3F5），文字
-                    // 固定深色；跟主题走的话深色主题下会变成浅灰底 + 近白字。
-                    style: const TextStyle(
-                      color: OhosColors.textSecondaryLight,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
+            child: OhosSpringBuilder(
+              value: _pressed ? .7 : -.7,
+              spring: const OhosSpring(),
+              builder: (context, x, child) =>
+                  Align(alignment: Alignment(x, 0), child: child),
+              child: Icon(Icons.circle, size: 36, color: theme.highlightColor),
             ),
           ),
         ),
         const SizedBox(height: 12),
-        for (final (Curve curve, Duration duration, String label) in rows)
-          _curveBar(theme, curve, duration, label),
+        MotionCurveBars(expanded: _pressed),
       ],
-    );
-  }
-
-  Widget _curveBar(
-    OhosThemeData theme,
-    Curve curve,
-    Duration duration,
-    String label,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: 1),
-        duration: _pressed ? duration : OhosGeometry.durationShort,
-        builder: (BuildContext context, double value, Widget? child) {
-          final double eased = _pressed
-              ? curve.transform(value)
-              : const Cubic(0.4, 0, 0.2, 1).transform(value);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: TextStyle(color: theme.textSecondaryColor, fontSize: 12),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                height: 10,
-                decoration: BoxDecoration(
-                  color: theme.monochrome
-                      ? const Color(0xFFEEEEEE)
-                      : OhosColors.compBackgroundGray,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: _pressed ? eased : 0.3,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      // 走 policy.quantize 而不是写死品牌蓝：彩屏原样返回，
-                      // 墨屏合成到纸面后取灰。此前这里留着 55% 蓝并写下
-                      // 「压到灰阶上是中灰」—— 那句话对真机成立，对**截图**
-                      // 不成立：截图里就是一条彩色带，放进「墨水屏」图集里
-                      // 等于自证主题没生效。
-                      color: theme.policy.quantize(
-                        const Color(0xFF0A59F7).withValues(alpha: 0.55),
-                      ),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
     );
   }
 }

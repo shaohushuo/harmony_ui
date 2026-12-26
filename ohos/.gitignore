@@ -1,0 +1,6 @@
+.hvigor/
+oh_modules/
+build/
+BuildProfile.ets
+oh-package-lock.json5
+local.properties

@@ -8,7 +8,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 半模态面板 · bindsheet · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bindsheet-0000001956852753) · [图 16](../reference/design/img/bindsheet_16.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-sheet-transition) · [示例 L432](../reference/api/hds-ts-universal-attributes-sheet-transition.md#L432) · [`showOhosBottomSheet`](../../lib/src/widgets/ohos_bottom_sheet.dart#L42)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bindsheet-0000001956852753) · [图 16](../reference/design/img/bindsheet_16.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-sheet-transition) · [示例 L432](../reference/api/hds-ts-universal-attributes-sheet-transition.md#L432) · [`showOhosBottomSheet`](../../lib/src/widgets/ohos_bottom_sheet.dart#L50)
 
 - **对照**　图 16 有拖条、标题及圆形关闭底板。原关闭图标没有底板。
 - **首轮**　补圆底、描边降级和本地化关闭语义。 P1 · 底部面板对可解析的多个高度排序去重，拖条按速度和距离吸附，正文展开后滚动、回顶后收缩。回归检查已区分滚动视口与首档面板高度。
@@ -22,7 +22,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 勾选 · checkbox · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/checkbox-0000001957012561) · [图 02](../reference/design/img/checkbox_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-checkbox) · [示例 L381](../reference/api/ts-basic-components-checkbox.md#L381) · [`OhosCheckbox`](../../lib/src/widgets/ohos_checkbox.dart#L84)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/checkbox-0000001957012561) · [图 02](../reference/design/img/checkbox_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-checkbox) · [示例 L381](../reference/api/ts-basic-components-checkbox.md#L381) · [`OhosCheckbox`](../../lib/src/widgets/ohos_checkbox.dart#L87)
 
 - **对照**　图 02 的禁用已选仍保留蓝底白勾，原实现变成灰底灰勾。
 - **首轮**　恢复选中底色，彩屏禁用系数 0.4，墨屏降档，动效走策略。 P1 · 按图 02 和 checkbox_focus_paint_padding 将光圈外扩 3vp，加入按压与取消过渡，半选组支持空格。
@@ -36,7 +36,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 色彩选择器 · color · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/color-picker-0000002574393143) · [图 03](../reference/design/img/color_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdscolorpicker) · [示例 L176](../reference/api/hds-hdscolorpicker.md#L176) · [`OhosColorPicker`](../../lib/src/widgets/ohos_color_picker.dart#L28)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/color-picker-0000002574393143) · [图 03](../reference/design/img/color_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdscolorpicker) · [示例 L176](../reference/api/hds-hdscolorpicker.md#L176) · [`OhosColorPicker`](../../lib/src/widgets/ohos_color_picker.dart#L30)
 
 - **对照**　图 03 为连续方格、透明度条、取色和色值输入。样本为独立圆色块及只读色值。
 - **首轮**　保留现有网格、光谱、滑块与收藏。 P1 · 按图 03 和 HdsColorPicker 示例补 gridColumns、showEditor 和可选 onPickColor。六位 RGB 保留透明度，八位按 AARRGGBB，取消或拒绝时宿主返回 null，原值不变。
@@ -50,7 +50,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 即时操作 · component_snackbar · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/component_snackbar-0000002340726169) · [图 03](../reference/design/img/component_snackbar_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdssnackbar) · [示例 L268](../reference/api/hds-hdssnackbar.md#L268) · [`showOhosSnackBar`](../../lib/src/widgets/ohos_snack_bar.dart#L23)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/component_snackbar-0000002340726169) · [图 03](../reference/design/img/component_snackbar_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdssnackbar) · [示例 L268](../reference/api/hds-hdssnackbar.md#L268) · [`showOhosSnackBar`](../../lib/src/widgets/ohos_snack_bar.dart#L27)
 
 - **对照**　图 03 同时展示文本操作与关闭键，原浮条在宽屏持续拉伸。
 - **首轮**　大窗限宽 400vp，长操作省略并靠尾侧。 P1 · 对照 HDS 示例与图 03 支持同时显示操作和关闭，新增箭头及滚动消隐，动效走策略，默认 5 秒，非正时长常驻。
@@ -64,7 +64,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 数据可视化 · datapanel · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/datapanel-0000001956815481) · [图 03](../reference/design/img/datapanel_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-datapanel) · [示例 L271](../reference/api/ts-basic-components-datapanel.md#L271) · [`OhosDataPanel`](../../lib/src/widgets/ohos_data_panel.dart#L139)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/datapanel-0000001956815481) · [图 03](../reference/design/img/datapanel_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-datapanel) · [示例 L271](../reference/api/ts-basic-components-datapanel.md#L271) · [`OhosDataPanel`](../../lib/src/widgets/ohos_data_panel.dart#L140)
 
 - **对照**　图 03 的环有圆端和分段色，样本外端平切，原墨屏仍会画投影。
 - **首轮**　绘制器同时尊重 closeEffect 和允许投影策略。 P1 · 对照图 03 和 DataPanel 分段示例。开放圆环只画首尾圆端，中间共边，满环无端帽，超额在一圈处截断。投影复用几何，极小占比缩为单点。
@@ -78,7 +78,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 弹出框 · dialog · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/dialog-0000001957012569) · [图 03](../reference/design/img/dialog_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-dialog) · [示例 L429](../reference/api/ohos-arkui-advanced-Dialog.md#L429) · [`showOhosDialog`](../../lib/src/widgets/ohos_alert_dialog.dart#L645) · [dialog.ets](../reference/source/dialog.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/dialog-0000001957012569) · [图 03](../reference/design/img/dialog_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-dialog) · [示例 L429](../reference/api/ohos-arkui-advanced-Dialog.md#L429) · [`showOhosDialog`](../../lib/src/widgets/ohos_alert_dialog.dart#L749) · [dialog.ets](../reference/source/dialog.ets)
 
 - **对照**　图 03 双短操作横排，原实现全部纵排。配图的正文含图片，本例为短文。
 - **首轮**　按实测字宽及字体倍率横排两项，过长或多项纵排。 P1 · 对照 Dialog 示例 303、483 行新增 showOhosSelectionDialog 与 showOhosLoadingDialog，复用弹窗动效、滚动正文与主题加载器。
@@ -92,7 +92,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 菜单 · menu · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/menu-0000001957001877) · [图 03](../reference/design/img/menu_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-menu) · [示例 L227](../reference/api/ts-basic-components-menu.md#L227) · [`showOhosMenu`](../../lib/src/widgets/ohos_menu.dart#L78)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/menu-0000001957001877) · [图 03](../reference/design/img/menu_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-menu) · [示例 L227](../reference/api/ts-basic-components-menu.md#L227) · [`showOhosMenu`](../../lib/src/widgets/ohos_menu.dart#L84)
 
 - **对照**　图 03 列表项之间有内缩分隔线，原列表菜单未画。
 - **首轮**　添加内缩项间线，首尾不加外线，网格保持原样。 P1 · 按多级菜单示例为列表项新增 children。子菜单优先向阅读方向展开，空间不足翻向，返回仅收起当前层，沿用弹出动效。
@@ -106,7 +106,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 图案锁 · patternlock · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/patternlock-0000001929853902) · [图 02](../reference/design/img/patternlock_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-patternlock) · [示例 L373](../reference/api/ts-basic-components-patternlock.md#L373) · [`OhosPatternLock`](../../lib/src/widgets/ohos_pattern_lock.dart#L26)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/patternlock-0000001929853902) · [图 02](../reference/design/img/patternlock_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-patternlock) · [示例 L373](../reference/api/ts-basic-components-patternlock.md#L373) · [`OhosPatternLock`](../../lib/src/widgets/ohos_pattern_lock.dart#L31)
 
 - **对照**　图 02 深色底上是亮点，旧实现固定深色且再次降透明度。
 - **首轮**　恢复常态点不透明度，根据主题绘制路径和圆点，保留显式颜色。 P1 · 对照图 02 与 onDotConnect 示例。新增零基落点回调，最后一点扩散，墨屏画实线，系统取消清空且不提交。短边受限时命中区和图形同步缩放。
@@ -120,7 +120,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 气泡提示 · popup · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/popup-0000001956975269) · [图 02](../reference/design/img/popup_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-popup) · [示例 L362](../reference/api/ts-universal-attributes-popup.md#L362) · [`showOhosPopup`](../../lib/src/widgets/ohos_popup.dart#L94) · [popup.ets](../reference/source/popup.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/popup-0000001956975269) · [图 02](../reference/design/img/popup_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-universal-attributes-popup) · [示例 L362](../reference/api/ts-universal-attributes-popup.md#L362) · [`showOhosPopup`](../../lib/src/widgets/ohos_popup.dart#L99) · [popup.ets](../reference/source/popup.ets)
 
 - **对照**　图 02 箭头指向锚点，原极窄气泡会挤占圆角。
 - **首轮**　宽度不足两个 20vp 圆角加 16vp 箭头时隐藏箭头。 P1 · 参照 bindPopup 操作型示例新增 contentBuilder 和幂等关闭回调。支持外部点按关闭、鼠标离开信号及按策略淡入，原文本仍可穿透。
@@ -134,7 +134,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 二维码 · qrcode · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/qrcode-0000001929816020) · [图 02](../reference/design/img/qrcode_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-qrcode) · [示例 L120](../reference/api/ts-basic-components-qrcode.md#L120) · [`OhosQrCode`](../../lib/src/widgets/ohos_qr_code.dart#L13)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/qrcode-0000001929816020) · [图 02](../reference/design/img/qrcode_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-qrcode) · [示例 L120](../reference/api/ts-basic-components-qrcode.md#L120) · [`OhosQrCode`](../../lib/src/widgets/ohos_qr_code.dart#L14)
 
 - **对照**　图 02 为方码加留白，旧实现按请求边长算留白，矩形约束下会拉伸或切边。
 - **首轮**　等比缩放整张方码，保留四模块静区，取消模块额外扩边及抗锯齿。 P1 · 按图 02、05 和 QRCode 示例区分就绪、加载、过期和不可用。非就绪态仅显示占位纹理，过期可按压刷新，加载使用彗星动效。
@@ -148,7 +148,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 单选框 · radio · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/radio-0000001929853288) · [图 02](../reference/design/img/radio_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-radio) · [示例 L284](../reference/api/ts-basic-components-radio.md#L284) · [`OhosRadio`](../../lib/src/widgets/ohos_radio.dart#L62)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/radio-0000001929853288) · [图 02](../reference/design/img/radio_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-radio) · [示例 L284](../reference/api/ts-basic-components-radio.md#L284) · [`OhosRadio`](../../lib/src/widgets/ohos_radio.dart#L63)
 
 - **对照**　图 02 禁用选中为淡色，原来只关回调，外观与启用相同。
 - **首轮**　底板、空心环和切换时长分别接入禁用和动效策略。 P1 · 复用 3vp 外环与按压过渡，OhosRadioGroup 支持方向键循环、跳过禁用项和反向布局。
@@ -162,7 +162,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 评分条 · rating · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/rating-0000001929853906) · [图 02](../reference/design/img/rating_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-rating) · [示例 L358](../reference/api/ts-basic-components-rating.md#L358) · [`OhosRatingBar`](../../lib/src/widgets/ohos_rating_bar.dart#L49)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/rating-0000001929853906) · [图 02](../reference/design/img/rating_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-rating) · [示例 L358](../reference/api/ts-basic-components-rating.md#L358) · [`OhosRatingBar`](../../lib/src/widgets/ohos_rating_bar.dart#L54)
 
 - **对照**　图 02 为黄色实星和浅色未选星，旧 3.5 星看起来像 4 星，未选为描边。
 - **首轮**　仅裁切前景，彩屏改浅色实星，补横向跟手评分和只读保护。 P1 · 图 02 的实心星体主色采样为 sRGB F9D500，保留自定义与墨屏覆盖。合并读屏节点并按步长增减，点亮时轻微回弹。
@@ -176,7 +176,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 分段按钮 · segmentbutton · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/segmentbutton-0000001929853292) · [图 02](../reference/design/img/segmentbutton_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-segmentbutton) · [示例 L764](../reference/api/ohos-arkui-advanced-SegmentButton.md#L764) · [`OhosSegmentedButton`](../../lib/src/widgets/ohos_segmented_button.dart#L83) · [segmentbutton.ets](../reference/source/segmentbutton.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/segmentbutton-0000001929853292) · [图 02](../reference/design/img/segmentbutton_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-segmentbutton) · [示例 L764](../reference/api/ohos-arkui-advanced-SegmentButton.md#L764) · [`OhosSegmentedButton`](../../lib/src/widgets/ohos_segmented_button.dart#L86) · [segmentbutton.ets](../reference/source/segmentbutton.ets)
 
 - **对照**　图 02 胶囊应紧凑且为实色，原样本撑满 184vp 高的空间，选中文字对比弱。
 - **首轮**　按内容收高，胶囊使用强调色，显式高度保留，动效走策略。 P1 · 对照 SegmentButton 单选示例及 PanGesture，背板跟手预览，松手一次提交，取消恢复，多选保持点选。
@@ -190,7 +190,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 下拉按钮 · select · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/select-0000001957001873) · [图 03](../reference/design/img/select_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-select) · [示例 L1228](../reference/api/ts-basic-components-select.md#L1228) · [`OhosSelect`](../../lib/src/widgets/ohos_select.dart#L103)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/select-0000001957001873) · [图 03](../reference/design/img/select_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-select) · [示例 L1228](../reference/api/ts-basic-components-select.md#L1228) · [`OhosSelect`](../../lib/src/widgets/ohos_select.dart#L106)
 
 - **对照**　图 03 箭头在文字后，原 END 仍显示在左侧，START 误改为朝上。
 - **首轮**　按阅读方向移动箭头，弹层与本地 Overlay 共用坐标，修正三种对齐。 P1 · 增加 compact 浅底胶囊，保留默认样式。菜单重排时重新计算局部锚点，入退场遵守动效策略。
@@ -204,7 +204,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 导航点 · swiper · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/swiper-0000001956947629) · [图 02](../reference/design/img/swiper_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-swiper) · [示例 L2282](../reference/api/ts-container-swiper.md#L2282) · [`OhosPageIndicator`](../../lib/src/widgets/ohos_swiper.dart#L45)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/swiper-0000001956947629) · [图 02](../reference/design/img/swiper_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-swiper) · [示例 L2282](../reference/api/ts-container-swiper.md#L2282) · [`OhosPageIndicator`](../../lib/src/widgets/ohos_swiper.dart#L48)
 
 - **对照**　图 02 包含按压区与方向控制，本例为五点中第三点激活。已有按压放大。
 - **首轮**　点色、点宽动画及程序翻页遵循策略，零时长直接跳页。 P1 · 接入点击和横滑翻页、32vp 操作区、mask、dotBuilder 和 6–9 项折叠，循环初始页与首点对齐。
@@ -218,7 +218,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 文本框 · textinput · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textinput-0000001957012557) · [图 02](../reference/design/img/textinput_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-textinput) · [示例 L2286](../reference/api/ts-basic-components-textinput.md#L2286) · [`OhosTextField`](../../lib/src/widgets/ohos_text_field.dart#L282)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textinput-0000001957012557) · [图 02](../reference/design/img/textinput_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-textinput) · [示例 L2286](../reference/api/ts-basic-components-textinput.md#L2286) · [`OhosTextField`](../../lib/src/widgets/ohos_text_field.dart#L286)
 
 - **对照**　图 02 输入框与背景有分层，原浅色填充和页面同为 F1F3F5，边界消失。
 - **首轮**　显式同色 Scaffold 背景上补细线，保留原填充色。 P1 · 内联编辑聚焦全选，光标及错误色与主题联动，光标渐变遵守动效策略。识别 ColoredBox、实色装饰与嵌套卡片。
@@ -232,7 +232,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 文本选择菜单 · textselection · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textselection-0000001956842049) · [图 03](../reference/design/img/textselection_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-selectionmenu) · [示例 L387](../reference/api/ohos-arkui-advanced-SelectionMenu.md#L387) · [`OhosSelectionToolbar`](../../lib/src/widgets/ohos_selection_toolbar.dart#L114) · [selectionmenu.ets](../reference/source/selectionmenu.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/textselection-0000001956842049) · [图 03](../reference/design/img/textselection_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-selectionmenu) · [示例 L387](../reference/api/ohos-arkui-advanced-SelectionMenu.md#L387) · [`OhosSelectionToolbar`](../../lib/src/widgets/ohos_selection_toolbar.dart#L117) · [selectionmenu.ets](../reference/source/selectionmenu.ets)
 
 - **对照**　图 03 文本操作与更多入口并存，样本为自定义图标组，锚点上方显示。
 - **首轮**　固定锚点并验证工具条边界。 P1 · 图 03 文字样式可用 showLabels 开启，无图标时自动显示标签。二级菜单使用局部坐标，取消且选区未变时恢复原工具条。
@@ -260,7 +260,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 开关 · toggleswitch · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toggleswitch-0000001956852745) · [图 02](../reference/design/img/toggleswitch_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle) · [示例 L243](../reference/api/ts-basic-components-toggle.md#L243) · [`OhosSwitch`](../../lib/src/widgets/ohos_switch.dart#L108)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toggleswitch-0000001956852745) · [图 02](../reference/design/img/toggleswitch_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle) · [示例 L243](../reference/api/ts-basic-components-toggle.md#L243) · [`OhosSwitch`](../../lib/src/widgets/ohos_switch.dart#L110)
 
 - **对照**　图 02 含禁用、焦点与按压。原关闭禁用色不变且只能点击。
 - **首轮**　补双向拖动、取消回退、禁用色和动效降级。 P1 · 按图 02 补外焦点环，拖动时轨道颜色随手柄连续变化，中心段近似形变，关闭动效时不拉伸。
@@ -276,7 +276,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 索引条 · alphabetindexer · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/alphabetindexer-0000001956975265) · [图 02](../reference/design/img/alphabetindexer_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-alphabet-indexer) · [示例 L679](../reference/api/ts-container-alphabet-indexer.md#L679) · [`OhosAlphabetIndexer`](../../lib/src/widgets/ohos_alphabet_indexer.dart#L68)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/alphabetindexer-0000001956975265) · [图 02](../reference/design/img/alphabetindexer_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-alphabet-indexer) · [示例 L679](../reference/api/ts-container-alphabet-indexer.md#L679) · [`OhosAlphabetIndexer`](../../lib/src/widgets/ohos_alphabet_indexer.dart#L72)
 
 - **对照**　右侧 D 高亮成立。图 02 还呈现滑动时的浮窗，本图只取静止态。
 - **首轮**　保留现有放大镜与气泡。 P2 · 按图 02、AlphabetIndexer autoCollapse 示例提供可选折叠，首尾独立、组内显示当前项，显示与命中使用同一边界。
@@ -290,7 +290,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 底部页签 · bottomtab · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789) · [图 02](../reference/design/img/bottomtab_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs) · [示例 L1252](../reference/api/hds-hdstabs.md#L1252) · [`OhosNavigationBar`](../../lib/src/widgets/ohos_navigation_bar.dart#L96)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789) · [图 02](../reference/design/img/bottomtab_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs) · [示例 L1252](../reference/api/hds-hdstabs.md#L1252) · [`OhosNavigationBar`](../../lib/src/widgets/ohos_navigation_bar.dart#L98)
 
 - **对照**　图 02 同时展示悬浮与平铺。当前取平铺，底部安全区与悬浮材质需单评。
 - **首轮**　保留平铺，悬浮条已有独立实现。 P2 · 按图 02、HdsTabs 示例单独保留手势区，平铺式可绑定滚动源渐显分隔线，悬浮与平铺共用受控选中项。
@@ -304,7 +304,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 按钮 · button · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/button-0000001929683228) · [图 02](../reference/design/img/button_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-button) · [示例 L507](../reference/api/ts-basic-components-button.md#L507) · [`OhosButton`](../../lib/src/widgets/ohos_button.dart#L113)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/button-0000001929683228) · [图 02](../reference/design/img/button_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-button) · [示例 L507](../reference/api/ts-basic-components-button.md#L507) · [`OhosButton`](../../lib/src/widgets/ohos_button.dart#L115)
 
 - **对照**　图 02 是底部通栏主按钮，样本为内容宽的启用与禁用胶囊，宽差来自父布局。
 - **首轮**　保留 normal、small 和 448vp 上限。 P2 · 对照图 02 和 Button stateEffect 示例，保留通栏样式，增加可选 pressShadow。修正光影层在松约束下尺寸归零，禁用、加载及墨屏不挂载。
@@ -318,7 +318,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 操作块 · chips · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/chips-0000001929842624) · [图 02](../reference/design/img/chips_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chip) · [示例 L312](../reference/api/ohos-arkui-advanced-Chip.md#L312) · [`OhosChip`](../../lib/src/widgets/ohos_chip.dart#L23) · [chip.ets](../reference/source/chip.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/chips-0000001929842624) · [图 02](../reference/design/img/chips_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-chip) · [示例 L312](../reference/api/ohos-arkui-advanced-Chip.md#L312) · [`OhosChip`](../../lib/src/widgets/ohos_chip.dart#L27) · [chip.ets](../reference/source/chip.ets)
 
 - **对照**　图 02 有带图标的实底操作块，本例是可关闭的浅底操作块，已有前后缀与颜色配置。
 - **首轮**　保留调用方颜色配置。 P2 · 按图 02 和 Chip 示例保留前后缀，增加受控展开回调与旋转箭头，长标签单行省略，主操作和展开回调互斥。
@@ -346,7 +346,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 核心操作栏 · component_actionbar · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/component_actionbar-0000002306891560) · [图 02](../reference/design/img/component_actionbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdsactionbar) · [示例 L254](../reference/api/hds-hdsactionbar.md#L254) · [`OhosActionBar`](../../lib/src/widgets/ohos_action_bar.dart#L269)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/component_actionbar-0000002306891560) · [图 02](../reference/design/img/component_actionbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdsactionbar) · [示例 L254](../reference/api/hds-hdsactionbar.md#L254) · [`OhosActionBar`](../../lib/src/widgets/ohos_action_bar.dart#L270)
 
 - **对照**　图 02 为紧凑悬浮条，样本三键铺满可用宽度。当前主键几何居中。
 - **首轮**　展开收起时长接入策略。 P2 · 按图 02 和 HdsActionBar 分组示例保留等宽两翼，末组缩放淡入淡出并支持反向中断，收起首帧屏蔽操作，墨屏直达终态。
@@ -360,7 +360,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 数字加减 · counter · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/counter-0000001929853284) · [图 03](../reference/design/img/counter_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-counter) · [示例 L222](../reference/api/ohos-arkui-advanced-Counter.md#L222) · [`OhosCounter`](../../lib/src/widgets/ohos_counter.dart#L26) · [counter.ets](../reference/source/counter.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/counter-0000001929853284) · [图 03](../reference/design/img/counter_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-counter) · [示例 L222](../reference/api/ohos-arkui-advanced-Counter.md#L222) · [`OhosCounter`](../../lib/src/widgets/ohos_counter.dart#L28) · [counter.ets](../reference/source/counter.ets)
 
 - **对照**　图 03 是紧凑数字加减。零值时减号置灰符合边界反馈，已有长按连发。
 - **首轮**　保留零值及左右键样本。 P2 · 按 CounterType.LIST 示例与紧凑图 03 增加 label、editable。提交夹取上下限，非法输入回滚，方向键复用步长和单侧禁用条件。
@@ -374,7 +374,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 图片 · image · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/image-0000001956975273) · [图 03](../reference/design/img/image_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-image) · [示例 L1212](../reference/api/ts-basic-components-image.md#L1212) · [`OhosImage`](../../lib/src/widgets/ohos_image.dart#L159)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/image-0000001956975273) · [图 03](../reference/design/img/image_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-image) · [示例 L1212](../reference/api/ts-basic-components-image.md#L1212) · [`OhosImage`](../../lib/src/widgets/ohos_image.dart#L160)
 
 - **对照**　图 03 是照片适配场景，样本用本地标志验证圆角和选中边框，素材不同。
 - **首轮**　先解码再取图，避免把未加载状态当成成图。 P2 · 按图 03 与 objectRepeat、resizable 示例增加平铺、九宫格、颜色滤镜与采样质量，切片范围无效时回退，起始边对齐跟随文字方向。
@@ -388,7 +388,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 列表 · list · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/list-0000001929853910) · [图 02](../reference/design/img/list_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-list) · [示例 L1723](../reference/api/ts-container-list.md#L1723) · [`OhosListTile`](../../lib/src/widgets/ohos_list_tile.dart#L53) · [composelistitem.ets](../reference/source/composelistitem.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/list-0000001929853910) · [图 02](../reference/design/img/list_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-list) · [示例 L1723](../reference/api/ts-container-list.md#L1723) · [`OhosListTile`](../../lib/src/widgets/ohos_list_tile.dart#L57) · [composelistitem.ets](../reference/source/composelistitem.ets)
 
 - **对照**　图 02 展示分组卡片中间行的按下态，样本为普通静态列表项。
 - **首轮**　固定三行、分隔与尾图标，选中及组尾吸底已有独立实现。 P2 · 参考图 02 与 ListItem 示例，增加 pressRadius 和 onLongPress。测试用当前行锚定菜单，长按和点按互斥。
@@ -402,7 +402,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 选择器 · picker · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/picker-0000001956852749) · [图 03](../reference/design/img/picker_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-ui-picker-component) · [示例 L322](../reference/api/ts-container-ui-picker-component.md#L322) · [`OhosWheelPicker`](../../lib/src/widgets/ohos_picker.dart#L91)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/picker-0000001956852749) · [图 03](../reference/design/img/picker_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-container-ui-picker-component) · [示例 L322](../reference/api/ts-container-ui-picker-component.md#L322) · [`OhosWheelPicker`](../../lib/src/widgets/ohos_picker.dart#L97)
 
 - **对照**　图 03 显示日期标题、三列滚轮、农历和底部操作。样本检查两列滚轮的选中带。
 - **首轮**　保留滚轮、日期与时间实现。 P2 · 按图 04 和 ts-basic-components-calendarpicker.md 示例 2、4 增加 OhosCalendarPicker。支持跨年、跨月、周首日、相邻月份补位、范围禁用和选中圆底过渡。
@@ -416,7 +416,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 进度条 · progress · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/progress-0000001929656644) · [图 01](../reference/design/img/progress_01.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-progress) · [示例 L390](../reference/api/ts-basic-components-progress.md#L390) · [`OhosProgressIndicator`](../../lib/src/widgets/ohos_progress_indicator.dart#L237)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/progress-0000001929656644) · [图 01](../reference/design/img/progress_01.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-progress) · [示例 L390](../reference/api/ts-basic-components-progress.md#L390) · [`OhosProgressIndicator`](../../lib/src/widgets/ohos_progress_indicator.dart#L238)
 
 - **对照**　图 01 为示意封面，穿戴配图不作手机尺寸依据。样本检查 60% 环形与线性。
 - **首轮**　保留多种进度画法和不确定进度循环。 P2 · 按 Progress 示例区分确定值与加载态，各形态可选 transitionDuration。初次直接就位，更新插值可打断，胶囊百分比和填充同步，禁动画跳至目标值。
@@ -430,7 +430,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 滚动条 · scrollbar · 动效
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/scrollbar-0000001956815473) · [图 02](../reference/design/img/scrollbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-scrollbar) · [示例 L157](../reference/api/ts-basic-components-scrollbar.md#L157) · [`OhosScrollbar`](../../lib/src/widgets/ohos_scrollbar.dart#L73)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/scrollbar-0000001956815473) · [图 02](../reference/design/img/scrollbar_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-scrollbar) · [示例 L157](../reference/api/ts-basic-components-scrollbar.md#L157) · [`OhosScrollbar`](../../lib/src/widgets/ohos_scrollbar.dart#L78)
 
 - **对照**　图 02 右侧胶囊滚动条贴近边缘，原墨屏默认拇指依赖透明度。
 - **首轮**　默认条色与渐隐时长接入策略。 P2 · 对照图 02、ScrollBar 示例和宽度令牌，expandOnInteraction 通过 RawScrollbarState 判断拇指命中并在 4–8vp 间过渡。松手、取消和移出回落。
@@ -444,7 +444,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 搜索框 · search · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/search-0000001956852741) · [图 02](../reference/design/img/search_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-search) · [示例 L1642](../reference/api/ts-basic-components-search.md#L1642) · [`OhosSearchBar`](../../lib/src/widgets/ohos_search_bar.dart#L13)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/search-0000001956852741) · [图 02](../reference/design/img/search_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-search) · [示例 L1642](../reference/api/ts-basic-components-search.md#L1642) · [`OhosSearchBar`](../../lib/src/widgets/ohos_search_bar.dart#L19)
 
 - **对照**　图 02 为胶囊和左侧图标。样本空态成立，未展示有字及取消状态。
 - **首轮**　清空键出现消失遵守动效策略。 P2 · 依据入口配图和 Search 示例保留搜索操作，floating 选择光感背板，清空恢复焦点，禁用时不删除内容。
@@ -458,7 +458,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 滑动条 · slider · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/slider-0000001957012565) · [图 02](../reference/design/img/slider_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-slider) · [示例 L968](../reference/api/ts-basic-components-slider.md#L968) · [`OhosSlider`](../../lib/src/widgets/ohos_slider.dart#L41)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/slider-0000001957012565) · [图 02](../reference/design/img/slider_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-slider) · [示例 L968](../reference/api/ts-basic-components-slider.md#L968) · [`OhosSlider`](../../lib/src/widgets/ohos_slider.dart#L47)
 
 - **对照**　图 02 是媒体进度场景，样本为横向连续滑动条。已有步进、气泡与有效区间。
 - **首轮**　保留 42% 定位样本。 P2 · 按 Slider reverse 和竖向示例补方向映射，竖向默认从上到下，使用同一有效区间和步进，提示气泡在左侧。
@@ -472,7 +472,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 子标题 · subheader · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/subheader-0000001929816012) · [图 03](../reference/design/img/subheader_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-subheader) · [示例 L146](../reference/api/ohos-arkui-advanced-SubHeader.md#L146) · [`OhosSubheader`](../../lib/src/widgets/ohos_subheader.dart#L109) · [subheader.ets](../reference/source/subheader.ets)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/subheader-0000001929816012) · [图 03](../reference/design/img/subheader_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ohos-arkui-advanced-subheader) · [示例 L146](../reference/api/ohos-arkui-advanced-SubHeader.md#L146) · [`OhosSubheader`](../../lib/src/widgets/ohos_subheader.dart#L110) · [subheader.ets](../reference/source/subheader.ets)
 
 - **对照**　图 03 主标题和更多操作同排，样本有副标题，尾操作与下行对齐。
 - **首轮**　保留双行基线样本。 P2 · 按图 03 和 SubHeader 操作示例提供可横滑 actions 槽和 loading 替换，限制长尾文案宽度，短操作仍靠右贴边。
@@ -486,7 +486,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 文本 · text · 组件
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/text-0000001956975261) · [图 03](../reference/design/img/text_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-text) · [示例 L2117](../reference/api/ts-basic-components-text.md#L2117) · [`OhosText`](../../lib/src/widgets/ohos_text.dart#L51)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/text-0000001956975261) · [图 03](../reference/design/img/text_03.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-text) · [示例 L2117](../reference/api/ts-basic-components-text.md#L2117) · [`OhosText`](../../lib/src/widgets/ohos_text.dart#L57)
 
 - **对照**　图 03 有多级标题和段落，本例为两行正文，未覆盖完整排版。
 - **首轮**　保留现有字体层级与截断。 P2 · 按设计文档的 16vp 渐隐带及 Text 对齐示例补 marquee。仅溢出启动，首尾停留，减少动画或墨屏时支持手动横滑。
@@ -500,7 +500,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 即时反馈 · toast · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648) · [图 02](../reference/design/img/toast_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction) · [示例 L346](../reference/api/hds-arkts-apis-uicontext-promptaction.md#L346) · [`showOhosToast`](../../lib/src/widgets/ohos_toast.dart#L87)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648) · [图 02](../reference/design/img/toast_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction) · [示例 L346](../reference/api/hds-arkts-apis-uicontext-promptaction.md#L346) · [`showOhosToast`](../../lib/src/widgets/ohos_toast.dart#L91)
 
 - **对照**　图 02 浅色悬浮提示，样本为深色短提示，底部留白可见。
 - **首轮**　保留现有纯色与灰阶表面。 P2 · 对照图 02 和 showToast systemMaterial 示例增加可选材质，进退场在指定时长内完成，同一 Overlay 只保留最新提示，关闭时回收定时器。
@@ -514,7 +514,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 状态按钮 · togglebutton · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/togglebutton-0000001956842045) · [图 02](../reference/design/img/togglebutton_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle) · [示例 L277](../reference/api/ts-basic-components-toggle.md#L277) · [`OhosToggleButton`](../../lib/src/widgets/ohos_toggle_button.dart#L10)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/togglebutton-0000001956842045) · [图 02](../reference/design/img/togglebutton_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-toggle) · [示例 L277](../reference/api/ts-basic-components-toggle.md#L277) · [`OhosToggleButton`](../../lib/src/widgets/ohos_toggle_button.dart#L13)
 
 - **对照**　图 02 浅底状态按钮有选中差别，原墨屏两态都近似白底描边。
 - **首轮**　墨屏选中反相，长标签单行省略。 P2 · 按图 02 和 ToggleType.Button 示例区分已选、未选与禁用，支持 focusNode 和键盘，胶囊过渡受时长策略控制。共用按压组件也支持仅长按的工具栏项。

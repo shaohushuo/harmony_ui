@@ -1,0 +1,6 @@
+{
+  "name": "harmony_ui",
+  "version": "0.6.3",
+  "main": "index.ets",
+  "dependencies": {}
+}

@@ -146,7 +146,14 @@ class OhosBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final Color badgeColor = color ?? theme.dangerColor;
-    final Widget? label = _buildLabel(theme, badgeColor);
+    final raw = _buildLabel(theme, badgeColor);
+    final Widget? label = raw == null
+        ? null
+        : Semantics(
+            label: isDot || value == '' ? '有新消息' : value ?? '$count',
+            excludeSemantics: true,
+            child: raw,
+          );
     if (child == null && label == null) {
       return const SizedBox.shrink();
     }

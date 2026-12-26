@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmony UI · 手机与鸿蒙 PC 控件对照</title>
+<style>
+:root{--ink:#131e32;--muted:#56687c;--line:#dce4ed;--blue:#0055be;--paper:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 3vw;background:#101f38;color:white}
+header strong{letter-spacing:1px}header span{color:#b9ceeb;font-size:13px}
+main{max-width:1740px;margin:auto;padding:26px 3vw;display:grid;grid-template-columns:222px minmax(0,1fr);gap:2.5vw}
+aside{position:sticky;top:16px;align-self:start}nav{overflow:auto;max-height:calc(100vh - 130px);margin-top:10px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:10px;padding:8px 12px}
+button,select{cursor:pointer}button:hover,button.active{background:#dce9ff;color:var(--blue)}
+nav button{display:flex;gap:10px;background:transparent;border:none;width:100%;text-align:left}
+nav small{font:12px/24px ui-monospace,monospace;color:var(--muted)}input{width:100%}button.active{font-weight:600}
+h1{margin:0;font-size:30px;letter-spacing:-1px}a{color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}
+h1+code,p,figcaption,.hint,summary{color:var(--muted)}h1+code{font-size:13px}
+.row,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.controls{padding:16px 0}.controls>div{display:flex;gap:5px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure,details{margin:0;border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}
+h3{font-size:15px;margin:0;padding:11px 16px}figure a{display:flex;align-items:center;justify-content:center;background:#e5ebf2;overflow:hidden;border-block:1px solid var(--line)}
+figure img{display:block;width:100%;object-fit:contain;max-height:54vh}figcaption{padding:9px 14px;font:12px/1.6 ui-monospace,monospace}
+summary{cursor:pointer;padding:12px 16px}details{margin-top:14px}details img{max-height:52vh;max-width:97%;display:block;margin:0 auto 14px}
+.hint{font-size:13px}.note{margin:0 15px 13px;font-size:13px;color:#36465c;line-height:1.55}#overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;padding:12px}
+#overview button{font:12px/1.5 system-ui;padding:8px 4px}#overview img{margin-bottom:6px;height:94px;width:100%;object-fit:contain}
+@media(max-width:980px){main{display:block}aside{position:static}nav{display:flex;gap:4px;overflow:auto;margin-bottom:16px}nav button{white-space:nowrap;width:auto}header span{display:none}}
+@media(max-width:610px){.grid{grid-template-columns:1fr}h1{font-size:25px}.controls button{padding:6px 9px}}
+</style>
+<header><strong>HARMONY UI　/　设备对照</strong><span>42 个控件　·　4 种主题　·　10 种窗口　·　5,040 张渲染图</span></header>
+<main><aside><input id="search" placeholder="查找名称或 API" aria-label="筛选控件"><nav></nav></aside>
+<section>
+<div class="row"><div><h1></h1><code></code></div><a id="official" target="_blank" rel="noopener">华为设计规范 ↗</a></div>
+<div class="controls"><div id="theme"></div><select id="size" aria-label="窗口尺寸"></select></div>
+<div class="grid"></div>
+<p id="stats"></p>
+<details id="reference"><summary>查看官方参考图</summary><img alt="华为设计规范参考图"></details>
+<details id="gallery"><summary>当前控件的 40 种主题与窗口组合 · 鸿蒙 PC 缩略图</summary><div id="overview"></div></details>
+<p class="hint">图下数字为被测区域左上角与宽高，单位为逻辑像素。弹层测目标文字，组合控件测样本外框。点击截图查看原始尺寸。</p>
+<p class="hint">Flutter 主机测试通过构建参数模拟设备信号。旧模式使用同一版本的回退配置。截图用于复查布局与主题，真机输入、显示器标定和系统窗口限制仍需单独核验。</p>
+</section></main>
+<script>
+const data=/*DATA*/;
+const $=q=>document.querySelector(q), keys=Object.keys(data.items), modes=['浅色','深色','浅墨','深墨'];
+const [item,mode,slot]=location.hash.slice(1).split('/');
+let id=keys.includes(item)?item:'bindsheet',theme=data.modes.includes(mode)?mode:'light',size=data.sizes.includes(slot)?slot:'360x780';
+function button(label,fn){const el=document.createElement('button');el.textContent=label;el.onclick=fn;return el}
+const nav=$('nav');
+function filter(){
+ const q=$('#search').value.trim().toLowerCase();nav.replaceChildren();
+ keys.forEach((key,i)=>{let it=data.items[key]; if(!(it.name+it.symbol+key).toLowerCase().includes(q))return;
+ let el=button(it.name,()=>{id=key;show()});el.dataset.key=key;
+ const n=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');el.prepend(n);nav.append(el)})
+ highlight()
+}
+function highlight(){for(const b of nav.children)b.classList.toggle('active',b.dataset.key===id)}
+$('#search').oninput=filter;
+data.sizes.forEach(s=>$('#size').add(new Option(s.replace('x',' × ')+(s==='360x640'?' · 2× RTL 减动':s==='320x568'?' · 1.3×':''),s)))
+$('#size').onchange=e=>{size=e.target.value;show()};
+data.modes.forEach((m,i)=>$('#theme').append(button(modes[i],()=>{theme=m;show()})))
+function gallery(){
+ const g=$('#overview');g.replaceChildren();if(!$('#gallery').open)return;
+ data.modes.forEach((m,i)=>data.sizes.forEach(s=>{
+  const el=button(modes[i]+' '+s,()=>{size=s;theme=m;show();$('h1').scrollIntoView()});
+  const img=new Image();img.src='2in1/'+m+'/'+s+'/'+id+'.png';img.alt='';el.prepend(img);g.append(el)
+ }))
+}
+$('#gallery').ontoggle=gallery;
+function show(){
+ highlight();const it=data.items[id];
+ $('h1').textContent=it.name;$('code').textContent=it.symbol;$('#official').href=it.url;
+ $('#size').value=size;Array.from($('#theme').children).forEach((b,i)=>b.classList.toggle('active',data.modes[i]===theme));
+ $('.grid').replaceChildren();
+ data.profiles.forEach((p,i)=>{
+  const src=[p,theme,size,id+'.png'].join('/'),r=data.bounds[src];
+  let f=document.createElement('figure'),caption=['旧模式','手机','鸿蒙 PC'][i];
+  f.innerHTML='<h3>'+caption+'</h3><a target="_blank" rel="noopener" href="'+src+'"><img alt="'+caption+it.name+'" src="'+src+'"></a><figcaption>('+r[0]+', '+r[1]+')　'+r[2]+' × '+r[3]+'</figcaption>';
+  const note=document.createElement('p');note.className='note';note.textContent=i===0?'未识别设备或显式关闭自动适配时的对照。':it.notes[i-1];f.append(note);
+  $('.grid').append(f)
+ });
+ $('#stats').textContent='已校验 120 张。'+(it.changed?'手机与 PC 有 '+it.changed+' 组同窗渲染不同。':'手机与 PC 的静态样本一致，交互单独验证。');
+ $('#reference').hidden=!it.reference;
+ if(it.reference){$('#reference img').src=it.reference;$('#reference summary').textContent='官方参考图 '+String(it.image).padStart(2,'0')+' · '+it.name+'（仓库镜像）'}
+ gallery();location.replace('#'+[id,theme,size].join('/'))
+}
+filter();show()
+</script></html>

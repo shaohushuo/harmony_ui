@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能座舱 · Harmony UI 复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#152638;font:14px/1.55 system-ui,sans-serif}
+header,.row,nav button,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{background:#142237;color:#fff;padding:18px 3vw;letter-spacing:1px}header span{color:#d0def0}
+main{max-width:1560px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:3vw;margin:auto;padding:24px 3vw}
+aside{position:sticky;top:20px;align-self:start}nav{max-height:calc(100vh - 110px);overflow:auto;margin-top:12px}
+button,input,select{border:1px solid #d4deec;border-radius:10px;color:inherit;font:inherit;background:#fff;padding:8px 12px}
+button,select{cursor:pointer}nav button{border:0;background:transparent;width:100%;justify-content:start;text-align:left}
+nav span,code,p,figcaption{color:#51657d}nav span{font:12px monospace}input[type=search]{width:100%}
+button.active,button:hover{background:#deeaff;color:#004aa3}button.active{font-weight:650}h1,h3{margin:0;line-height:1.3}
+.row,.bar{flex-wrap:wrap}a{color:#0053b4;text-underline-offset:4px}.bar{margin:17px 0 12px;justify-content:start}
+#themes{display:flex;gap:5px;flex-wrap:wrap}.bar label{margin-left:auto}
+figure{border:1px solid #d4deec;border-radius:15px;overflow:hidden;background:white;margin:0}
+#frame{display:block;position:relative;margin:auto}#frame img{display:block;width:100%}#canvas{background:#e8edf4}
+#frame i{pointer-events:none;position:absolute;border:1px dashed #08a884;box-shadow:0 0 0 1px #021f3650}
+#frame i.mark{border:2px solid #ff8833;outline:1px solid #662b00}figcaption{padding:11px 16px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin:12px 0}
+#tiles button{padding:6px;font-size:12px}#tiles img{object-fit:contain;display:block;height:74px;width:100%;margin-bottom:5px}
+details img{max-width:100%;max-height:56vh}summary{cursor:pointer}p{margin:8px 0 16px}
+@media(max-width:840px){main{display:block}aside{position:static}nav{display:flex;overflow:auto;margin-bottom:17px}nav button{white-space:nowrap}header span{display:none}.bar label{margin:0}}
+#frame.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#frame a{position:relative;display:block;margin:auto}#frame h3{font-size:14px;background:#243951;color:#fff;padding:10px 14px}
+#frame section:nth-child(2) h3{background:#046c68}section{min-width:0}
+@media(max-width:700px){#frame.compare{display:block}#frame.compare img{max-height:55vh;object-fit:contain}#frame.compare a{width:fit-content}}
+</style>
+<header><strong>HARMONY UI　/　智能座舱</strong><span>42 个控件　·　4 种主题　·　8 档窗口　·　4,032 张渲染图</span></header>
+<main><aside><input type="search" id="search" placeholder="搜索控件或 API" aria-label="搜索控件或 API"><nav></nav></aside>
+<section>
+<div class="row"><div><h1></h1><code></code></div><a id="link" target="_blank" rel="noopener">设计规范 ↗</a></div>
+<div class="bar"><div id="themes"></div><select id="size" aria-label="窗口尺寸"></select>
+<label id="guides"><input id="show" type="checkbox"> 标出可用区</label></div>
+<p id="action"></p>
+<figure><div id="canvas"><div id="frame"></div></div><figcaption></figcaption></figure>
+<div id="tiles"></div>
+<details><summary>官方控件参考图 · 用于核对形态，尺寸以智能座舱规范为准</summary><div id="ref"></div></details>
+<p>Flutter 模拟渲染，点击截图查看原图。绿色虚线显示宿主可用区。失联状态另做自动化检查。未接入实车、语音服务或车控。</p>
+</section></main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.querySelector(s), modes=['浅色','深色','墨水浅色','墨水深色'];
+const scenes={parked:'驻车',moving:'主驾行驶',passenger:'独立副驾',right:'右舵驻车',hicar:'HiCar 分屏',offline:'车况失联'};
+const demo=data.scenes.length>0, ids=Object.keys(data.items), entries=demo?['scenes',...ids]:ids;
+let id,mode,size;
+function go(a,b,c){location.hash=[a,b,c].join('/')}
+function button(host,label,current,fn){
+  const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.classList.toggle('active',current);$(host).append(b);return b
+}
+function filter(){for(const b of $('nav').children)b.style.display=b.title.toLowerCase().includes($('#search').value.trim().toLowerCase())?'':'none'}
+$('#search').oninput=filter;
+for (const key of entries){
+ const item=data.items[key]||{name:'随行电台',symbol:'CockpitPage'};
+ const b=button('nav',item.name,false,()=>go(key,mode,key==='scenes'?'parked':id==='scenes'?'864x480':size));
+ b.title=item.name+' '+item.symbol;
+ const n=document.createElement('span');n.textContent=key==='scenes'?'▶':String(ids.indexOf(key)+1).padStart(2,'0');b.prepend(n);
+}
+for(const s of data.sizes)$('#size').add(new Option(data.poses[s].name+'　'+s.replace('x',' × '),s));
+$('#size').onchange=e=>go(id,mode,e.target.value);
+function render(){
+ const [a,b,c]=location.hash.slice(1).split('/');
+ id=entries.includes(a)?a:entries[0];mode=data.modes.includes(b)?b:'dark';
+ const scene=id==='scenes', slots=scene?data.scenes:data.sizes;
+ size=slots.includes(c)?c:scene?'parked':'864x480';
+ const path=(s,p='car')=>scene?`scenes/${mode}/${s}.png`:`${p}/${mode}/${s}/${id}.png`;
+ const item=data.items[id], key=path(size), pose=data.poses[size];
+ const [w,h]=(scene?(size==='hicar'?'520x600':'1280x720'):size).split('x').map(Number);
+ [...$('nav').children].forEach((n,i)=>n.classList.toggle('active',entries[i]===id));
+ $('h1').textContent=scene?'随行电台 · '+scenes[size]:item.name;
+ $('code').textContent=scene?'CockpitPage':item.symbol;
+ $('#link').href=scene?'https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/smart-cockpit-overview-0000002592486432':item.url;
+ $('#size').hidden=scene;$('#size').value=size;$('#guides').hidden=scene;
+ $('#themes').replaceChildren();$('#tiles').replaceChildren();
+ data.modes.forEach((m,i)=>button('#themes',modes[i],m===mode,()=>go(id,m,size)));
+ $('#action').textContent=scene?({
+   parked:'驻车后可浏览电台库并搜索。下方可切换同一页面的六种状态。',
+   moving:'开始行驶后关闭搜索，保留播放状态。模拟语音与触控使用同一条切台命令。',
+   passenger:'宿主确认副驾屏隔离后，恢复电台库与搜索草稿。',
+   right:'右舵车的导航栏移到屏幕右侧，文字方向保持不变。',
+   hicar:'HiCar 分屏让出左侧系统栏，导航移到底部。',
+   offline:'车况失联后撤销操作权限，保留当前电台信息。'
+ })[size]:item.notes;
+ const frame=$('#frame');frame.replaceChildren();frame.classList.toggle('compare',!scene);
+ for(const [i,p] of (scene?['car']:data.profiles).entries()){
+   const cell=document.createElement('section'),a=document.createElement('a'),img=new Image();
+   if(!scene){
+     const title=document.createElement('h3');title.textContent=['驻车','主驾行驶','独立副驾 · 行驶'][i];cell.append(title)
+   }
+   a.href=img.src=path(size,p);a.target='_blank';a.rel='noopener';
+   a.style.maxWidth=`min(${w}px, ${58*w/h}vh)`;img.alt=$('h1').textContent;
+   a.append(img);cell.append(a);frame.append(cell);
+   if(!scene && $('#show').checked){
+     const [x,y,r,t]=pose.region,box=document.createElement('i');
+     Object.assign(box.style,{left:x*100/w+'%',top:y*100/h+'%',width:(r-x)*100/w+'%',height:(t-y)*100/h+'%'});
+     a.append(box)
+   }
+ }
+ const fmt=r=>r.map(n=>Math.round(n*10)/10).join(' / ');
+ $('figcaption').textContent=`${w} × ${h}　·　${modes[data.modes.indexOf(mode)]}`+(scene?'　·　模拟场景':(pose.rtl?'　·　RTL × 1.3':'')+'　·　驻车样例 x / y / 宽 / 高　'+fmt(data.bounds[key]));
+ for(const s of slots){
+   const t=button('#tiles',scene?scenes[s]:s.replace('x',' × '),s===size,()=>go(id,mode,s));
+   const thumb=new Image();thumb.src=path(s);thumb.alt='';t.prepend(thumb)
+ }
+ $('details').hidden=!item?.reference;$('#ref').replaceChildren();
+ if(item?.reference){const r=new Image();r.src=item.reference;r.alt=item.name+' · 参考图';$('#ref').append(r)}
+}
+$('#show').onchange=render;window.onhashchange=render;render();
+</script></html>

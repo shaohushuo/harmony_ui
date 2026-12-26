@@ -1,9 +1,13 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
+import 'cockpit_layout.dart';
 import '../theme/ohos_geometry.dart';
-import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 
 /// 即时操作（HdsSnackBar）: a snack bar with an optional action and a
@@ -38,6 +42,7 @@ void showOhosSnackBar(
   Color? backgroundColor,
   ScaffoldMessengerState? customMessenger,
 }) {
+  if (blockedCockpitCommand(context)) return;
   final OhosThemeData theme = OhosTheme.of(context);
   // 就近查找只覆盖祖先：分层页面（抽屉 / 弹层挂在根 Navigator）里必须能显式
   // 指定某一层 messenger，否则提示会被外层整个盖住。
@@ -57,8 +62,10 @@ void showOhosSnackBar(
   final available = host is RenderBox && host.hasSize
       ? host.size.width
       : MediaQuery.sizeOf(context).width;
+  final tv = OhosDeviceScope.usesLargeTargetsOf(context);
   final sticky = resident || duration <= Duration.zero;
-  final current = messenger.showSnackBar(
+  late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> current;
+  current = messenger.showSnackBar(
     SnackBar(
       duration: sticky ? const Duration(days: 365) : duration,
       behavior: SnackBarBehavior.floating,
@@ -66,7 +73,9 @@ void showOhosSnackBar(
       backgroundColor: surface,
       elevation: theme.policy.allowsShadow ? 6 : 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OhosGeometry.radiusMedium),
+        borderRadius: BorderRadius.circular(
+          controlRadius(context, OhosGeometry.radiusMedium),
+        ),
         // 浅底浮条自己画一条发丝线：墨屏纯黑、彩屏用分隔色
         side: theme.usesOutlines || lightSurface
             ? ohosBorderSide(
@@ -76,123 +85,125 @@ void showOhosSnackBar(
               )
             : BorderSide.none,
       ),
-      content: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          if (hasIcon) ...<Widget>[
-            IconTheme.merge(
-              data: IconThemeData(color: theme.highlightColor, size: 22),
-              child: icon,
-            ),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            child: hasTitle
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      if (title != null)
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (theme.typography.bodyMedium ??
-                                      const TextStyle(fontSize: 15))
-                                  .copyWith(
-                                    color: theme.textPrimaryColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                        ),
-                      if (content != null) ...<Widget>[
-                        if (title != null) const SizedBox(height: 2),
-                        Text(
-                          content,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (theme.typography.bodySmall ??
-                                      const TextStyle(fontSize: 13))
-                                  .copyWith(color: theme.textSecondaryColor),
-                        ),
+      content: CockpitOverlay(
+        dismiss: () {
+          if (messenger.mounted) current.close();
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            if (hasIcon) ...<Widget>[
+              IconTheme.merge(
+                data: IconThemeData(color: theme.highlightColor, size: 22),
+                child: icon,
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: hasTitle
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        if (title != null)
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                (theme.typography.bodyMedium ??
+                                        const TextStyle(fontSize: 15))
+                                    .copyWith(
+                                      color: theme.textPrimaryColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                          ),
+                        if (content != null) ...<Widget>[
+                          if (title != null) const SizedBox(height: 2),
+                          Text(
+                            content,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                (theme.typography.bodySmall ??
+                                        const TextStyle(fontSize: 13))
+                                    .copyWith(color: theme.textSecondaryColor),
+                          ),
+                        ],
                       ],
-                    ],
-                  )
-                : Text(
-                    message ?? '',
-                    style:
-                        (theme.typography.bodyMedium ??
-                                const TextStyle(fontSize: 15))
-                            .copyWith(color: theme.textPrimaryColor),
+                    )
+                  : Text(
+                      message ?? '',
+                      style:
+                          (theme.typography.bodyMedium ??
+                                  const TextStyle(fontSize: 15))
+                              .copyWith(color: theme.textPrimaryColor),
+                    ),
+            ),
+            if (actionLabel != null)
+              // 不用 `TextButton`：它自带 Material 的 splash、`overlayColor`
+              // 与最小的 8vp 内边距，浮条里那一小块按下去会闪一圈圆光。
+              Flexible(
+                child: OhosPressFeedback(
+                  onTap: () {
+                    messenger.hideCurrentSnackBar();
+                    onAction?.call();
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tv ? 14 : 8,
+                      vertical: tv ? 16 : 4,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            actionLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                (theme.typography.labelMedium ??
+                                        const TextStyle(fontSize: 14))
+                                    .copyWith(
+                                      color: theme.highlightColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                          ),
+                        ),
+                        if (showActionArrow)
+                          Icon(
+                            Icons.chevron_right,
+                            size: tv ? 22 : 16,
+                            color: theme.highlightColor,
+                          ),
+                      ],
+                    ),
                   ),
-          ),
-          if (actionLabel != null)
-            // 不用 `TextButton`：它自带 Material 的 splash、`overlayColor`
-            // 与最小的 8vp 内边距，浮条里那一小块按下去会闪一圈圆光。
-            Flexible(
-              child: OhosPressFeedback(
-                onTap: () {
-                  messenger.hideCurrentSnackBar();
-                  onAction?.call();
-                },
-                borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            if (sticky || showCloseButton)
+              OhosPressFeedback(
+                onTap: () => messenger.hideCurrentSnackBar(),
+                borderRadius: BorderRadius.circular(15),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          actionLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (theme.typography.labelMedium ??
-                                      const TextStyle(fontSize: 14))
-                                  .copyWith(
-                                    color: theme.highlightColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                        ),
-                      ),
-                      if (showActionArrow)
-                        Icon(
-                          Icons.chevron_right,
-                          size: 16,
-                          color: theme.highlightColor,
-                        ),
-                    ],
+                  padding: EdgeInsets.all(tv ? 16 : 6),
+                  child: Icon(
+                    Icons.close_rounded,
+                    semanticLabel: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonLabel,
+                    size: tv ? 24 : 18,
+                    color: theme.textSecondaryColor,
                   ),
                 ),
               ),
-            ),
-          if (sticky || showCloseButton)
-            OhosPressFeedback(
-              onTap: () => messenger.hideCurrentSnackBar(),
-              borderRadius: BorderRadius.circular(15),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Icon(
-                  Icons.close_rounded,
-                  semanticLabel: MaterialLocalizations.of(
-                    context,
-                  ).closeButtonLabel,
-                  size: 18,
-                  color: theme.textSecondaryColor,
-                ),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
-    snackBarAnimationStyle: AnimationStyle(
-      duration: ohosMotion(context, const Duration(milliseconds: 250)),
-      reverseDuration: ohosMotion(context, const Duration(milliseconds: 200)),
-    ),
+    snackBarAnimationStyle: OhosMotion.overlay(context),
   );
   if (!sticky && dismissOnScroll != null) {
     void hide() {

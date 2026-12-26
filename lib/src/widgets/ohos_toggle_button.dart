@@ -4,6 +4,9 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
+import 'ohos_device_scope.dart';
 import 'ohos_press_feedback.dart';
 
 /// A two-state toggle button (状态按钮 in the HarmonyOS guideline).
@@ -50,7 +53,7 @@ class OhosToggleButton extends StatelessWidget {
         ? highlight
         : theme.textSecondaryColor;
     final BorderRadius radius = BorderRadius.circular(
-      OhosGeometry.radiusCapsule,
+      controlRadius(context, OhosGeometry.radiusCapsule),
     );
     return Semantics(
       toggled: value,
@@ -93,7 +96,12 @@ class OhosToggleButton extends StatelessWidget {
                 children: <Widget>[
                   if (icon != null) ...<Widget>[
                     IconTheme.merge(
-                      data: IconThemeData(color: fg, size: 18),
+                      data: IconThemeData(
+                        color: fg,
+                        size: OhosDeviceScope.usesLargeTargetsOf(context)
+                            ? 24
+                            : 18,
+                      ),
                       child: icon!,
                     ),
                     const SizedBox(width: 8),

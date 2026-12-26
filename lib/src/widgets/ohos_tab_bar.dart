@@ -1,5 +1,6 @@
 import '../material_compat.dart';
 
+import '../motion/ohos_motion.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
@@ -190,8 +191,11 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
                           context,
                           tabs[i],
                           i == controller.index,
-                          () => _continuous
-                              ? controller.animateTo(i)
+                          () => _continuous && OhosMotion.enabledOf(context)
+                              ? controller.animateTo(
+                                  i,
+                                  curve: OhosMotion.responsive,
+                                )
                               : controller.index = i,
                         ),
                     ];

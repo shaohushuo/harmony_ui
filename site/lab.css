@@ -52,8 +52,13 @@ nav {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.standalone {
+#breadcrumb + .shortcut {
   margin-left: auto;
+}
+.shortcut[aria-current="page"] {
+  color: var(--blue);
+}
+.shortcut {
   white-space: nowrap;
 }
 #share {
@@ -801,7 +806,7 @@ dialog[open] {
   :root {
     --head: 58px;
   }
-  .standalone {
+  .shortcut {
     display: none;
   }
   .choose {
@@ -1728,4 +1733,68 @@ dialog {
   .actions {
     display: grid;
   }
+}
+
+#toDesktop {
+  flex-shrink: 0;
+}
+#toDesktop[aria-current="page"] {
+  color: var(--blue);
+}
+#launchpad:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+  margin-top: 18px;
+}
+#launchpad button {
+  padding: 10px 2px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--blue);
+  background: var(--tint);
+}
+#launchpad button:hover, #launchpad button:focus-visible {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (max-width: 410px) {
+  nav .brand { font-size: 0; gap: 0; }
+  #browse.choose { margin-left: 0; }
+  #share { margin-left: auto; }
+}
+
+/* Continue the simulated home wallpaper into the shell's safe areas. */
+:root:not([data-ink]) #studio[data-device='phone'][data-home] .screen {
+  --sky: #5999c1;
+  --shore: #86b2cc;
+  color: white;
+}
+:root[data-dark]:not([data-ink]) #studio[data-device='phone'][data-home] .screen {
+  --sky: #102448;
+  --shore: #11223c;
+}
+#studio[data-device='phone'][data-home] .bar {
+  position: relative;
+  padding-inline: 22px;
+  box-shadow: 0 1px var(--sky);
+  z-index: 1;
+  background: var(--sky);
+}
+#studio[data-device='phone'][data-home] .bar i {
+  position: absolute;
+  left: calc(50% - 8px);
+  height: 17px;
+  width: 17px;
+  box-shadow: -28px 0 #0a0b0f, 28px 0 #0a0b0f;
+}
+#studio[data-device='phone'][data-home] .chin {
+  background: var(--shore);
+}
+#studio .bar > svg {
+  width: 76px;
+  height: 16px;
+  flex: none;
+  stroke: none;
+  stroke-width: 1;
+  fill: currentColor;
 }

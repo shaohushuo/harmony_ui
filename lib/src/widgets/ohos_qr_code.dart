@@ -1,6 +1,7 @@
 import '../material_compat.dart';
 import 'package:qr/qr.dart';
 
+import 'cockpit_layout.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_loading_indicator.dart';
 import 'ohos_press_feedback.dart';
@@ -104,6 +105,9 @@ class OhosQrCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (restrictedCockpit(context)) {
+      return const CockpitUnavailable();
+    }
     final OhosThemeData theme = OhosTheme.of(context);
     if (state != OhosQrCodeState.ready) return _status(theme);
     final QrCode code = QrCode.fromData(

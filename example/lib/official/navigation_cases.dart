@@ -55,12 +55,8 @@ class PageViewExample extends StatelessWidget {
   const PageViewExample(this.index, {super.key});
   final int index;
   @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : OhosTheme.of(
-            context,
-          ).policy.scaleMotion(const Duration(milliseconds: 180)),
+  Widget build(BuildContext context) => OhosTransitionSwitcher(
+    duration: const Duration(milliseconds: 180),
     child: Image.asset(
       'assets/scenes/coast_$index.jpg',
       key: ValueKey(index),

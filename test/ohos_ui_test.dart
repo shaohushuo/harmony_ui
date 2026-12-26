@@ -10457,6 +10457,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(400, 700);
       addTearDown(tester.view.reset);
+      // A previous route can still cover the trigger when this helper is
+      // called twice in a single test. Start each configuration independently.
+      await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         wrap(
           select ??
@@ -10465,6 +10468,7 @@ void main() {
       );
       await tester.tap(find.byType(OhosSelect<String>));
       await tester.pumpAndSettle();
+      expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
     }
 
     List<Container> rows(WidgetTester tester) => tester

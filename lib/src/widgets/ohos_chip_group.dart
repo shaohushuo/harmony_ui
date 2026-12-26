@@ -1,11 +1,15 @@
 import '../material_compat.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/ohos_chip_metrics.dart';
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+
+import 'device_style.dart';
 import 'ohos_light_material.dart';
+import 'ohos_press_feedback.dart';
 import 'ohos_press_shadow.dart';
 
 /// Size of an [OhosChipGroup] item (`ChipSize`).
@@ -289,7 +293,11 @@ class OhosChipGroup extends StatelessWidget {
   Widget _item(BuildContext context, int index) {
     final OhosThemeData theme = OhosTheme.of(context);
     final OhosVisualPolicy policy = theme.policy;
-    final OhosChipMetrics metrics = _metrics;
+    final pc = isOhosPc(context);
+    final OhosChipMetrics metrics = pc ? OhosChipMetrics.small : _metrics;
+    final radius = BorderRadius.circular(
+      controlRadius(context, metrics.radius),
+    );
     final bool selected = _isSelected(index);
     final lit = lightMaterial && policy.allowsGlow && policy.allowsBlur;
     final Color fill = selected
@@ -313,83 +321,105 @@ class OhosChipGroup extends StatelessWidget {
     final Widget? leading = selected
         ? (items[index].selectedIcon ?? items[index].icon)
         : items[index].icon;
-    final chip = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (multiple) {
-          final Set<int> next = Set<int>.of(_resolvedIndexes);
-          if (!next.add(index)) {
-            next.remove(index);
-          }
-          onSelectionChanged?.call(next);
-        } else {
-          onSelected?.call(index);
+    final item = items[index];
+    final close = item.allowClose && item.suffixIcon == null
+        ? item.onClose
+        : null;
+    final interactive = (multiple
+        ? onSelectionChanged != null
+        : onSelected != null);
+    void activate() {
+      if (multiple) {
+        final Set<int> next = Set<int>.of(_resolvedIndexes);
+        if (!next.add(index)) {
+          next.remove(index);
         }
-      },
-      child: AnimatedContainer(
-        duration: ohosMotion(context, OhosGeometry.durationShort),
-        curve: OhosGeometry.spring,
-        height: metrics.height,
-        constraints: const BoxConstraints(minWidth: 48),
-        padding: EdgeInsets.symmetric(horizontal: metrics.horizontalPadding),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: fill,
-          // 官方给的是显式圆角（18 / 14），不是 `height / 2`。两档当前恰好
-          // 等于折半值，但那是巧合 —— 胶囊观感是结果，不是来源。
-          borderRadius: BorderRadius.circular(metrics.radius),
-          border: lit
-              ? null
-              : Border.fromBorderSide(ohosBorderSide(context, borderColor)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (leading != null) ...<Widget>[
-              IconTheme.merge(
-                data: IconThemeData(color: fg, size: metrics.iconSize),
-                child: leading,
-              ),
-              SizedBox(width: metrics.iconGap),
-            ],
-            DefaultTextStyle.merge(
-              style:
-                  (theme.typography.labelSmall ??
-                          TextStyle(fontSize: metrics.fontSize))
-                      .copyWith(
-                        color: fg,
-                        fontSize: metrics.fontSize,
-                        fontWeight: selected
-                            ? FontWeight.w500
-                            : FontWeight.w400,
-                      ),
-              child: items[index].label,
-            ),
-            if (items[index].suffixIcon != null) ...<Widget>[
-              SizedBox(width: metrics.iconGap),
-              IconTheme.merge(
-                data: IconThemeData(color: fg, size: metrics.iconSize),
-                child: items[index].suffixIcon!,
-              ),
-            ] else if (items[index].allowClose) ...<Widget>[
-              SizedBox(width: metrics.iconGap),
-              // 与 OhosChip 同一条约束：ArkUI 的关闭按钮 padding(0)，
-              // 命中区等于图标本身（16），没有可查的 hot_zone 令牌。
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: items[index].onClose,
-                child: IconTheme.merge(
+        onSelectionChanged?.call(next);
+      } else {
+        onSelected?.call(index);
+      }
+    }
+
+    Widget chip = Semantics(
+      selected: selected,
+      child: OhosPressFeedback(
+        borderRadius: radius,
+        onTap: interactive ? activate : null,
+        child: AnimatedContainer(
+          duration: ohosMotion(context, OhosGeometry.durationShort),
+          curve: OhosGeometry.spring,
+          height: metrics.height,
+          constraints: const BoxConstraints(minWidth: 48),
+          padding: EdgeInsets.symmetric(horizontal: metrics.horizontalPadding),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: fill,
+            // 官方给的是显式圆角（18 / 14），不是 `height / 2`。两档当前恰好
+            // 等于折半值，但那是巧合 —— 胶囊观感是结果，不是来源。
+            borderRadius: radius,
+            border: lit
+                ? null
+                : Border.fromBorderSide(ohosBorderSide(context, borderColor)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (leading != null) ...<Widget>[
+                IconTheme.merge(
                   data: IconThemeData(color: fg, size: metrics.iconSize),
-                  child: const Icon(Icons.close_rounded),
+                  child: leading,
                 ),
+                SizedBox(width: metrics.iconGap),
+              ],
+              DefaultTextStyle.merge(
+                style:
+                    (theme.typography.labelSmall ??
+                            TextStyle(fontSize: metrics.fontSize))
+                        .copyWith(
+                          color: fg,
+                          fontSize: pc ? 12 : metrics.fontSize,
+                          fontWeight: selected
+                              ? FontWeight.w500
+                              : FontWeight.w400,
+                        ),
+                child: items[index].label,
               ),
+              if (items[index].suffixIcon != null) ...<Widget>[
+                SizedBox(width: metrics.iconGap),
+                IconTheme.merge(
+                  data: IconThemeData(color: fg, size: metrics.iconSize),
+                  child: items[index].suffixIcon!,
+                ),
+              ] else if (items[index].allowClose) ...<Widget>[
+                SizedBox(width: metrics.iconGap),
+                // 与 OhosChip 同一条约束：ArkUI 的关闭按钮 padding(0)，
+                // 命中区等于图标本身（16），没有可查的 hot_zone 令牌。
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: items[index].onClose,
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: fg, size: metrics.iconSize),
+                    child: const Icon(Icons.close_rounded),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
+    if (close != null) {
+      chip = CallbackShortcuts(
+        bindings: {
+          const SingleActivator(
+            LogicalKeyboardKey.delete,
+            includeRepeats: false,
+          ): close,
+        },
+        child: chip,
+      );
+    }
     if (!lit) return chip;
-    final radius = BorderRadius.circular(metrics.radius);
     return OhosLightMaterial(
       borderRadius: radius,
       effectTuning: const OhosLightEffectTuning(

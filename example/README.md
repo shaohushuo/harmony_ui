@@ -8,7 +8,13 @@
 
 ## 多设备体验馆
 
-[打开体验馆](https://harmonyui.shaohushuo.com/lab.html)后，点「场景与组件」查找示例。在左侧画面中操作开关、滑动条等控件，右侧切换到对应的代码与参数。用「单独体验」查看该组件的独立示例。小屏时文档位于设备下方。
+[打开体验馆](https://harmonyui.shaohushuo.com/lab.html)后默认进入[体验桌面](lib/desktop/desktop_page.dart)。第一屏有完整画廊、场景演示、动效中心、沉浸光感、官方控件、图标库、自适应布局、主题中心和体验设置。向左滑到第二屏可直接打开八个应用场景。长按应用可打开快捷菜单。点时钟可更换服务卡片。
+
+手机桌面下拉或点底部蓝色地球可搜索。点翻页指示旁的网格打开全部功能，点月亮切换外观。底栏可打开自适应布局、最近任务、搜索和应用文件夹。宽屏桌面也可直接点搜索框。返回桌面后从最近任务继续编辑，关闭任务才会释放页面。电脑窗口可拖动、最小化和还原。模拟车机在行驶中只开放智能座舱。真实车机使用宿主提供的车况和限制。
+
+从「场景演示」的分段栏可直接打开「动效与转场」或「完整画廊」。点「动效目录」可定位手势、转场、控件反馈、列表和帧耗时等演示，详见[动效与转场](../doc/harmony-design/MOTION.md)。
+
+在体验馆点「全部功能」或按 Ctrl / ⌘ + K 可按名称和 API 查找示例。在左侧画面中操作开关、滑动条等控件，右侧切换到对应的代码与参数。用「单独体验」查看该组件的独立示例。小屏时文档位于设备下方。
 
 ### 示例画廊
 
@@ -16,6 +22,8 @@
 
 | 分组 | 可直接打开的页面 |
 | --- | --- |
+| 体验入口 | [桌面](https://harmonyui.shaohushuo.com/lab.html?item=gallery-desktop)、[场景演示](https://harmonyui.shaohushuo.com/lab.html?item=gallery-scenes)、[沉浸光感](https://harmonyui.shaohushuo.com/lab.html?item=gallery-light)、[主题中心](https://harmonyui.shaohushuo.com/lab.html?item=gallery-themes)、[体验设置](https://harmonyui.shaohushuo.com/lab.html?item=gallery-settings) |
+| 互动演示 | [动效与转场](https://harmonyui.shaohushuo.com/lab.html?item=gallery-motion)、[完整画廊](https://harmonyui.shaohushuo.com/lab.html?item=gallery-home) |
 | 沉浸光感 | [探索](https://harmonyui.shaohushuo.com/lab.html?item=gallery-explore)、[游戏](https://harmonyui.shaohushuo.com/lab.html?item=gallery-game) |
 | 专题演示 | [布局与动效](https://harmonyui.shaohushuo.com/lab.html?item=gallery-layout)、[UI Design Kit](https://harmonyui.shaohushuo.com/lab.html?item=gallery-kit)、[标题栏展示](https://harmonyui.shaohushuo.com/lab.html?item=gallery-app-bar-title)、[安全区对照](https://harmonyui.shaohushuo.com/lab.html?item=gallery-safe-area)、[图标库](https://harmonyui.shaohushuo.com/lab.html?item=gallery-icons) |
 | 分类演示 | [导航](https://harmonyui.shaohushuo.com/lab.html?item=gallery-navigation)、[展示](https://harmonyui.shaohushuo.com/lab.html?item=gallery-display)、[操作](https://harmonyui.shaohushuo.com/lab.html?item=gallery-action)、[输入](https://harmonyui.shaohushuo.com/lab.html?item=gallery-input)、[选择](https://harmonyui.shaohushuo.com/lab.html?item=gallery-selection)、[容器](https://harmonyui.shaohushuo.com/lab.html?item=gallery-container) |
@@ -27,7 +35,11 @@
 
 ## 场景演示
 
-首页的「场景演示」独立于原有组件分类页。8 个页面把 42 个控件放进路线、设置、通讯录、相册、播放、手记、船票和存储管理中。选择、搜索、滑动、展开和撤销均可操作，演示数据随页面重新进入而重置。
+从首页打开「场景演示」，在顶部切换三个分区。切换分区保留编辑内容和滚动位置，退出场景页后重置。
+
+- **应用场景** 将 42 个控件放进路线、设置、通讯录、相册、播放、手记、船票和存储管理 8 个页面。
+- **动效与转场** 可直接点照片、搜索框和手记标题。向下滚动，试试小船回弹、曲线对比、照片切换、分组进出场和弹层。首页也有同名入口。[查看操作步骤与规范对应表](../doc/harmony-design/MOTION.md)
+- **完整画廊** 复用首页分类，省去当前的「场景演示」入口。打开案例再返回即可继续浏览目录。
 
 [场景预览、操作路径和官方配图对应表](../doc/visual/SCENES.md) · [42 项场景改前和改后对照](../doc/visual/scene-review.html)
 
