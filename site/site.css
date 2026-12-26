@@ -986,6 +986,23 @@ footer {
   }
 }
 
+@media (min-width: 761px) and (max-width: 1110px) {
+  .deviceLinks {
+    flex-wrap: wrap;
+  }
+  .deviceLinks a {
+    flex: 0 0 calc(25% - 15px);
+  }
+}
+@media (min-width: 1111px) {
+  .deviceLinks {
+    gap: 14px;
+  }
+  .deviceLinks span {
+    gap: 6px;
+    font-size: 15px;
+  }
+}
 @media (max-width: 760px) {
   .deviceLinks a:last-child {
     grid-column: 1/-1;

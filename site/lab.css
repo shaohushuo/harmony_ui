@@ -280,33 +280,37 @@ iframe {
   background: #161616;
   color: white;
 }
-#studio[data-device='pc']:before {
+#studio[data-computer]:before {
   background: url(media/pc.jpg) center / 100% 100%;
   filter: none;
   transform: none;
 }
-[data-device='pc'] #frame {
+[data-computer] #frame {
   padding: 0 70px 28px;
 }
-[data-device='pc'] .screen {
+[data-computer] .screen {
   border-radius: 38px 38px 6px 6px;
   background: #0d1014;
-  padding: 28px 17px 30px;
+  padding: 22px 18px 24px;
   box-shadow:
     0 0 0 3px #acc0cb,
     0 0 0 6px #4b525c;
 }
-[data-device='pc'] .screen:before {
+[data-computer] .screen:before {
   content: '';
   position: absolute;
-  top: 7px;
+  top: 5px;
+  box-shadow:
+    -26px 0 0 -2px #181a20,
+    25px 0 0 -2px #181a20,
+    52px 0 0 -3px #20222a;
   left: 50%;
   width: 12px;
   height: 12px;
   border-radius: 100%;
   background: radial-gradient(#476687, #111 60%, #555);
 }
-[data-device='pc'] .base {
+[data-computer] .base {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -316,7 +320,7 @@ iframe {
   background: linear-gradient(#f0f3f6, #acb2bb 50%, #555e68);
   box-shadow: 0 12px 17px #3019074a;
 }
-[data-device='pc'] .base:after {
+[data-computer] .base:after {
   content: '';
   display: block;
   margin: auto;
@@ -784,20 +788,20 @@ dialog {
 }
 
 /* A single continuous Flutter view across flexible panels. */
-#foldOptions {
+:is(#foldOptions, #displayOptions) {
   margin-top: 10px;
   padding: 4px 6px 4px 14px;
   gap: 8px;
 }
-#poses {
+:is(#poses, #variants) {
   display: flex;
   gap: 2px;
 }
-#poses button {
+:is(#poses, #variants) button {
   padding: 6px 13px;
   border-radius: 20px;
 }
-#poses [aria-pressed='true'] {
+:is(#poses, #variants) [aria-pressed='true'] {
   color: white;
   background: var(--accent);
 }
@@ -860,69 +864,24 @@ dialog {
 .ink [data-device='fold'] .screen:after {
   display: none;
 }
-.desktop,
-.dock,
 .console {
   display: none;
 }
-[data-device='pc'] .desktop,
-[data-device='pc'] .dock,
 [data-device='car'] .console {
   display: flex;
   align-items: center;
-  gap: 14px;
 }
-.desktop {
-  height: 38px;
-  padding: 0 20px;
-  background: #eaf2fc;
-  color: #1a2640;
-  font-weight: 600;
-}
-.desktop img {
-  width: 22px;
-}
-.desktop span {
-  margin-left: auto;
-}
-.dock {
-  height: 50px;
-  justify-content: center;
-  background: linear-gradient(120deg, #d9ecff, #ffe6db, #d9f4ff);
-  color: #24427f;
-}
-.dock i,
-.dock img,
 .console i {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
 }
-.dock i {
-  background: #ffffffbc;
-  border-radius: 11px;
-}
-.dock svg {
-  width: 21px;
-}
 .console svg {
   width: 30px;
 }
 [data-device='car'] .console {
   gap: 42px;
-}
-[data-dark] :is(.desktop, .dock) {
-  background: #212635;
-  color: white;
-}
-[data-dark] .dock i {
-  background: #fff2;
-}
-.ink :is(.desktop, .dock) {
-  background: white;
-  color: black;
-  border: 1px solid;
 }
 @media (max-width: 1240px) and (min-width: 941px), (max-width: 690px) {
   .tools button {
@@ -953,7 +912,7 @@ dialog {
   .actions button {
     width: 28px;
   }
-  #poses button {
+  :is(#poses, #variants) button {
     padding: 6px 9px;
   }
 }
@@ -1036,7 +995,7 @@ dialog {
   .ink
   :is(
     .tools [aria-pressed='true'],
-    #poses [aria-pressed='true'],
+    :is(#poses, #variants) [aria-pressed='true'],
     #related [aria-pressed='true'],
     #choices [aria-current='true']
   ) {
@@ -1062,4 +1021,386 @@ dialog {
 [data-ink] .ink :is(.tools button, #related button, #choices button):hover {
   outline: 1px solid var(--print);
   outline-offset: -2px;
+}
+/* Desktop chrome. The app stays mounted while its window changes size. */
+.desktop,
+.dock {
+  display: none;
+}
+[data-computer] .display {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  width: var(--appWidth);
+  height: calc(var(--appHeight) + 80px);
+  background: url(media/tide.jpg) center/cover;
+}
+[data-dark] [data-computer] .display {
+  background-image: url(media/night.jpg);
+}
+.ink [data-computer] .display {
+  background: var(--paper);
+}
+[data-computer] .appWindow {
+  position: absolute;
+  inset: 0 0 50px;
+}
+[data-computer] #preview {
+  width: 100%;
+  height: calc(100% - 30px);
+}
+[data-computer][data-window='floating'] .appWindow {
+  inset: 64px 96px 114px;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 12px 70px #10234166;
+}
+[data-computer][data-window='minimized'] .appWindow {
+  visibility: hidden;
+}
+[data-computer] .desktop,
+[data-computer] .dock {
+  display: flex;
+  align-items: center;
+  color: #222328;
+}
+[data-computer] .desktop {
+  height: 30px;
+  background: #e7e7ec;
+  padding-left: 8px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.desktop img {
+  width: 19px;
+  height: 19px;
+}
+.desktop span {
+  margin-right: auto;
+}
+.desktop button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.desktop button:last-child {
+  margin-right: 3px;
+}
+.desktop svg {
+  width: 16px;
+  stroke-width: 2;
+}
+[data-window='floating'] #restore svg {
+  transform: rotate(90deg);
+}
+.desktop button:hover,
+#desktopSearch:hover {
+  background: var(--line);
+}
+#dismiss:hover {
+  background: #e84026;
+  color: white;
+}
+[data-computer] .dock {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 50px;
+  justify-content: space-between;
+  padding: 0 9px;
+  background: linear-gradient(110deg, #f5f6f9, #e8ebf6 48%, #f4f5f8);
+  border-top: 1px solid #0000000b;
+  font-size: 12px;
+  font-weight: 500;
+}
+#apps,
+#desktopSearch,
+.tray {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#desktopSearch {
+  height: 100%;
+  gap: 3px;
+}
+#desktopSearch i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: conic-gradient(#666, #9c9c9c, #bfbfbf, #777, #666);
+  mask: radial-gradient(circle, transparent 44%, black 47%);
+}
+.dock b {
+  height: 17px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.19;
+}
+#desktopSearch b {
+  margin-right: 6px;
+}
+#desktopSearch svg,
+.tray svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.1;
+}
+#apps {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 11px;
+}
+#apps button,
+#apps svg,
+#activeApp img {
+  width: 33px;
+  height: 33px;
+}
+#apps svg {
+  stroke: none;
+  fill: initial;
+}
+#apps button {
+  position: relative;
+  filter: drop-shadow(0 1px 1px #0002);
+  transition: transform 0.19s;
+}
+#apps button:hover {
+  transform: translateY(-5px) scale(1.1);
+}
+#activeApp img {
+  background: #fff;
+  border-radius: 9px;
+  padding: 3px;
+}
+#activeApp:after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 15px;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-window='minimized'] #activeApp:after {
+  opacity: 0.4;
+}
+.tray {
+  gap: 8px;
+}
+.tray strong {
+  font-size: 10px;
+  background: #222;
+  color: white;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.tray time {
+  text-align: right;
+  line-height: 1.15;
+}
+.tray i {
+  height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  background: conic-gradient(#ff9fc9, #ffc365, #56bcfc, #8c72fd, #ff9fc9);
+  box-shadow: inset 2px 3px 6px #ffffff80;
+}
+[data-dark] [data-computer] :is(.desktop, .dock) {
+  background: #25262b;
+  color: #f7f7fa;
+}
+[data-dark] [data-computer] .dock {
+  background: linear-gradient(110deg, #252833, #353641 55%, #252833);
+}
+.ink [data-computer] :is(.desktop, .dock) {
+  background: var(--paper);
+  color: var(--print);
+  border: 1px solid;
+}
+.ink [data-computer] .appWindow {
+  outline: 1px solid;
+}
+.ink #apps button:hover {
+  transform: none;
+  outline: 1px solid;
+}
+/* Folded laptop with a foreshortened keyboard, or a continuous 4:3 panel. */
+#studio[data-device='foldpc'] #frame {
+  padding: 0 0 12px;
+}
+[data-device='foldpc'] .screen {
+  border-radius: 43px;
+  padding: 23px;
+  box-shadow:
+    0 0 0 3px #ae9680,
+    0 0 0 6px #312721;
+}
+[data-device='foldpc'] .display {
+  border-radius: 22px;
+}
+[data-device='foldpc'][data-variant='open'] .base {
+  display: none;
+}
+[data-device='foldpc'][data-variant='open'] .display:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 48%, #0001 49.8%, #fff1 50.3%, transparent 52%);
+}
+#studio[data-device='foldpc'][data-variant='half'] #frame {
+  padding: 0 72px 146px;
+}
+[data-device='foldpc'][data-variant='half'] .screen {
+  border-radius: 40px 40px 12px 12px;
+}
+[data-device='foldpc'][data-variant='half'] .base {
+  height: 148px;
+  background: linear-gradient(170deg, #15161d, #4a4545 60%, #222128);
+  border: 6px solid #383337;
+  border-bottom: 13px solid #766452;
+  clip-path: polygon(5% 0, 95% 0, 100% 92%, 99% 100%, 1% 100%, 0 92%);
+  border-radius: 8px 8px 30px 30px;
+}
+[data-device='foldpc'][data-variant='half'] .base:before {
+  content: '';
+  display: block;
+  width: 84%;
+  height: 84px;
+  margin: 6px auto 0;
+  background:
+    repeating-linear-gradient(0deg, #393838 0 3px, transparent 3px 17px),
+    repeating-linear-gradient(90deg, #151519 0 63px, #393838 63px 69px);
+  transform: perspective(380px) rotateX(13deg);
+}
+[data-device='foldpc'][data-variant='half'] .base:after {
+  height: 34px;
+  width: 29%;
+  border: 1px solid #18181c;
+  border-radius: 6px;
+  background: #494644;
+}
+/* MatePad display, 3:2 in landscape and 2:3 in portrait. */
+[data-device='tablet'] #frame {
+  padding: 20px;
+  border-radius: 47px;
+  background: #0d0d0f;
+  box-shadow:
+    0 0 0 4px #ccd9e6,
+    0 0 0 6px #5c6473;
+}
+[data-device='tablet'] #frame:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(#476687, #111 60%, #555);
+}
+[data-device='tablet'][data-variant='portrait'] #frame:after {
+  left: 5px;
+  top: 50%;
+}
+[data-device='tablet'] .screen {
+  border-radius: 28px;
+}
+[data-device='tablet'] .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px;
+  height: 32px;
+  font: 600 15px Arial;
+}
+[data-device='tablet'] .chin {
+  display: grid;
+  place-items: center;
+  height: 20px;
+}
+[data-device='tablet'] .chin:after {
+  content: '';
+  height: 5px;
+  width: 190px;
+  border-radius: 6px;
+  background: currentColor;
+}
+[data-dark] #studio[data-device='tablet']:before {
+  background: url(media/night.jpg) center/cover;
+}
+@media (max-width: 940px) {
+  #studio[data-device='tablet'][data-variant='portrait'] {
+    height: clamp(620px, 92dvh, 920px);
+  }
+  #studio[data-device='tablet'][data-variant='landscape'],
+  #studio[data-device='foldpc'] {
+    height: clamp(510px, 101vw, 920px);
+  }
+  .full #studio[data-device][data-variant] {
+    height: 100dvh;
+  }
+}
+#studio {
+  container-type: inline-size;
+}
+@container (max-width:850px) {
+  .deviceswitch button {
+    padding-inline: 10px;
+  }
+}
+@container (max-width:740px) {
+  .deviceswitch i {
+    display: none;
+  }
+  .deviceswitch button {
+    padding-inline: 10px;
+  }
+}
+@container (max-width:585px) {
+  .deviceswitch button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+@container (max-width:470px) {
+  .tools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .deviceswitch {
+    justify-content: space-evenly;
+    width: 100%;
+    max-width: 430px;
+  }
+  .deviceswitch button {
+    padding-inline: 4px;
+  }
+  .actions {
+    align-self: center;
+  }
+}
+@container (max-width:358px) {
+  .tools {
+    flex-wrap: nowrap;
+  }
+  .deviceswitch {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-radius: 20px;
+  }
+  .deviceswitch button {
+    padding-inline: 2px;
+  }
+  .actions {
+    display: grid;
+  }
 }

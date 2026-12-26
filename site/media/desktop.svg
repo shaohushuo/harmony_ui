@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Local vector drawings for the simulated desktop. -->
+  <defs>
+    <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#4ba9ff"/><stop offset="1" stop-color="#0051ea"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe258"/><stop offset="1" stop-color="#ffc500"/></linearGradient>
+    <linearGradient id="silver" x2=".9" y2="1"><stop stop-color="#fafcff"/><stop offset="1" stop-color="#c0c5cb"/></linearGradient>
+    <linearGradient id="purple" x2=".8" y2="1"><stop stop-color="#ed9dff"/><stop offset="1" stop-color="#8928dc"/></linearGradient>
+    <linearGradient id="red" x2=".2" y2="1"><stop stop-color="#ff7e80"/><stop offset="1" stop-color="#f40a49"/></linearGradient>
+    <radialGradient id="globe" cx=".32" cy=".22" r=".8"><stop stop-color="#09ceff"/><stop offset=".48" stop-color="#1484f5"/><stop offset="1" stop-color="#0246c0"/></radialGradient>
+    <linearGradient id="steel"><stop stop-color="#666"/><stop offset=".3" stop-color="#e4e4e4"/><stop offset=".7" stop-color="#aaa"/><stop offset="1" stop-color="#555"/></linearGradient>
+    <rect id="box" width="48" height="48" rx="12"/>
+    <path id="petal" d="M24 26 Q10 16 24 3 Q38 16 24 26" opacity=".87"/>
+  </defs>
+  <symbol id="launch" viewBox="0 0 48 48">
+    <use href="#box" fill="url(#blue)"/>
+    <g fill="#d3e6ff"><rect x="7" y="7" width="16" height="16" rx="5"/><rect x="25" y="7" width="16" height="16" rx="5"/>
+      <rect x="7" y="25" width="16" height="16" rx="5"/><circle cx="33" cy="33" r="8"/></g>
+  </symbol>
+  <symbol id="windows" viewBox="0 0 48 48">
+    <use href="#box" fill="url(#purple)"/>
+    <rect x="15" y="9" width="26" height="22" rx="4" fill="#ffffff88"/><rect x="6" y="18" width="28" height="21" rx="4" fill="#fff"/>
+  </symbol>
+  <symbol id="files" viewBox="0 0 48 48">
+    <use href="#box" fill="url(#gold)"/>
+    <rect x="7" y="6" width="34" height="24" rx="4" fill="#ffe6b9"/>
+    <rect x="5" y="10" width="38" height="24" rx="4" fill="#fff"/>
+    <path d="M0 19H16L21 24H48V36Q48 48 36 48H12Q0 48 0 36Z" fill="url(#gold)"/>
+  </symbol>
+  <symbol id="browser" viewBox="0 0 48 48">
+    <use href="#box" fill="white"/>
+    <circle cx="24" cy="24" r="21" fill="url(#globe)"/>
+    <g fill="none" stroke="white" opacity=".82"><path d="M19 4Q42 18 22 45M5 33Q15 9 43 12M4 14Q12 35 42 34"/></g>
+    <g fill="white"><circle cx="10" cy="24" r="2.5"/><circle cx="28" cy="13" r="2.5"/><circle cx="28" cy="33" r="2.5"/></g>
+  </symbol>
+  <symbol id="mail" viewBox="0 0 48 48">
+    <use href="#box" fill="url(#blue)"/>
+    <rect x="7" y="10" width="34" height="28" rx="4" fill="#fff"/>
+    <path d="M7 14L24 31 41 14V34Q41 38 37 38H11Q7 38 7 34Z" fill="#c1daff"/>
+    <path d="M7 35L19 23Q24 19 29 23L41 35Q40 38 36 38H11Q8 38 7 35" fill="#ecf5ff"/>
+    <path d="M7 13L21 26Q24 29 27 26L41 13" fill="white"/>
+  </symbol>
+  <symbol id="gallery" viewBox="0 0 48 48">
+    <use href="#box" fill="#fff"/>
+    <use href="#petal" fill="#00a7ee"/>
+    <use href="#petal" fill="#8035dc" transform="rotate(60 24 24)"/>
+    <use href="#petal" fill="#ec1550" transform="rotate(120 24 24)"/>
+    <use href="#petal" fill="#ff8b06" transform="rotate(180 24 24)"/>
+    <use href="#petal" fill="#fdcf03" transform="rotate(240 24 24)"/>
+    <use href="#petal" fill="#00dba8" transform="rotate(300 24 24)"/>
+  </symbol>
+  <symbol id="notes" viewBox="0 0 48 48">
+    <use href="#box" fill="#fff"/>
+    <path d="M0 16V12Q0 0 12 0H36Q48 0 48 12V16" fill="url(#gold)"/>
+    <circle cx="13" cy="30" r="7" fill="url(#gold)"/>
+    <path d="M9 30L12 33 17 27" fill="none" stroke="white" stroke-width="2"/>
+    <path d="M24 26H40M24 34H36" stroke="#dfa311" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="store" viewBox="0 0 48 48">
+    <use href="#box" fill="url(#red)"/>
+    <path d="M12 0C13 18 35 18 36 0" fill="none" stroke="white" stroke-width="4"/>
+    <g font-family="Arial,sans-serif" font-weight="bold" font-size="9" fill="#fff" text-anchor="middle">
+      <text x="24" y="29">App</text><text x="24" y="39">Gallery</text>
+    </g>
+  </symbol>
+  <symbol id="settings" viewBox="0 0 48 48">
+    <use href="#box" fill="url(#silver)"/>
+    <circle cx="24" cy="24" r="21" fill="#1f2226"/>
+    <g fill="none" stroke="url(#silver)">
+      <circle cx="24" cy="24" r="17" stroke-width="6" stroke-dasharray="3 3.68"/>
+      <circle cx="24" cy="24" r="14" stroke-width="3"/>
+      <circle cx="24" cy="24" r="8" stroke-width="2"/>
+      <path d="M24 10V16M12 31L17 28M31 28L36 31" stroke-width="3"/>
+    </g>
+  </symbol>
+  <symbol id="trash" viewBox="0 0 48 48">
+    <use href="#box" fill="#ddd" opacity=".52"/>
+    <path d="M9 10L13 40Q24 46 35 40L39 10Z" fill="url(#steel)"/>
+    <ellipse cx="24" cy="10" rx="15" ry="3" fill="#74777d" stroke="#fff" stroke-width="1.5"/>
+  </symbol>
+</svg>

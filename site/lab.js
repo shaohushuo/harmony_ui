@@ -1,7 +1,33 @@
 const $ = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const param = new URLSearchParams(location.search);
-const devices = { phone: [390, 844], pc: [1280, 800], tv: [1536, 864], car: [1280, 640] };
+const devices = { phone: [390, 844], pc: [1320, 800], tv: [1536, 864], car: [1280, 640] };
+// Overall display sizes include the simulated bars. Only the content area goes to Flutter.
+const displays = {
+  tablet: {
+    name: 'MatePad Pro',
+    key: 'orientation',
+    variants: { landscape: ['横屏', 1200, 800], portrait: ['竖屏', 800, 1200] },
+  },
+  foldpc: {
+    name: 'MateBook Fold',
+    key: 'posture',
+    variants: { open: ['展开 · 18″', 1648, 1236], half: ['半屏 · 13″', 1236, 824] },
+  },
+};
+for (const [id, display] of Object.entries(displays)) {
+  const value = param.get(display.key);
+  display.current =
+    param.get('device') === id && Object.hasOwn(display.variants, value)
+      ? value
+      : Object.keys(display.variants)[0];
+  devices[id] = displaySize(id);
+}
+function displaySize(id) {
+  const display = displays[id];
+  const [, width, height] = display.variants[display.current];
+  return [width, height - (id === 'tablet' ? 52 : 80)];
+}
 // Display pixels in portrait or unfolded orientation. See doc/DEMO-DEPLOYMENT.md.
 // Use one scale per model across all postures, reserving 60 logical px for system bars.
 const foldModels = {
@@ -11,10 +37,13 @@ const foldModels = {
 };
 const model = $('model');
 if (Object.hasOwn(foldModels, param.get('model'))) model.value = param.get('model');
-let posture = Object.hasOwn(foldModels[model.value], param.get('posture'))
-  ? param.get('posture')
-  : 'open';
-function foldParams() {
+let posture =
+  param.get('device') === 'fold' && Object.hasOwn(foldModels[model.value], param.get('posture'))
+    ? param.get('posture')
+    : 'open';
+function displayParams() {
+  const display = displays[device];
+  if (display) return { [display.key]: display.current };
   return device === 'fold' ? { model: model.value, posture } : {};
 }
 function foldSize() {
@@ -52,7 +81,7 @@ function choice(label, callback, active) {
 }
 function save() {
   const url = new URL(location.href);
-  const state = { device, ...foldParams(), theme: theme.value, focus: focusId, tab };
+  const state = { device, ...displayParams(), theme: theme.value, focus: focusId, tab };
   url.search = new URLSearchParams({ item: current, ...state });
   if ($('openCase').dataset.item)
     $('openCase').href =
@@ -72,7 +101,7 @@ function configure() {
       type: 'configure',
       item: scenes[current]?.name || current,
       theme: theme.value,
-      device,
+      device: device === 'foldpc' ? 'pc' : device,
       revision,
     },
     location.origin,
@@ -136,7 +165,36 @@ function fit() {
   frame.style.setProperty('--zoom', scale);
 }
 function resize(id) {
+  const studio = $('studio');
+  const changed = device !== id;
   device = id;
+  const desktop = id === 'pc' || id === 'foldpc';
+  studio.toggleAttribute('data-computer', desktop);
+  const display = displays[id];
+  $('displayOptions').hidden = !display;
+  if (display) {
+    devices[id] = displaySize(id);
+    $('deviceName').textContent = display.name;
+    studio.dataset.variant = display.current;
+    if (changed || !$('variants').childElementCount) {
+      $('variants').replaceChildren(
+        ...Object.entries(display.variants).map(([value, [label]]) => {
+          const b = choice(
+            label,
+            () => {
+              display.current = value;
+              resize(id);
+            },
+            value === display.current,
+          );
+          b.dataset.variant = value;
+          return b;
+        }),
+      );
+    }
+    for (const b of all('#variants button'))
+      b.setAttribute('aria-pressed', String(b.dataset.variant === display.current));
+  } else delete studio.dataset.variant;
   $('foldOptions').hidden = id !== 'fold';
   if (id === 'fold') {
     devices.fold = foldSize();
@@ -150,10 +208,58 @@ function resize(id) {
   $('studio').dataset.device = id;
   iframe.width = w;
   iframe.height = h;
-  $('size').textContent = w + ' × ' + h + ' · 模拟视口';
+  studio.style.setProperty('--appWidth', w + 'px');
+  studio.style.setProperty('--appHeight', h + 'px');
+  setWindow('maximized');
   all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === id)));
   fit();
   configure();
+}
+function setWindow(state) {
+  const studio = $('studio');
+  studio.dataset.window = state;
+  const small = state === 'floating';
+  $('restore').title = small ? '最大化窗口' : '还原窗口';
+  $('restore').setAttribute('aria-label', $('restore').title);
+  $('size').textContent = iframe.clientWidth + ' × ' + iframe.clientHeight + ' · 模拟视口';
+}
+function initDesktop() {
+  const launchers = [
+    ['launch', '全部场景与组件', browse],
+    ['windows', '切换窗口大小', toggleWindow],
+    ['files', '存储空间', 'storage'],
+    ['browser', '岛屿散步', 'discover'],
+    ['mail', '联系人', 'contacts'],
+    ['gallery', '沿岸相册', 'album'],
+    ['notes', '手记', 'journal'],
+    ['store', '组件目录', browse],
+    ['settings', '阅读显示', 'settings'],
+    ['trash', '相册回收操作', 'album'],
+  ];
+  const buttons = launchers.map(([icon, label, action]) => {
+    const b = make('button', '');
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.dataset.app = icon;
+    b.innerHTML = '<svg aria-hidden="true"><use href="media/desktop.svg#' + icon + '"/></svg>';
+    b.onclick = typeof action === 'function' ? action : () => select(action);
+    return b;
+  });
+  $('apps').prepend(...buttons);
+  function toggleWindow() {
+    setWindow($('studio').dataset.window === 'maximized' ? 'floating' : 'maximized');
+  }
+  $('restore').onclick = toggleWindow;
+  $('minimize').onclick = () => setWindow('minimized');
+  $('dismiss').onclick = () => {
+    setWindow('minimized');
+    browse();
+  };
+  $('desktopSearch').onclick = () => {
+    browse();
+    $('query').focus();
+  };
+  $('activeApp').onclick = () => setWindow('maximized');
 }
 function fullscreen() {
   const expanded = document.body.classList.toggle('full');
@@ -249,6 +355,7 @@ function showDocs(id) {
   showTab(tab);
 }
 function select(id, focus) {
+  if ($('studio').dataset.window === 'minimized') setWindow('maximized');
   current = id;
   const scene = scenes[id],
     entry = scene || controls[id];
@@ -304,12 +411,14 @@ async function start() {
   const response = await fetch('catalog.json');
   if (!response.ok) throw Error('目录加载失败');
   ({ controls, scenes } = await response.json());
+  initDesktop();
   $('query').oninput = matches;
   $('browse').onclick = browse;
   $('close').onclick = () => $('catalog').close();
   $('share').onclick = () => copyText($('share'), location.href);
   $('expand').onclick = fullscreen;
   $('reset').onclick = () => {
+    setWindow('maximized');
     revision++;
     configure();
   };

@@ -13,19 +13,37 @@
 
 在体验馆选择场景或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙 PC 查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
 
-手机、鸿蒙 PC、智慧屏和车机分别使用 390 × 844、1280 × 800、1536 × 864、1280 × 640 逻辑视口。折叠屏另提供七种开合状态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
+手机、鸿蒙 PC、智慧屏和车机分别使用 390 × 844、1320 × 800、1536 × 864、1280 × 640 逻辑视口。折叠手机另提供七种开合状态，平板和折叠电脑各提供两种形态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
 
 首页的[沉浸光感示例](https://harmonyui.shaohushuo.com/#light)参考华为[沉浸光感设计规范](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053)。可以拖动光源、切换五档材质和三档光感，也可聚焦卡片后按方向键和空格操作。模糊半径、色彩和按压效果由网页实现，仅作设计示意。设备环境图的制作方式见[美术资源说明](../assets/brand/ARTWORK.md)。
 
-| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold) | [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
-| --- | --- | --- | --- | --- |
-| ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
+| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold) | [平板](https://harmonyui.shaohushuo.com/lab.html?device=tablet) | [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [折叠电脑](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![平板](../site/media/shot-tablet.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![折叠电脑](../site/media/shot-foldpc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
 
 ## 网站主题
 
 首页右上角的外观选择器和体验馆的「外观」共享浏览器偏好。默认跟随系统明暗，手动选择后在本机保存。分享链接可以指定[浅色](https://harmonyui.shaohushuo.com/?theme=light)、[深色](https://harmonyui.shaohushuo.com/?theme=dark)、[墨水屏](https://harmonyui.shaohushuo.com/?theme=ink)或[深色墨水屏](https://harmonyui.shaohushuo.com/?theme=ink_dark)。链接中的主题优先于本机偏好。
 
 构建时从 [OhosColors](../lib/src/theme/ohos_colors.dart) 提取品牌色、文字色、背景和交互色，将 ARGB 转成 CSS 使用的 RGBA，生成 `palette.css`。深色首页使用夜景背景，墨水屏模式隐藏光感交互，移除阴影和模糊，以实线标记边界。独立画廊保留原有应用内主题控制。
+
+## 平板与鸿蒙电脑
+
+平板按 [MatePad Pro 13.2 英寸](https://consumer.huawei.com/sg/tablets/matepad-pro-13-2/specs/) 的屏幕比例展示。折叠电脑按 [MateBook Fold 非凡大师](https://consumer.huawei.com/cn/harmonyos-computer/matebook-fold-ultimate-design/specs/) 的展开和半屏比例展示。下表使用逻辑像素，内容区域已扣除模拟系统栏。切换形态时保留 Flutter 视图和当前示例，分享链接可恢复横竖屏或开合状态。
+
+| 形态 | 屏幕 | Flutter 内容 |
+| --- | --- | --- |
+| [平板横屏](https://harmonyui.shaohushuo.com/lab.html?device=tablet&orientation=landscape) | 1200 × 800 | 1200 × 748 |
+| [平板竖屏](https://harmonyui.shaohushuo.com/lab.html?device=tablet&orientation=portrait) | 800 × 1200 | 800 × 1148 |
+| [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | 1320 × 880 | 1320 × 800 |
+| [折叠电脑展开，18 英寸](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=open) | 1648 × 1236 | 1648 × 1156 |
+| [折叠电脑半屏，13 英寸](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half) | 1236 × 824 | 1236 × 744 |
+
+两种电脑都可以操作标题栏。点还原可缩小窗口，再点一次可最大化。最小化后，点 Dock 中的 harmony_ui 图标返回。关闭窗口会打开示例目录。Dock 左侧可搜索，中间的文件、图库、备忘录和设置等图标可打开相关示例。
+
+![鸿蒙电脑预览中的标题栏和 Dock](screenshots/desktop-preview.jpg)
+
+窗口样式参考华为[应用窗口与 Dock](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-computer/harmonyos-5/imgs/harmony-os-5-compatibility-phones.webp)，[本地图标](../site/media/desktop.svg)按[系统应用图标参考图](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-computer/harmonyos-5/imgs/harmony-os-5-premium-apps2.webp)用 SVG 绘制。应用名与活动图标使用 harmony_ui 标识，快捷方式只操作体验馆。
 
 ## 折叠屏与设备参考
 
@@ -39,7 +57,7 @@
 
 [视口换算](../site/lab.js)将外屏宽统一为 360 个逻辑像素，同机型沿用相同的缩放系数，高度扣除模拟状态栏和手势区的 60 个逻辑像素。这里仅比较布局，未复现系统显示密度、铰链事件或原生折叠窗口管理。折痕只叠加在屏幕上，不拦截手势。
 
-机框用 CSS 绘制，造型参考[华为产品机框](https://developer.huawei.com/consumer/cn/design/resource/#f0093452-6f52-4b90-951d-636016b70008)和[手机产品页](https://consumer.huawei.com/cn/phones/)。窗口栏和任务栏参考[鸿蒙电脑](https://consumer.huawei.com/cn/harmonyos-computer/harmonyos-5/)，窄边框参考[智慧屏 MateTV 2](https://consumer.huawei.com/cn/visions/mate-tv-2/)，中控布局参考[鸿蒙座舱](https://auto.huawei.com/cn/harmonyspace/#cockpit-vision)与[问界 M7](https://aito.auto/model/m7-new/)。系统栏图标为场景装饰。
+机框用 CSS 绘制，造型参考[华为产品机框](https://developer.huawei.com/consumer/cn/design/resource/#f0093452-6f52-4b90-951d-636016b70008)和[手机产品页](https://consumer.huawei.com/cn/phones/)。窗口栏和任务栏参考[鸿蒙电脑](https://consumer.huawei.com/cn/harmonyos-computer/harmonyos-5/)，窄边框参考[智慧屏 MateTV 2](https://consumer.huawei.com/cn/visions/mate-tv-2/)，中控布局参考[鸿蒙座舱](https://auto.huawei.com/cn/harmonyspace/#cockpit-vision)与[问界 M7](https://aito.auto/model/m7-new/)。托盘时间、信号和电量为静态示意。
 
 ## 本地构建
 
@@ -69,7 +87,7 @@ python3 -m http.server 8080 --directory example/build/pages
 node tool/check_pages.cjs http://localhost:8080/
 ```
 
-脚本检查首页布局、光感卡片、折叠状态直达、组件搜索、文档和参数联动，并对 11 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
+脚本检查首页布局、光感卡片、折叠状态直达、组件搜索、文档和参数联动，并对 15 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
 
 ## 部署与验收
 

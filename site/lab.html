@@ -6,7 +6,7 @@
     <title>多设备体验馆 · harmony_ui</title>
     <meta
       name="description"
-      content="在手机、折叠屏、鸿蒙 PC、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
+      content="在手机、折叠屏、平板、鸿蒙 PC、折叠电脑、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
     />
     <link rel="icon" href="logo.svg" />
     <script src="appearance.js"></script>
@@ -34,7 +34,9 @@
           <div class="deviceswitch" role="group" aria-label="设备类型">
             <button data-mode="phone"><i data-icon="phone"></i>手机</button>
             <button data-mode="fold"><i data-icon="fold"></i>折叠屏</button>
+            <button data-mode="tablet"><i data-icon="tablet"></i>平板</button>
             <button data-mode="pc"><i data-icon="pc"></i>鸿蒙 PC</button>
+            <button data-mode="foldpc"><i data-icon="foldpc"></i>折叠电脑</button>
             <button data-mode="tv"><i data-icon="tv"></i>智慧屏</button>
             <button data-mode="car"><i data-icon="car"></i>车机</button>
           </div>
@@ -53,21 +55,75 @@
           </select>
           <div id="poses" role="group" aria-label="开合状态"></div>
         </div>
+        <div id="displayOptions" class="settings" hidden>
+          <span id="deviceName"></span>
+          <div id="variants" role="group" aria-label="屏幕形态"></div>
+        </div>
         <div id="viewport">
           <div id="frame">
             <div class="screen">
               <div class="bar" aria-hidden="true"><span>09:41</span><i></i><span>5G ▰</span></div>
-              <div class="desktop" aria-hidden="true">
-                <img src="logo.svg" alt="" />harmony_ui<span>09:41　　−　 □　 ×</span>
-              </div>
-              <iframe id="preview" title="Flutter 交互预览"></iframe>
-              <div id="loading" role="status">
-                <img src="logo.svg" alt="" /><span>正在启动 Flutter…</span
-                ><button id="retry" hidden>重新加载</button>
-              </div>
-              <div class="dock" aria-hidden="true">
-                <i data-icon="grid"></i><img src="logo.svg" alt="" /><i data-icon="folder"></i
-                ><i data-icon="picture"></i><i data-icon="note"></i>
+              <div class="display">
+                <div class="appWindow">
+                  <div class="desktop">
+                    <img src="logo.svg" alt="" /><span>harmony_ui</span>
+                    <button id="restore" title="还原窗口" aria-label="还原窗口">
+                      <svg viewBox="0 0 24 24"><path d="M3 10h7V3M14 21v-7h7" /></svg>
+                    </button>
+                    <button id="minimize" title="最小化" aria-label="最小化">
+                      <svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>
+                    </button>
+                    <button id="dismiss" title="关闭窗口并选择示例" aria-label="关闭窗口并选择示例">
+                      <svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></svg>
+                    </button>
+                  </div>
+                  <iframe id="preview" title="Flutter 交互预览"></iframe>
+                  <div id="loading" role="status">
+                    <img src="logo.svg" alt="" /><span>正在启动 Flutter…</span
+                    ><button id="retry" hidden>重新加载</button>
+                  </div>
+                </div>
+                <div class="dock">
+                  <button id="desktopSearch" title="搜索场景与组件">
+                    <i></i><b></b
+                    ><svg viewBox="0 0 24 24">
+                      <circle cx="10" cy="10" r="7" />
+                      <path d="m15 15 6 6" /></svg
+                    >搜索
+                  </button>
+                  <div id="apps">
+                    <b></b
+                    ><button id="activeApp" title="打开 harmony_ui" aria-label="打开 harmony_ui">
+                      <img src="logo.svg" alt="" />
+                    </button>
+                  </div>
+                  <div class="tray" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></svg>
+                    <strong>中</strong>
+                    <svg viewBox="0 0 24 24">
+                      <rect x="2" y="5" width="20" height="14" rx="3" />
+                      <path d="M6 10h.1m4 0h.1m4 0h.1m4 0h.1M7 14h10" />
+                    </svg>
+                    <b></b>
+                    <svg viewBox="0 0 24 24">
+                      <path fill="currentColor" d="M2 9h4l5-5v16l-5-5H2Z" />
+                      <path d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+                    </svg>
+                    <svg viewBox="0 0 24 24">
+                      <path d="M2 8q10-9 20 0M5 12q7-7 14 0M8 16q4-4 8 0M12 19h.1" />
+                    </svg>
+                    <svg viewBox="0 0 28 24">
+                      <rect x="1" y="6" width="22" height="12" rx="3" />
+                      <path d="M26 10v4" />
+                      <rect x="4" y="9" width="14" height="6" rx="1" fill="currentColor" />
+                    </svg>
+                    <b></b><time>8:08<br />8月8日</time>
+                    <svg viewBox="0 0 24 24">
+                      <path fill="currentColor" d="M4 17h16l-2-4V9C18 0 6 0 6 9v4Z" />
+                      <path d="M11 20h2" /></svg
+                    ><i></i>
+                  </div>
+                </div>
               </div>
               <div class="chin" aria-hidden="true"></div>
             </div>

@@ -57,9 +57,32 @@ async function check(page, base) {
   // Keep the gallery running. A display change must not reload the Flutter document.
   const frame = page.frames().find((f) => f.parentFrame());
   const initial = await frame.evaluate(() => performance.timeOrigin);
+  await page.click('[data-mode=pc]');
+  assert.equal(await page.locator('#apps button').count(), 11);
+  await page.click('#restore');
+  await frame.waitForFunction(() => innerWidth === 1128 && innerHeight === 672);
+  await page.click('#minimize');
+  assert(await page.locator('#preview').isHidden());
+  await page.click('#activeApp');
+  await frame.waitForFunction(() => innerWidth === 1320 && innerHeight === 800);
+  await page.click('#desktopSearch');
+  assert(await page.locator('#query').evaluate((el) => el === document.activeElement));
+  await page.click('#close');
+  await page.click('[data-app=gallery]');
+  assert.equal(new URL(page.url()).searchParams.get('item'), 'album');
+  await page.click('#dismiss');
+  await page.click('#choices button');
+  assert(await page.locator('#preview').isVisible());
+  const variants = {
+    'tablet-landscape': [1200, 748],
+    'tablet-portrait': [800, 1148],
+    'foldpc-open': [1648, 1156],
+    'foldpc-half': [1236, 744],
+  };
   for (const mode of [
     'phone',
     'pc',
+    ...Object.keys(variants),
     'tv',
     'car',
     'x6-cover',
@@ -71,7 +94,13 @@ async function check(page, base) {
     'xt-open',
   ]) {
     const [model, pose] = mode.split('-');
-    if (pose) {
+    if (variants[mode]) {
+      await page.click('[data-mode=' + model + ']');
+      await page.click('button[data-variant=' + pose + ']');
+      const key = model === 'tablet' ? 'orientation' : 'posture';
+      assert.equal(new URL(page.url()).searchParams.get(key), pose);
+      await frame.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, variants[mode]);
+    } else if (pose) {
       await page.click('[data-mode=fold]');
       await page.selectOption('#model', model);
       await page.click('[data-posture=' + pose + ']');
@@ -79,7 +108,7 @@ async function check(page, base) {
     } else await page.click('[data-mode=' + mode + ']');
     assert.equal(await frame.evaluate(() => performance.timeOrigin), initial);
     for (let i = 0; i < items.length; i++) {
-      // Exercise the actual catalog buttons without scrolling a modal 550 times.
+      // Exercise the actual catalog buttons without scrolling a modal 750 times.
       await page.evaluate((index) => {
         document.getElementById('browse').click();
         document.querySelectorAll('#choices button')[index].click();
@@ -105,6 +134,14 @@ async function check(page, base) {
       ),
       'toolbar overflow at ' + width,
     );
+  }
+  for (const mode of ['tablet-portrait', 'foldpc-half']) {
+    const [device, value] = mode.split('-');
+    await page.click('[data-mode=' + device + ']');
+    await page.click('button[data-variant=' + value + ']');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('button[data-variant=' + value + '][aria-pressed=true]');
+    await page.waitForSelector('#preview[data-rendered]', { timeout: 60000 });
   }
   assert.deepEqual(errors, []);
 }

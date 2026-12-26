@@ -8,7 +8,7 @@
 
 Build Flutter interfaces with the HarmonyOS design language. The library maps 42 controls across six categories to Flutter widgets. It uses Dart and Flutter for rendering, including simulated lighting, and the `qr` package for QR codes. See the [coverage matrix](doc/CONTROL-MATRIX.md) for individual variants.
 
-Compare [phone, foldable, PC, TV and cockpit layouts](https://harmonyui.shaohushuo.com/lab.html?device=fold) with live Flutter previews and linked code. Try the [eight interactive examples](doc/visual/SCENES.md) to browse a coastal trail, select photos or book a ferry. The same reading settings page below adapts to light, dark, e-ink and dark e-ink displays.
+Compare [phone, foldable phone, tablet, PC, foldable PC, TV and cockpit layouts](https://harmonyui.shaohushuo.com/lab.html?device=fold) with live Flutter previews and linked code. Try the [eight interactive examples](doc/visual/SCENES.md) to browse a coastal trail, select photos or book a ferry. The same reading settings page below adapts to light, dark, e-ink and dark e-ink displays.
 
 ![Reading settings in four themes](assets/brand/themes.jpg)
 
