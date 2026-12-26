@@ -54,7 +54,7 @@ function illuminate(el, x, y) {
   }
 }
 for (const el of document.querySelectorAll(
-  '.pill,.float,.deviceswitch button,.actions button,.choose,#lightCard,#levels button,.deviceLinks a',
+  '.pill,.float,.deviceswitch button,.actions button,.choose,#lightCard,#levels button,.deviceLinks span',
 )) {
   el.classList.add('luminous');
   let active;
