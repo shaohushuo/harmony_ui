@@ -70,3 +70,7 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY flutter test
 ```
 
 测试基线：库 745 条、example 183 条（example 要 `cd example` 再跑）。Flutter 版本按 `.fvmrc` 用 `ohos/oh-3.35.7-release`；CI 跑上游 stable 3.47.x，**本地 analyze 干净不代表 CI 绿**——碰 SDK API 时先想「3.35.7 有没有、3.47 弃没弃」。构建 hap 要 `env -u NODE_OPTIONS`。跑测试必须清代理，否则 `WebSocketException`。
+
+## 提交与推送
+
+除非用户另有指示，每轮修改完成并通过相关验证后，自动提交本轮改动并推送当前分支。只暂存本轮涉及的文件或代码块，保留工作区中其他改动。在本仓库的 `main` 上同步推送到 `origin` 和 `atomgit`，核对两个远端的提交。涉及文档站时，跟踪该提交的 GitHub Pages 部署并核验线上改动。
