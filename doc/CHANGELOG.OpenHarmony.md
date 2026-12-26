@@ -1,5 +1,7 @@
 # CHANGELOG
 
+- 项目当前版本与完整记录见 [CHANGELOG.md](../CHANGELOG.md)。
+
 ## Unreleased
 
 > 对应 `pubspec.yaml` 0.6.0 → **0.6.1**（2026-11-08）：墨水屏 / 深色主题整改轮，AtomGit !13–!20。无破坏性变更；`OhosVisualPolicy.statusMotion` 是带默认实现的普通方法，自定义策略子类不受影响。用例 750 → 776。

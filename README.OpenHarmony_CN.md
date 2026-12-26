@@ -15,7 +15,7 @@
 - 仓库（AtomGit）：[oh-flutter/harmony_ui](https://atomgit.com/oh-flutter/harmony_ui)
 - 仓库（GitHub）：[shaohushuo/harmony_ui](https://github.com/shaohushuo/harmony_ui)
 - 配套图标包：[harmony_icons](https://pub.dev/packages/harmony_icons)（HarmonyOS Symbol 字体图标，已发布 pub.dev）。原 `ohos_icons` 已改名为 `harmony_icons`，旧包在 pub.dev 上标记为 discontinued，类名不变（仍是 `OhosIcons`）
-- 更新日志：[CHANGELOG.OpenHarmony.md](./CHANGELOG.OpenHarmony.md)
+- 更新日志：[CHANGELOG.OpenHarmony.md](doc/CHANGELOG.OpenHarmony.md)
 
 ## 下载安装
 
@@ -189,7 +189,7 @@ harmony_ui/
 ├── env.sh                       # DevEco 工具链环境变量
 ├── README.OpenHarmony.md        # 英文文档
 ├── README.OpenHarmony_CN.md     # 中文文档（本文件）
-└── CHANGELOG.OpenHarmony.md     # 更新日志
+└── doc/CHANGELOG.OpenHarmony.md # OpenHarmony 更新日志
 ```
 
 ## 贡献代码

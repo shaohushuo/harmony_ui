@@ -15,7 +15,7 @@ Compare [phone, foldable phone, tablet, PC, foldable PC, TV and cockpit layouts]
 - Repository (AtomGit): [oh-flutter/harmony_ui](https://atomgit.com/oh-flutter/harmony_ui)
 - Repository (GitHub): [shaohushuo/harmony_ui](https://github.com/shaohushuo/harmony_ui)
 - Companion icon package: [harmony_icons](https://pub.dev/packages/harmony_icons) (HarmonyOS Symbol font icons, published on pub.dev). Renamed from `ohos_icons`, which is now marked discontinued — the `OhosIcons` class name is unchanged.
-- Changelog: [CHANGELOG.OpenHarmony.md](./CHANGELOG.OpenHarmony.md)
+- Changelog: [CHANGELOG.OpenHarmony.md](doc/CHANGELOG.OpenHarmony.md)
 
 ## Installation
 
@@ -189,7 +189,7 @@ harmony_ui/
 ├── env.sh                       # DevEco toolchain environment
 ├── README.OpenHarmony.md        # English documentation (this file)
 ├── README.OpenHarmony_CN.md     # Chinese documentation
-└── CHANGELOG.OpenHarmony.md     # changelog
+└── doc/CHANGELOG.OpenHarmony.md # OpenHarmony changelog
 ```
 
 ## Contributing
