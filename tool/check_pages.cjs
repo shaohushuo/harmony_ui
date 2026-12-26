@@ -125,6 +125,16 @@ async function check(page, base) {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert(
+      await page.evaluate(() => {
+        const nav = document.querySelector('nav').getBoundingClientRect();
+        return [...document.querySelectorAll('nav a')].every((link) => {
+          const box = link.getBoundingClientRect();
+          return !box.width || (box.height <= 42 && box.left >= nav.left && box.right <= nav.right);
+        });
+      }),
+      'navigation overflow at ' + width,
+    );
   }
   for (const level of ['ultraThin', 'thin', 'regular', 'thick', 'ultraThick']) {
     await page.click('[data-level=' + level + ']');

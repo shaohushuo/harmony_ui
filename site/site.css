@@ -665,6 +665,7 @@ footer {
   backdrop-filter: none;
 }
 .home nav {
+  white-space: nowrap;
   height: 64px;
   padding: 0 14px 0 24px;
   border-radius: 40px;
@@ -908,9 +909,9 @@ footer {
   #purpose {
     min-height: 0;
   }
-  .home nav {
-    gap: 10px;
-  }
+}
+@media (max-width: 1120px) {
+  .home nav,
   .home .links {
     gap: 12px;
   }
@@ -1100,7 +1101,7 @@ footer {
       #010511;
   }
 }
-@media (max-width: 860px) {
+@media (max-width: 870px) {
   .home .repo {
     display: none;
   }
