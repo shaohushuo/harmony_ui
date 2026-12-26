@@ -1,4 +1,4 @@
-[![harmony_ui · HarmonyOS design for Flutter，岛屿散步与岸边唱片示例](assets/brand/cover.jpg)](https://harmonyui.shaohushuo.com/)
+[![harmony_ui · HarmonyOS design for Flutter，岛屿散步与岸边唱片示例](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/cover.jpg?ref=main)](https://harmonyui.shaohushuo.com/)
 
 [产品首页](https://harmonyui.shaohushuo.com/) · **[在线体验](https://harmonyui.shaohushuo.com/lab.html)** · [指南](doc/GUIDE.md) · [API](doc/ai/API-INDEX.md) · [pub.dev](https://pub.dev/packages/harmony_ui) · [English](README.OpenHarmony.md)
 
@@ -16,7 +16,7 @@
 
 在「阅读显示」里点右上角切换主题，长按可选深色墨水屏。留意下图中卡片的边界和开关的选中态。
 
-[![阅读显示从左至右依次为浅色、深色、墨水屏、深色墨水屏](assets/brand/themes.jpg)](doc/screenshots/README.md)
+[![阅读显示从左至右依次为浅色、深色、墨水屏、深色墨水屏](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/themes.jpg?ref=main)](https://atomgit.com/oh-flutter/harmony_ui/blob/main/doc/screenshots/README.md)
 
 [布局与动效](https://harmonyui.shaohushuo.com/lab.html?item=gallery-layout) · [UI Design Kit](https://harmonyui.shaohushuo.com/lab.html?item=gallery-kit) · [图标库](https://harmonyui.shaohushuo.com/lab.html?item=gallery-icons) · [全部场景](doc/visual/SCENES.md) · [主题截图](doc/screenshots/README.md) · [案例 · bige-editor](doc/GUIDE.md#应用案例)
 
@@ -28,7 +28,7 @@
 - **让反馈跟着手指。** 在「官方案例」里滑动探索页，搜索框随滚动收起。按住分类按钮，观察高光如何跟随触点。[查看交互对照](doc/visual/OFFICIAL.md)
 - **让内容适应窗口。** 在「手机与电脑」预览中，窄窗先显示资料列表，宽窗能把分类、列表和详情并排展开。[查看布局说明](doc/GUIDE.md#手机与电脑)
 
-[![项目资料在手机单栏与电脑三栏下的布局](assets/brand/workspace.jpg)](example/README.md#手机与电脑)
+[![项目资料在手机单栏与电脑三栏下的布局](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/workspace.jpg?ref=main)](https://atomgit.com/oh-flutter/harmony_ui/blob/main/example/README.md#手机与电脑)
 
 ## 快速开始
 

@@ -1,4 +1,4 @@
-[![harmony_ui gallery](assets/brand/cover.jpg)](https://harmonyui.shaohushuo.com/)
+[![harmony_ui gallery](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/cover.jpg?ref=main)](https://harmonyui.shaohushuo.com/)
 
 # harmony_ui for OpenHarmony
 
@@ -10,7 +10,7 @@ Build Flutter interfaces with the HarmonyOS design language. The library maps 42
 
 Compare [phone, foldable phone, tablet, PC, foldable PC, TV and cockpit layouts](https://harmonyui.shaohushuo.com/lab.html?device=fold) with live Flutter previews and linked code. Try the [eight interactive examples](doc/visual/SCENES.md) to browse a coastal trail, select photos or book a ferry. The same reading settings page below adapts to light, dark, e-ink and dark e-ink displays.
 
-![Reading settings in four themes](assets/brand/themes.jpg)
+![Reading settings in four themes](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/themes.jpg?ref=main)
 
 - Repository (AtomGit): [oh-flutter/harmony_ui](https://atomgit.com/oh-flutter/harmony_ui)
 - Repository (GitHub): [shaohushuo/harmony_ui](https://github.com/shaohushuo/harmony_ui)

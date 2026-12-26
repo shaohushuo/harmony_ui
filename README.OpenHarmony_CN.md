@@ -1,4 +1,4 @@
-[![harmony_ui 组件画廊](assets/brand/cover.jpg)](https://harmonyui.shaohushuo.com/)
+[![harmony_ui 组件画廊](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/cover.jpg?ref=main)](https://harmonyui.shaohushuo.com/)
 
 # harmony_ui · OpenHarmony 接入指南
 
@@ -10,7 +10,7 @@
 
 在[折叠屏体验馆](https://harmonyui.shaohushuo.com/lab.html?device=fold)切换内外屏，观察同一组控件如何重新布局。在[场景演示](doc/visual/SCENES.md)中浏览路线、选照片或预订船票。下图是同一页阅读设置在浅色、深色、墨水屏和深色墨水屏下的表现。
 
-![四种外观对照](assets/brand/themes.jpg)
+![四种外观对照](https://api.atomgit.com/api/v5/repos/oh-flutter/harmony_ui/raw/assets/brand/themes.jpg?ref=main)
 
 - 仓库（AtomGit）：[oh-flutter/harmony_ui](https://atomgit.com/oh-flutter/harmony_ui)
 - 仓库（GitHub）：[shaohushuo/harmony_ui](https://github.com/shaohushuo/harmony_ui)
