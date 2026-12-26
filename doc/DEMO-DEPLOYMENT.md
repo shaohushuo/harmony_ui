@@ -21,6 +21,14 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![平板](../site/media/shot-tablet.jpg) | ![鸿蒙电脑](../site/media/shot-pc.jpg) | ![折叠电脑](../site/media/shot-foldpc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
 
+## 在设备内选择演示
+
+点「场景与组件」或在示例首页点返回，即可在设备屏幕内打开「选择演示」。手机上从底部展开，电脑上随应用窗口缩放。搜索场景名、组件名或 API 后选中一项，右侧文档和代码会同步切换。点关闭按钮或菜单外的暗色区域可回到当前示例。沉浸预览中按一次 Esc 关闭菜单，再按一次退出沉浸预览。
+
+| [手机底部菜单](https://harmonyui.shaohushuo.com/lab.html?device=phone&browse=scenes) | [折叠电脑下屏菜单](https://harmonyui.shaohushuo.com/lab.html?device=foldpc) |
+| --- | --- |
+| ![选择演示在手机屏幕底部展开，右侧示例代码保持可见](screenshots/catalog-phone.jpg) | ![下屏显示可搜索的组件列表，上屏继续展示岛屿散步](screenshots/catalog-foldpc.jpg) |
+
 ## 网站主题
 
 首页右上角的外观选择器和体验馆的「外观」共享浏览器偏好。默认跟随系统明暗，手动选择后在本机保存。分享链接可以指定[浅色](https://harmonyui.shaohushuo.com/?theme=light)、[深色](https://harmonyui.shaohushuo.com/?theme=dark)、[墨水屏](https://harmonyui.shaohushuo.com/?theme=ink)或[深色墨水屏](https://harmonyui.shaohushuo.com/?theme=ink_dark)。链接中的主题优先于本机偏好。
@@ -33,7 +41,7 @@
 
 ![折叠电脑上屏运行岛屿散步，下屏显示八个场景和 Dock，右侧显示组件代码](screenshots/computer-switch.jpg)
 
-体验馆参考华为[折叠电脑设计指南](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/foldable-pc-0000002322600098)的上下分区布局。上屏运行 Flutter 示例，原本放键盘的位置是可操作的下屏。点选下屏的「沿岸相册」，上屏会打开相册，右侧同步显示对应代码。点「全部组件」可打开目录。Dock 始终位于下屏底部。
+体验馆参考华为[折叠电脑设计指南](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/foldable-pc-0000002322600098)的上下分区布局。上屏运行 Flutter 示例，原本放键盘的位置是可操作的下屏。点选下屏的「沿岸相册」，上屏会打开相册，右侧同步显示对应代码。点「全部组件」可在下屏打开目录，组件排在场景前面。Dock 始终位于下屏底部。
 
 折叠态将指南建议的 46 至 64 vp 中轴避让范围按上限模拟，上下各预留 32 个逻辑像素。竖展态和横展态使用一整块连续视口。切换到便携态，实体键盘覆盖下屏，Dock 移回上屏。下屏场景切换和机身透视由网页实现，不模拟系统级多窗口或真实铰链事件。
 
@@ -97,7 +105,7 @@ python3 -m http.server 8080 --directory example/build/pages
 node tool/check_pages.cjs http://localhost:8080/
 ```
 
-脚本检查首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、中轴避让、下屏场景切换、组件搜索、文档和参数联动，并对 17 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
+脚本检查首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、中轴避让、下屏场景切换、菜单边界与滚动、组件搜索、文档和参数联动，并对 17 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
 
 ## 部署与验收
 

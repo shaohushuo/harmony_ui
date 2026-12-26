@@ -2,6 +2,31 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 
+// Check the rendered bounds, not just the DOM parent. showModal() escapes transforms.
+async function checkCatalog(page, target = '#preview') {
+  await page.waitForSelector('#catalog[open]');
+  const state = await page.evaluate(async (target) => {
+    const dialog = document.querySelector('#catalog');
+    await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const within = (box, parent) =>
+      box.left >= parent.left - 1 &&
+      box.top >= parent.top - 1 &&
+      box.right <= parent.right + 1 &&
+      box.bottom <= parent.bottom + 1;
+    const panel = rect('#picker'),
+      choices = document.querySelector('#choices');
+    return {
+      scoped:
+        within(panel, rect(target)) && within(rect('#catalog'), panel) && !dialog.matches(':modal'),
+      fits: dialog.scrollHeight <= dialog.clientHeight && choices.scrollWidth <= choices.clientWidth,
+      list: choices.clientHeight > 0 && choices.scrollHeight > choices.clientHeight,
+      aboveDock: target !== '.lowerScreen' || panel.bottom <= rect('.dock').top + 1,
+    };
+  }, target);
+  assert.deepEqual(state, { scoped: true, fits: true, list: true, aboveDock: true }, page.url());
+}
+
 async function checkDock(page) {
   const layout = await page.evaluate(() => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
@@ -135,6 +160,10 @@ async function check(page, base) {
   assert.equal(await page.locator('#apps button').count(), 11);
   await page.click('#restore');
   await frame.waitForFunction(() => innerWidth === 1128 && innerHeight === 672);
+  await page.click('#browse');
+  await checkCatalog(page);
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#catalog').isHidden());
   await page.click('#minimize');
   assert(await page.locator('#preview').isHidden());
   await page.click('#activeApp');
@@ -145,6 +174,7 @@ async function check(page, base) {
   await page.click('[data-app=gallery]');
   assert.equal(new URL(page.url()).searchParams.get('item'), 'album');
   await page.click('#dismiss');
+  await checkCatalog(page, '.display');
   await page.click('#choices button');
   assert(await page.locator('#preview').isVisible());
   const variants = {
@@ -182,7 +212,21 @@ async function check(page, base) {
         assert.equal(await page.getAttribute('[data-scene=album]', 'aria-pressed'), 'true');
         assert.match(await page.innerText('#filename'), /album/);
         await page.click('#panelBrowse');
-        await page.click('#close');
+        await checkCatalog(page, '.lowerScreen');
+        assert.notEqual(await page.locator('#choices h3').first().innerText(), '应用场景');
+        const last = page.locator('#choices button').last();
+        await last.focus();
+        assert(
+          await last.evaluate((button) => {
+            const list = document.getElementById('choices').getBoundingClientRect();
+            const box = button.getBoundingClientRect();
+            return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+          }),
+        );
+        await page.fill('#query', 'OhosButton');
+        await page.click('#choices button');
+        assert.equal(new URL(page.url()).searchParams.get('item'), 'button');
+        assert(await page.locator('#catalog').isHidden());
         await page.click('#minimize');
         await page.click('#activeApp');
         assert(await page.locator('#preview').isVisible());
@@ -199,6 +243,9 @@ async function check(page, base) {
     } else await switchDevice(page, mode);
     assert.equal(await page.locator('#scenePanel').isVisible(), mode === 'foldpc-half');
     if (model === 'pc' || model === 'foldpc') await checkDock(page);
+    await page.click('#browse');
+    await checkCatalog(page);
+    await page.click('#close');
     assert.equal(await frame.evaluate(() => performance.timeOrigin), initial);
     for (let i = 0; i < items.length; i++) {
       // Exercise the actual catalog buttons without scrolling a modal for each case.
@@ -241,6 +288,14 @@ async function check(page, base) {
       'toolbar overflow at ' + width,
     );
   }
+  await page.click('#expand');
+  await frame.evaluate(() => window.notifyPreview('browse', ''));
+  await checkCatalog(page);
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#catalog').isHidden());
+  assert.equal(await page.getAttribute('#expand', 'aria-pressed'), 'true');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getAttribute('#expand', 'aria-pressed'), 'false');
   for (const mode of ['tablet-portrait', 'foldpc-half']) {
     const [device, value] = mode.split('-');
     await switchDevice(page, device);

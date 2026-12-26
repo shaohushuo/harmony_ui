@@ -558,63 +558,151 @@ pre code {
   display: block;
   margin: 15px 0;
 }
-dialog {
-  margin: auto;
-  border: none;
-  border-radius: 26px;
-  box-shadow: 0 32px 140px #0003;
-  padding: 26px;
-  width: min(720px, 94%);
-  max-height: 87dvh;
-  color: inherit;
+/* The scrim and the scrollable sheet belong to one simulated display. */
+.appWindow {
+  position: relative;
 }
-dialog::backdrop {
-  background: #11224066;
-  backdrop-filter: blur(7px);
+#picker {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #07172e54;
+  backdrop-filter: blur(5px);
+  color: var(--ink);
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+[data-computer] .appWindow > #picker {
+  top: 30px;
+}
+.display > #picker {
+  bottom: 50px;
+}
+[data-variant='half'] .display > #picker {
+  bottom: 32px;
+}
+.lowerScreen > #picker {
+  inset: 32px 0 50px;
+}
+dialog {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  border: none;
+  border-radius: 1.5em;
+  box-shadow: 0 1em 3em #0002;
+  padding: 1.2em;
+  font-size: min(5.4cqw, 6.2cqh, clamp(16px, 15px / var(--zoom), 52px));
+  width: min(40em, 94cqw);
+  height: min(37em, 92cqh);
+  max-width: none;
+  max-height: none;
+  color: inherit;
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.lowerScreen dialog {
+  font-size: 5.6cqh;
 }
 .dialogTop h2 {
-  font-size: 22px;
+  font-size: 1.3em;
 }
 .dialogTop button {
-  font-size: 26px;
-  width: 38px;
-  line-height: 38px;
+  font-size: 1.45em;
+  width: 1.6em;
+  line-height: 1.6;
   border-radius: 50%;
   background: var(--hover);
 }
-input {
+#query {
   width: 100%;
   border: 0;
-  border-radius: 15px;
-  padding: 12px 15px;
-  margin: 16px 0;
+  border-radius: 2em;
+  padding: 0.55em 1em;
+  margin: 0.75em 0 0.3em;
   background: var(--hover);
 }
 #choices {
-  max-height: 55dvh;
+  flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 0.25em 0.4em;
 }
 #choices h3 {
-  font-size: 14px;
-  margin: 10px 0;
+  font-size: 0.9em;
+  margin: 0.85em 0 0.5em;
   color: var(--muted);
 }
 #choices section {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fill, minmax(min(7.5em, 100%), 1fr));
+  gap: 0.45em;
 }
 #choices button {
-  font-size: 14px;
   text-align: left;
-  padding: 11px 9px;
+  padding: 0.64em 0.75em;
   background: var(--hover);
-  border-radius: 10px;
+  border-radius: 0.85em;
 }
 #choices button:hover,
 #choices [aria-current='true'] {
   color: var(--blue);
   background: var(--tint);
+}
+/* Keep the list tall enough in a landscape window or a foreshortened lower display. */
+@container (min-aspect-ratio: 4/3) {
+  dialog[open] {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 0.8em;
+    padding: 0.9em;
+  }
+  .dialogTop {
+    display: contents;
+  }
+  .dialogTop h2 {
+    align-self: center;
+  }
+  .dialogTop button {
+    grid-column: 3;
+  }
+  #query {
+    grid-area: 1 / 2;
+    margin: 0;
+    min-width: 0;
+  }
+  #choices {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 560px) and (orientation: portrait) {
+  dialog {
+    align-self: end;
+    border-radius: 1.6em 1.6em 0 0;
+    padding: 1em;
+    width: 100cqw;
+    height: 85cqh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.ink) dialog[open] {
+    animation: revealChoices 190ms ease-out;
+  }
+}
+@keyframes revealChoices {
+  from {
+    opacity: 0;
+    transform: translateY(3cqh);
+  }
 }
 @media (max-width: 1080px) {
   #studio {
@@ -718,12 +806,6 @@ input {
   }
   #viewport {
     margin: 12px 0;
-  }
-  #choices section {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  dialog {
-    padding: 18px;
   }
   .tabs {
     gap: 16px;

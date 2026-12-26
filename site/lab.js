@@ -141,7 +141,7 @@ window.addEventListener('message', (event) => {
       browse();
       break;
     case 'escape':
-      if (document.body.classList.contains('full')) fullscreen();
+      escapePreview();
       break;
     case 'theme':
       if ([...theme.options].some((o) => o.value === data.value)) {
@@ -235,6 +235,7 @@ function resize(id) {
   configure();
 }
 function setWindow(state) {
+  closeCatalog();
   const studio = $('studio');
   studio.dataset.window = state;
   const small = state === 'floating';
@@ -285,9 +286,9 @@ function initDesktop() {
     setWindow('minimized');
     browse();
   };
-  $('desktopSearch').onclick = () => {
-    browse();
-    $('query').focus();
+  $('desktopSearch').onclick = (event) => {
+    browse(event);
+    $('query').focus({ preventScroll: true });
   };
   $('activeApp').onclick = () => setWindow('maximized');
 }
@@ -404,14 +405,17 @@ function select(id, focus) {
   $('hint').textContent = entry.hint + (scene ? '。点选下方组件，查看对应代码。' : '');
   showDocs(scene ? (scene.controls.includes(focus) ? focus : scene.focus) : id);
   $('docs').scrollTo(0, 0);
-  $('catalog').close();
+  closeCatalog();
   configure();
   if (matchMedia('(max-width:940px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function matches() {
   const filter = $('query').value.trim().toLowerCase();
   const groups = new Map();
-  for (const [id, item] of Object.entries({ ...scenes, ...controls })) {
+  const items = $('catalog').hasAttribute('data-components-first')
+    ? { ...controls, ...scenes }
+    : { ...scenes, ...controls };
+  for (const [id, item] of Object.entries(items)) {
     if (![id, item.name, item.symbol, item.group].join(' ').toLowerCase().includes(filter)) continue;
     const name = item.group || '应用场景';
     if (!groups.has(name)) groups.set(name, []);
@@ -434,10 +438,36 @@ function matches() {
   if (!groups.size) container.append(make('p', '没有匹配的示例，请换个关键词。'));
   container.scrollTop = 0;
 }
-function browse() {
+// A modeless dialog stays in the device's coordinate space, including its perspective.
+function browse(event) {
+  closeCatalog();
+  const studio = $('studio');
+  const trigger = event?.currentTarget;
+  const fromLower = studio.dataset.variant === 'half' && trigger?.closest('.lowerScreen');
+  const minimized = studio.dataset.window === 'minimized';
+  const host = fromLower ? '.lowerScreen' : minimized ? '.display' : '.appWindow';
+  studio.querySelector(host).append($('picker'));
+  $('catalog').toggleAttribute(
+    'data-components-first',
+    trigger === $('panelBrowse') || trigger?.dataset.app === 'store',
+  );
   $('query').value = '';
   matches();
-  $('catalog').showModal();
+  iframe.inert = !fromLower;
+  $('scenePanel').inert = Boolean(fromLower);
+  $('picker').hidden = false;
+  $('catalog').show();
+}
+function closeCatalog() {
+  if (!$('catalog').open) return;
+  iframe.inert = false;
+  $('scenePanel').inert = false;
+  $('catalog').close();
+  $('picker').hidden = true;
+}
+function escapePreview() {
+  if ($('catalog').open) closeCatalog();
+  else if (document.body.classList.contains('full')) fullscreen();
 }
 async function start() {
   const response = await fetch('catalog.json');
@@ -446,7 +476,10 @@ async function start() {
   initDesktop();
   $('query').oninput = matches;
   $('browse').onclick = browse;
-  $('close').onclick = () => $('catalog').close();
+  $('close').onclick = closeCatalog;
+  $('picker').onclick = (event) => {
+    if (event.target === $('picker')) closeCatalog();
+  };
   $('share').onclick = () => copyText($('share'), location.href);
   $('expand').onclick = fullscreen;
   $('reset').onclick = () => {
@@ -487,8 +520,10 @@ async function start() {
     button.onclick = () => resize(button.dataset.computerType);
   }
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('catalog').open && document.body.classList.contains('full'))
-      fullscreen();
+    if (e.key === 'Escape' && ($('catalog').open || document.body.classList.contains('full'))) {
+      e.preventDefault();
+      escapePreview();
+    }
   });
   new ResizeObserver(fit).observe($('viewport'));
   if (['api', 'about'].includes(param.get('tab'))) tab = param.get('tab');
