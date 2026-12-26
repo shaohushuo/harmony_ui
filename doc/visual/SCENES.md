@@ -19,7 +19,7 @@
 | [海湾船票](../../example/lib/scenes/booking_scene.dart) | 在同一行切换或搜索航线，打开三列日期滚轮，编辑人数、调整评分并核对确认弹窗。 | [下拉按钮 图 03](index.html#select) · [数字加减 图 03](index.html#counter) · [评分条 图 02](index.html#rating) · [选择器 图 03](index.html#picker) |
 | [离线资料](../../example/lib/scenes/storage_scene.dart) | 逐个缓存区域，观察圆环构成、存储数字和确定进度的过渡。 | [数据可视化 图 03](index.html#datapanel) · [进度条 图 01](index.html#progress) |
 
-主控件按场景归属只列一次，例如半模态面板在路线、相册和调色中都可体验。版面参考图号，实际字体、系统栏和主题随运行环境。预览取 360 × 780vp 的 Flutter Widget 测试截图。
+主控件按场景归属只列一次，例如半模态面板在路线、相册和调色中都可体验。版面参考图号，实际字体、系统栏和主题随运行环境。上方拼图使用 390 × 844 逻辑像素的 Flutter Widget 截图，见[复拍方法](../screenshots/README.md)。逐项对照保留原来的 360 × 780 视口。
 
 ## 素材
 
