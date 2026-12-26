@@ -235,6 +235,179 @@ Future<void> _operate(
 ) async {
   final subject = _subject(slug);
   switch (slug) {
+    case 'bottomtab':
+      await tester.tap(find.byIcon(Icons.account_circle).at(2));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<OhosNavigationBar>(subject)
+            .map((bar) => bar.currentIndex),
+        [2, 2],
+      );
+    case 'chipsgroup':
+      await tester.tap(find.text('Recommended'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosChipGroup>(subject).selectedIndexes, {1});
+    case 'swiper':
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosPageIndicator>(subject).currentIndex, 2);
+    case 'subheader':
+      await tester.tap(find.text('More').first);
+      await tester.pumpAndSettle();
+      expect(find.text('App 1'), findsOneWidget);
+    case 'toolbar':
+      await tester.tap(find.text('Action').first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosToolbar>(subject).activeIndex, 0);
+    case 'alphabetindexer':
+      await tester.tapAt(tester.getCenter(subject));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<OhosAlphabetIndexer>(subject).selectedIndex,
+        greaterThan(0),
+      );
+    case 'scrollbar':
+      await tester.drag(subject, const Offset(0, -160));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<OhosScrollbar>(subject).controller.offset,
+        greaterThan(0),
+      );
+    case 'divider':
+      await tester.tap(find.text('Single list').first);
+      await tester.pump();
+      expect(find.byType(OhosToast), findsOneWidget);
+      expect(subject, findsAtLeastNWidgets(1));
+    case 'blank':
+      await tester.tap(find.text('more'));
+      await tester.pump();
+      expect(find.text('less'), findsOneWidget);
+    case 'badge':
+      expect(tester.widget<OhosBadge>(subject.at(1)).count, 123);
+      await tester.tap(subject.at(1));
+      await tester.pump();
+      expect(tester.widget<OhosBadge>(subject.at(1)).count, 0);
+    case 'text':
+      await tester.tap(subject.at(1));
+      await tester.pump();
+      expect(
+        tester.widget<OhosText>(subject.at(1)).level,
+        OhosTextLevel.bodyLarge,
+      );
+    case 'textclock':
+      expect(tester.widget<OhosTextClock>(subject).clockSource, isNotNull);
+      await tester.tap(subject);
+      await tester.pump();
+      expect(tester.widget<OhosTextClock>(subject).clockSource, isNull);
+    case 'datapanel':
+      await tester.tap(subject);
+      await tester.pumpAndSettle();
+      expect(find.text('50%'), findsOneWidget);
+    case 'progress':
+      await tester.tap(subject);
+      await tester.pump();
+      expect(tester.widget<OhosProgressIndicator>(subject).value, 1);
+    case 'button':
+      await tester.tap(find.byType(OhosRadio).last);
+      await tester.pumpAndSettle();
+      final hold = await tester.startGesture(tester.getCenter(subject));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('Dark · Saved'), findsNothing);
+      await hold.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Dark · Saved'), findsOneWidget);
+    case 'togglebutton':
+      await tester.tap(subject.at(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Sarah Wilson'), findsNothing);
+      expect(find.text('David Davis'), findsOneWidget);
+    case 'chips':
+      await tester.tap(subject.at(1));
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosChip>(subject.at(1)).selected, isTrue);
+    case 'select':
+      await tester.tap(subject);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Company').last);
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosSelect<int>>(subject).value, 2);
+    case 'counter':
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosCounter>(subject).value, 1000);
+    case 'rating':
+      await tester.tapAt(
+        tester.getRect(subject).centerRight - const Offset(4, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosRatingBar>(subject).value, 5);
+    case 'segmentbutton':
+      await tester.tap(find.text('004').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<OhosSegmentedButton<int>>(subject.at(1)).selected,
+        3,
+      );
+      await tester.tap(find.text('004').last);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<OhosSegmentedButton<int>>(subject.last).selectedValues,
+        {0, 1, 3},
+      );
+    case 'checkbox':
+      await tester.tap(subject.first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosCheckbox>(subject.first).value, isFalse);
+      expect(tester.widget<OhosCheckbox>(subject.at(1)).onChanged, isNull);
+    case 'toggleswitch':
+      await tester.drag(subject.first, const Offset(-32, 0));
+      await tester.pumpAndSettle();
+      expect(tester.widget<OhosSwitch>(subject.first).value, isFalse);
+      expect(tester.widget<OhosSwitch>(subject.at(1)).onChanged, isNull);
+    case 'textselection':
+      final selected = tester
+          .widget<EditableText>(find.byType(EditableText))
+          .controller
+          .selection;
+      expect(selected.isCollapsed, isFalse);
+      expect(subject, findsOneWidget);
+    case 'color':
+      await tester.tapAt(
+        tester.getRect(subject).bottomCenter + const Offset(-34, 26),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<OhosColorPicker>(subject).selectedColor,
+        const Color(0xfffdb822),
+      );
+    case 'popup':
+      await tester.tapAt(const Offset(12, 450));
+      await tester.pumpAndSettle();
+      expect(subject, findsNothing);
+      for (int i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(Icons.more_horiz));
+        await tester.pump();
+        expect(subject, findsOneWidget);
+      }
+      await tester.pump(const Duration(seconds: 3));
+      expect(subject, findsNothing);
+    case 'bindsheet':
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      expect(subject, findsNothing);
+    case 'toast':
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(subject, findsNothing);
+      await tester.tap(find.text('Update'));
+      await tester.pump();
+      expect(subject, findsOneWidget);
+    case 'component_snackbar':
+      await tester.tap(subject);
+      await tester.pumpAndSettle();
+      expect(find.text('✓'), findsOneWidget);
     case 'radio':
       await tester.tap(subject.at(3));
       await tester.pumpAndSettle();
@@ -341,5 +514,7 @@ Future<void> _operate(
       await tester.enterText(find.byType(TextField).first, 'Alan');
       await tester.pump();
       expect(find.text('Alan'), findsOneWidget);
+    default:
+      throw StateError('No interaction check for $slug');
   }
 }

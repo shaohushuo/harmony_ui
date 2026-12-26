@@ -18,6 +18,10 @@
 | --- | --- | --- |
 | `45de516` | 材质渐隐只作用于背景，内缘沿圆角闭合。参照底部页签图 19、21、22 按项数限宽并留出左右边距。按压跟踪首指、保留退场落点，取消和快速点击分别复位 | [材质与按压测试](../../test/light_motion_test.dart) · [华为沉浸光感指南](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/arkts-immersive-light-sense-component-adaptation/) · [典型场景](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/arkts-immersive-light-sample) |
 | `fc29a1d` | 校准滚动标题、变换坐标下的点光源、开关和侧滑取消、分段改选、列表选中轮廓。减少动态效果时缩短装饰动画，保留进度状态 | [交互测试](../../test/interaction_motion_test.dart) · [点光源测试](../../test/point_light_test.dart) · [分段按钮 ETS](../reference/source/segmentbutton.ets) |
+| `63550f6` | 复现探索页搜索收起、游戏页分类吸顶和横向滚动，逐项光感使用同一套分类组件 | [实拍和参考来源](OFFICIAL.md) · [交互测试](../../example/test/official_gallery_test.dart) |
+| `b238634` | 独立目录按图号挂接 42 项页面，增加官方代表图与实际页面对照，校正宽按钮内容居中 | [逐项对照](index.html?mode=case) · [场景清单](CHECKLIST.md) |
+| `0941e65` | 补齐核心操作栏的模拟录音、波形、标记和图案锁的二次确认 | [操作中截图](OFFICIAL.md#同一张图里的第二个状态) |
+| 交互补测 | 42 项逐一操作并检查结果。气泡示例在点击空白、离开页面或重新展示时移除旧提示 | [控件交互测试](../../example/test/official_cases_test.dart) |
 
 ## 首轮实施记录
 
@@ -90,7 +94,7 @@ python3 tool/visual_review.py --check
 
 ### 复现本机基线
 
-本次库测试在 .fvmrc 的 OHOS SDK 运行，996 项通过。example 使用 Flutter 3.47.5，503 项通过，默认跳过的截图用例另行采集 42 个状态。库 lib/test 与 example 分开分析通过，根目录混合依赖分析会额外报告 icons_page.dart 的 3 条 RegExp 弃用提示。GitHub 最新 stable 对 material.dart 的弃用另见 [CI 日志](https://github.com/shaohushuo/harmony_ui/actions/runs/51880586449)，本轮未迁移框架依赖。
+本次库测试在 .fvmrc 的 OHOS SDK 运行，996 项通过。example 使用 Flutter 3.47.5，503 项通过，默认跳过的截图用例另行采集 42 个状态。库 lib/test 与 example 分开分析通过，根目录混合依赖分析会额外报告 icons_page.dart 的 3 条 RegExp 弃用提示。GitHub stable 在 `0941e65` 报告 144 条 material.dart 弃用提示，详见 [CI 日志](https://github.com/shaohushuo/harmony_ui/actions/runs/51885079827)，本轮未迁移框架依赖。
 
 默认测试不写图。下列命令在同一 SDK、字体和渲染环境中执行 168 张 PNG 字节比较。将测试路径替换为 test/light_motion_test.dart，并将两个 VISUAL_OUT、VISUAL_CHECK 参数替换为 `--dart-define=MOTION_OUT=/tmp/harmony-motion`，可采集当前版本 24 张交互帧。
 

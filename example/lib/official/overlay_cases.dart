@@ -12,7 +12,17 @@ class OverlayExample extends StatefulWidget {
 
 class _OverlayExampleState extends State<OverlayExample> {
   final anchor = GlobalKey();
+  // The signal only owns the transient text bubble for this case.
+  final dismissPopup = ValueNotifier<int>(0);
   String result = '';
+
+  @override
+  void dispose() {
+    dismissPopup.value++;
+    dismissPopup.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -112,7 +122,9 @@ class _OverlayExampleState extends State<OverlayExample> {
           setState(() => result = 'Menu Item ${value + 1}');
         }
       case 'popup':
+        dismissPopup.value++;
         showOhosPopup(
+          dismissSignal: dismissPopup,
           context: context,
           targetKey: anchor,
           content: 'AAAAAAAAAAAAA',
@@ -168,42 +180,51 @@ class _OverlayExampleState extends State<OverlayExample> {
       );
     }
     if (widget.kind == 'popup') {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/official/penida.jpg',
-            fit: BoxFit.cover,
-            opacity: const AlwaysStoppedAnimation(.25),
-          ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Title',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+      return Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => dismissPopup.value++,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/official/penida.jpg',
+              fit: BoxFit.cover,
+              opacity: const AlwaysStoppedAnimation(.25),
+            ),
+            Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Title',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                  for (var i = 0; i < 3; i++)
-                    OhosIconButton(
-                      key: i == 2 ? anchor : null,
-                      icon: Icon(
-                        [Icons.search, Icons.add, Icons.more_horiz][i],
+                    for (var i = 0; i < 3; i++)
+                      OhosIconButton(
+                        key: i == 2 ? anchor : null,
+                        icon: Icon(
+                          [Icons.search, Icons.add, Icons.more_horiz][i],
+                        ),
+                        onPressed: i == 2
+                            ? open
+                            : () => showOhosToast(
+                                context,
+                                i == 0 ? 'Search' : 'Add',
+                              ),
                       ),
-                      onPressed: open,
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
     return Center(
