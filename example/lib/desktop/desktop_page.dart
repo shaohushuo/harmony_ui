@@ -1,6 +1,6 @@
 import 'dart:async';
-
-import 'dart:ui' show lerpDouble;
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble, VertexMode, Vertices;
 
 import '../src/material_compat.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +20,31 @@ import 'theme_page.dart';
 import 'light_page.dart';
 
 part 'phone_desktop.dart';
+part 'wide_desktop.dart';
+part 'cockpit_desktop.dart';
+part 'desktop_wallpapers.dart';
+
+typedef _HomeIcon =
+    Widget Function(
+      _App app, {
+      bool label,
+      bool auto,
+      Color? labelColor,
+      double? extent,
+      Widget? tile,
+    });
+typedef _Actions = ({
+  VoidCallback menu,
+  VoidCallback search,
+  VoidCallback folder,
+  VoidCallback recent,
+  VoidCallback appearance,
+});
+Widget _frosted(Widget child, {double radius = 24}) => OhosLightMaterial(
+  borderRadius: BorderRadius.circular(radius),
+  level: OhosLightMaterialLevel.regular,
+  child: child,
+);
 
 typedef _App = ({
   String name,
@@ -133,6 +158,7 @@ class _DesktopState extends State<DesktopPage> {
   final _pages = PageController();
   final _tasks = <_Task>[];
   _Task? _front;
+  FocusNode? _tvFocus;
   int _index = 0;
   bool _window = false;
   Offset _offset = Offset.zero;
@@ -171,12 +197,27 @@ class _DesktopState extends State<DesktopPage> {
   void _home() {
     FocusScope.of(context).unfocus();
     setState(() => _front = null);
+    // Wait for ExcludeFocus to re-enable the desktop before restoring D-pad navigation.
+    final previous = _tvFocus;
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _front == null &&
+            previous.context != null &&
+            previous.canRequestFocus) {
+          previous.requestFocus();
+        }
+      });
+    }
     _report('体验桌面');
   }
 
   void _open(_App app, [BuildContext? icon]) {
-    final car = Experience.of(context).deviceOf(context) == 'car';
-    if (car && !_parked && app.page != '智能座舱') return;
+    final device = Experience.of(context).deviceOf(context);
+    if (device == 'tv' && _front == null) {
+      _tvFocus = FocusManager.instance.primaryFocus;
+    }
+    if (device == 'car' && !_parked && app.page != '智能座舱') return;
     final box = icon?.findRenderObject() as RenderBox?;
     final screen = _screen.currentContext?.findRenderObject();
     final origin = box == null
@@ -359,12 +400,15 @@ class _DesktopState extends State<DesktopPage> {
     _App app, {
     bool large = false,
     bool auto = false,
+    Color? labelColor,
     Widget? tile,
     double? extent,
     bool label = true,
   }) {
     final theme = OhosTheme.of(context);
-    final fg = theme.usesOutlines ? theme.textPrimaryColor : Colors.white;
+    final fg =
+        labelColor ??
+        (theme.usesOutlines ? theme.textPrimaryColor : Colors.white);
     return Builder(
       builder: (anchor) => _Button(
         key: ValueKey('app-${app.page}'),
@@ -406,7 +450,7 @@ class _DesktopState extends State<DesktopPage> {
                   fontSize: large ? 16 : 13,
                   fontWeight: FontWeight.w500,
                   color: fg,
-                  shadows: theme.policy.allowsShadow
+                  shadows: labelColor == null && theme.policy.allowsShadow
                       ? const [Shadow(blurRadius: 5, color: Color(0xaa0b2447))]
                       : null,
                 ),
@@ -417,7 +461,7 @@ class _DesktopState extends State<DesktopPage> {
     );
   }
 
-  Widget _grid(List<_App> apps, int columns, bool large, bool tv) {
+  Widget _grid(List<_App> apps, int columns, bool large) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return GridView.builder(
       primary: false,
@@ -430,21 +474,67 @@ class _DesktopState extends State<DesktopPage> {
         mainAxisExtent: (large ? 108 : 91) + 17 * (scale - 1).clamp(0, 3),
       ),
       itemCount: apps.length,
-      itemBuilder: (_, i) => _icon(apps[i], large: large, auto: tv && i == 0),
+      itemBuilder: (_, i) => _icon(apps[i], large: large),
     );
   }
 
   Widget _desktop(BuildContext context, BoxConstraints size, String device) {
     final wide = size.maxWidth >= 640;
     final large = wide && size.maxHeight >= 530;
-    final car = device == 'car';
-    final tv = device == 'tv';
+    final actions = (
+      menu: () {
+        _panel('全部功能');
+      },
+      search: () {
+        _panel('全局搜索', search: true);
+      },
+      folder: () {
+        _panel('应用文件夹', apps: _scenes);
+      },
+      recent: () {
+        _panel('最近任务', recent: true);
+      },
+      appearance: () {
+        galleryTheme.toggle();
+      },
+    );
+    if (device == 'car') {
+      return _CockpitHome(
+        parked: _parked,
+        icon: _icon,
+        actions: actions,
+        onToggle: () {
+          FocusScope.of(context).unfocus();
+          setState(() {
+            _parked = !_parked;
+            _front = null;
+          });
+          _report('体验桌面');
+        },
+      );
+    }
+    if (device == 'tablet' || device == 'tv') {
+      return _WideHome(
+        tv: device == 'tv',
+        icon: _icon,
+        actions: actions,
+        open: _open,
+        recent: _tasks.reversed.map((task) => task.app).toList(),
+      );
+    }
+    final pc = device == 'pc';
     final phone =
-        (device == 'phone' || device == 'fold') &&
-        !wide &&
-        size.maxWidth >= 300 &&
-        size.maxHeight >= 560 &&
-        size.maxHeight > size.maxWidth * 1.35;
+        (device == 'fold' && size.maxWidth >= 300 && size.maxHeight >= 440) ||
+        (device == 'phone' &&
+            !wide &&
+            size.maxWidth >= 300 &&
+            size.maxHeight >= 560 &&
+            size.maxHeight > size.maxWidth * 1.35);
+    final shortFold = phone && size.maxHeight < 575;
+    final phoneWidth = math.min(
+      size.maxWidth,
+      math.min(690.0, size.maxHeight * .92),
+    );
     final compact = !phone && size.maxHeight < 615;
     final unit = (size.maxWidth * .15).clamp(
       44.0,
@@ -452,64 +542,23 @@ class _DesktopState extends State<DesktopPage> {
     );
     final theme = OhosTheme.of(context);
     final fg = theme.usesOutlines ? theme.textPrimaryColor : Colors.white;
-    final carApp = _all.firstWhere((app) => app.page == '智能座舱');
-    final apps = car
-        ? [carApp, ...ifParked()]
-        : tv
-        ? [_all.firstWhere((a) => a.page == '智慧屏'), ..._apps]
-        : _apps;
-    final columns = large && tv
-        ? 5
-        : wide
+    final columns = wide
         ? (size.maxWidth > 1000 ? 6 : 4)
         : size.maxWidth < 285
         ? 2
         : 3;
-    final limited = car && !_parked;
-    final dock = OhosLightMaterial(
-      borderRadius: BorderRadius.circular(32),
-      level: OhosLightMaterialLevel.regular,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            for (final (title, icon, tap) in <(String, IconData, VoidCallback)>[
-              ('全部功能', Icons.apps_rounded, () => _panel('全部功能')),
-              (
-                '全局搜索',
-                Icons.search_rounded,
-                () => _panel('全局搜索', search: true),
-              ),
-              (
-                '应用文件夹',
-                Icons.folder_copy_rounded,
-                () => _panel('应用文件夹', apps: _scenes),
-              ),
-              (
-                '最近任务',
-                Icons.filter_none_rounded,
-                () => _panel('最近任务', recent: true),
-              ),
-              if (size.maxWidth > 315)
-                (
-                  '切换外观',
-                  theme.isDark ? Icons.light_mode : Icons.dark_mode,
-                  () => galleryTheme.toggle(),
-                ),
-            ])
-              Flexible(
-                child: IconButton(
-                  tooltip: title,
-                  onPressed: tap,
-                  icon: Icon(icon, color: theme.textPrimaryColor),
-                ),
-              ),
-          ],
+    final shortcuts = <(String, IconData, VoidCallback)>[
+      ('全部功能', Icons.apps_rounded, actions.menu),
+      ('全局搜索', Icons.search_rounded, actions.search),
+      ('应用文件夹', Icons.folder_copy_rounded, actions.folder),
+      ('最近任务', Icons.filter_none_rounded, actions.recent),
+      if (size.maxWidth > 315)
+        (
+          '切换外观',
+          theme.isDark ? Icons.light_mode : Icons.dark_mode,
+          actions.appearance,
         ),
-      ),
-    );
+    ];
     return Stack(
       children: [
         Positioned.fill(
@@ -520,314 +569,350 @@ class _DesktopState extends State<DesktopPage> {
           ),
         ),
         SafeArea(
-          child: Column(
-            children: [
-              if (!compact)
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: phone
-                        ? size.maxHeight * .055
-                        : large
-                        ? 24
-                        : 14,
-                    bottom: phone ? 0 : 12,
-                  ),
-                  child: _Button(
-                    label: '切换服务卡片',
-                    onPressed: () =>
-                        setState(() => _compactCard = !_compactCard),
-                    child: _Clock(
-                      color: fg,
-                      compact: _compactCard,
-                      phone: phone,
-                      large: large,
-                    ),
-                  ),
-                ),
-              if (car)
-                TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _parked = !_parked;
-                      _index = 0;
-                    });
-                    if (_pages.hasClients) _pages.jumpToPage(0);
-                  },
-                  child: Text(
-                    limited ? '模拟行驶中 · 切换至驻车' : '模拟驻车 · 切换至行驶',
-                    style: TextStyle(color: fg),
-                  ),
-                ),
-              if (!limited && !compact && !phone)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 26),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: _Button(
-                      label: '搜索桌面',
-                      onPressed: () => _panel('全局搜索', search: true),
-                      child: Container(
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: theme.usesOutlines
-                              ? theme.cardColor
-                              : Colors.white.withValues(alpha: .18),
-                          border: Border.all(
-                            color: theme.usesOutlines ? fg : Colors.white38,
+          child: Center(
+            child: SizedBox(
+              width: phone ? phoneWidth : size.maxWidth,
+              child: Column(
+                children: [
+                  if (!compact)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: shortFold
+                            ? 4
+                            : phone
+                            ? size.maxHeight * .055
+                            : large
+                            ? 24
+                            : 14,
+                        bottom: phone ? 0 : 12,
+                      ),
+                      child: _Button(
+                        label: '切换服务卡片',
+                        onPressed: () =>
+                            setState(() => _compactCard = !_compactCard),
+                        child: SizedBox(
+                          height: shortFold ? 72 : null,
+                          child: _Clock(
+                            color: fg,
+                            compact: _compactCard,
+                            phone: phone,
+                            large: large,
                           ),
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.search, size: 18, color: fg),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                '搜索应用与控件',
-                                style: TextStyle(color: fg, fontSize: 13),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ),
-                  ),
-                ),
-              SizedBox(
-                height: phone
-                    ? 0
-                    : compact
-                    ? 6
-                    : large
-                    ? 32
-                    : 20,
-              ),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (n) {
-                    if (n is ScrollStartNotification) _pull = 0;
-                    if (!limited &&
-                        !_searchOpen &&
-                        n is OverscrollNotification &&
-                        n.dragDetails != null &&
-                        n.metrics.axis == Axis.vertical &&
-                        n.overscroll < 0 &&
-                        ModalRoute.of(context)?.isCurrent == true) {
-                      _pull -= n.overscroll;
-                      if (_pull > 60) {
-                        _searchOpen = true;
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) {
-                            _panel(
-                              '全局搜索',
-                              search: true,
-                            ).whenComplete(() => _searchOpen = false);
-                          }
-                        });
-                      }
-                    }
-                    return false;
-                  },
-                  child: PageView(
-                    controller: _pages,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    physics: OhosScrollPhysics.maybeOf(context),
-                    children: [
-                      if (phone)
-                        _PhoneApps(icon: _icon, unit: unit)
-                      else if (limited)
-                        Center(child: _icon(carApp, large: true))
-                      else
-                        _grid(apps, columns, large || car, tv),
-                      if (!limited)
-                        _grid(_scenes, phone ? 4 : columns, large, false),
-                    ],
-                  ),
-                ),
-              ),
-              if (!limited &&
-                  !phone &&
-                  size.maxHeight >= 760 &&
-                  size.maxWidth >= 315)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 470),
-                    child: _Button(
-                      label: '打开沿岸相册',
-                      onPressed: () => _open(_scenes[1]),
-                      child: Container(
-                        height: 96,
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: theme.usesOutlines
-                              ? theme.cardColor
-                              : Colors.white.withValues(alpha: .14),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: theme.usesOutlines ? fg : Colors.white24,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: const SizedBox.square(
-                                dimension: 74,
-                                child: ScenePhoto(0, label: '灯塔'),
+                  if (!compact && !phone)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 26),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: _Button(
+                          label: '搜索桌面',
+                          onPressed: () => _panel('全局搜索', search: true),
+                          child: Container(
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: theme.usesOutlines
+                                  ? theme.cardColor
+                                  : Colors.white.withValues(alpha: .18),
+                              border: Border.all(
+                                color: theme.usesOutlines ? fg : Colors.white38,
                               ),
+                              borderRadius: BorderRadius.circular(24),
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '沿岸相册',
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.search, size: 18, color: fg),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    '搜索应用与控件',
+                                    style: TextStyle(color: fg, fontSize: 13),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: fg,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  SizedBox(
+                    height: phone
+                        ? 0
+                        : compact
+                        ? 6
+                        : large
+                        ? 32
+                        : 20,
+                  ),
+                  Expanded(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (n) {
+                        if (n is ScrollStartNotification) _pull = 0;
+                        if (!_searchOpen &&
+                            n is OverscrollNotification &&
+                            n.dragDetails != null &&
+                            n.metrics.axis == Axis.vertical &&
+                            n.overscroll < 0 &&
+                            ModalRoute.of(context)?.isCurrent == true) {
+                          _pull -= n.overscroll;
+                          if (_pull > 60) {
+                            _searchOpen = true;
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) {
+                                _panel(
+                                  '全局搜索',
+                                  search: true,
+                                ).whenComplete(() => _searchOpen = false);
+                              }
+                            });
+                          }
+                        }
+                        return false;
+                      },
+                      child: PageView(
+                        controller: _pages,
+                        onPageChanged: (i) => setState(() => _index = i),
+                        physics: OhosScrollPhysics.maybeOf(context),
+                        children: [
+                          if (phone)
+                            _PhoneApps(icon: _icon, unit: unit)
+                          else
+                            _grid(_apps, columns, large),
+                          _grid(_scenes, phone ? 4 : columns, large),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (!phone && size.maxHeight >= 760 && size.maxWidth >= 315)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 470),
+                        child: _Button(
+                          label: '打开沿岸相册',
+                          onPressed: () => _open(_scenes[1]),
+                          child: Container(
+                            height: 96,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: theme.usesOutlines
+                                  ? theme.cardColor
+                                  : Colors.white.withValues(alpha: .14),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: theme.usesOutlines ? fg : Colors.white24,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: const SizedBox.square(
+                                    dimension: 74,
+                                    child: ScenePhoto(0, label: '灯塔'),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '沿岸相册',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: fg,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '今日精选  ·  礁岛灯塔',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: fg,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(Icons.chevron_right, color: fg),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ...[
+                    SizedBox(
+                      height: shortFold
+                          ? 44
+                          : phone
+                          ? unit * 1.06
+                          : compact
+                          ? 32
+                          : 42,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (phone)
+                            IconButton(
+                              tooltip: '全部功能',
+                              onPressed: () => _panel('全部功能'),
+                              icon: Icon(
+                                Icons.apps_rounded,
+                                size: 18,
+                                color: fg,
+                              ),
+                            ),
+                          for (final i in [0, 1])
+                            _Button(
+                              label: i == 0 ? '桌面应用' : '场景应用',
+                              onPressed: () => _go(i),
+                              child: Center(
+                                child: AnimatedContainer(
+                                  duration: OhosMotion.duration(
+                                    context,
+                                    OhosMotion.local,
+                                  ),
+                                  margin: const EdgeInsets.all(6),
+                                  height: 6,
+                                  width: i == _index ? 18 : 6,
+                                  decoration: BoxDecoration(
+                                    color: i == _index
+                                        ? fg
+                                        : fg.withValues(alpha: .5),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (phone)
+                            IconButton(
+                              tooltip: '切换外观',
+                              onPressed: () => galleryTheme.toggle(),
+                              icon: Icon(
+                                theme.isDark
+                                    ? Icons.light_mode
+                                    : Icons.dark_mode,
+                                size: 16,
+                                color: fg,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (phone)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          phoneWidth * .04,
+                          0,
+                          phoneWidth * .04,
+                          shortFold ? 6 : unit * .45,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Tooltip(
+                              message: '自适应布局',
+                              child: _icon(
+                                _apps[6],
+                                extent: unit,
+                                label: false,
+                              ),
+                            ),
+                            for (final (name, slot, fallback, action)
+                                in <(String, int, IconData, VoidCallback)>[
+                                  (
+                                    '最近任务',
+                                    3,
+                                    Icons.filter_none,
+                                    () => _panel('最近任务', recent: true),
+                                  ),
+                                  (
+                                    '全局搜索',
+                                    5,
+                                    Icons.search,
+                                    () => _panel('全局搜索', search: true),
+                                  ),
+                                  (
+                                    '应用文件夹',
+                                    1,
+                                    Icons.folder,
+                                    () => _panel('应用文件夹', apps: _scenes),
+                                  ),
+                                ])
+                              Tooltip(
+                                message: name,
+                                child: _Button(
+                                  label: name,
+                                  onPressed: action,
+                                  child: _SystemGlyph(slot, unit, fallback),
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                    else if (!pc)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 330),
+                          child: _frosted(
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final (title, icon, tap) in shortcuts)
+                                  Flexible(
+                                    child: IconButton(
+                                      tooltip: title,
+                                      onPressed: tap,
+                                      icon: Icon(
+                                        icon,
+                                        color: theme.textPrimaryColor,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '今日精选  ·  礁岛灯塔',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: fg, fontSize: 12),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
-                            Icon(Icons.chevron_right, color: fg),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              if (!limited) ...[
-                SizedBox(
-                  height: phone
-                      ? unit * 1.06
-                      : compact
-                      ? 32
-                      : 42,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (phone)
-                        IconButton(
-                          tooltip: '全部功能',
-                          onPressed: () => _panel('全部功能'),
-                          icon: Icon(Icons.apps_rounded, size: 18, color: fg),
-                        ),
-                      for (final i in [0, 1])
-                        _Button(
-                          label: i == 0 ? '桌面应用' : '场景应用',
-                          onPressed: () => _go(i),
-                          child: Center(
-                            child: AnimatedContainer(
-                              duration: OhosMotion.duration(
-                                context,
-                                OhosMotion.local,
-                              ),
-                              margin: const EdgeInsets.all(6),
-                              height: 6,
-                              width: i == _index ? 18 : 6,
-                              decoration: BoxDecoration(
-                                color: i == _index
-                                    ? fg
-                                    : fg.withValues(alpha: .5),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (phone)
-                        IconButton(
-                          tooltip: '切换外观',
-                          onPressed: () => galleryTheme.toggle(),
-                          icon: Icon(
-                            theme.isDark ? Icons.light_mode : Icons.dark_mode,
-                            size: 16,
-                            color: fg,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (phone)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      size.maxWidth * .04,
-                      0,
-                      size.maxWidth * .04,
-                      unit * .45,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Tooltip(
-                          message: '自适应布局',
-                          child: _icon(_apps[6], extent: unit, label: false),
-                        ),
-                        for (final (name, slot, fallback, action)
-                            in <(String, int, IconData, VoidCallback)>[
-                              (
-                                '最近任务',
-                                3,
-                                Icons.filter_none,
-                                () => _panel('最近任务', recent: true),
-                              ),
-                              (
-                                '全局搜索',
-                                5,
-                                Icons.search,
-                                () => _panel('全局搜索', search: true),
-                              ),
-                              (
-                                '应用文件夹',
-                                1,
-                                Icons.folder,
-                                () => _panel('应用文件夹', apps: _scenes),
-                              ),
-                            ])
-                          Tooltip(
-                            message: name,
-                            child: _Button(
-                              label: name,
-                              onPressed: action,
-                              child: _SystemGlyph(slot, unit, fallback),
-                            ),
-                          ),
-                      ],
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 330),
-                      child: dock,
-                    ),
-                  ),
-              ],
-            ],
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
+        if (pc)
+          Positioned(
+            top: 4,
+            right: 12,
+            child: SafeArea(
+              child: PopupMenuButton<int>(
+                tooltip: '桌面菜单',
+                icon: Icon(Icons.more_horiz, color: fg),
+                onSelected: (i) => shortcuts[i].$3(),
+                itemBuilder: (_) => [
+                  for (final (i, entry) in shortcuts.indexed)
+                    PopupMenuItem(value: i, child: Text(entry.$1)),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
-
-  List<_App> ifParked() => _parked ? _apps : [];
 
   Widget _task(_Task task, Size size, bool pc) {
     final blocked =
@@ -914,7 +999,24 @@ class _DesktopState extends State<DesktopPage> {
                       onPopInvokedWithResult: (popped, _) {
                         if (!popped && _front == task) _home();
                       },
-                      child: Builder(builder: task.app.builder),
+                      child: Builder(
+                        builder: (context) {
+                          if (task.app.page == '智能座舱' &&
+                              Experience.of(context).deviceOf(context) ==
+                                  'car' &&
+                              !_parked) {
+                            return OhosCockpitScope(
+                              data: OhosCockpitData(
+                                travel: OhosTravelState.moving,
+                                seat: OhosCockpitSeat.driver,
+                                approvedActions: {'home', 'play', 'next'},
+                              ),
+                              child: const CockpitRadio(),
+                            );
+                          }
+                          return task.app.builder(context);
+                        },
+                      ),
                     ),
                   ),
                 ),

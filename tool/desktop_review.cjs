@@ -7,7 +7,10 @@ const target = path.resolve(__dirname, '../example/build/desktop-review');
 const shots = [
   ['phone', '手机'],
   ['fold', '折叠屏'],
+  ['fold', 'Pura 内屏', 'light', 'gallery-desktop', { model: 'pura' }],
+  ['fold', 'Mate XT 三屏', 'light', 'gallery-desktop', { model: 'xt' }],
   ['tablet', '平板'],
+  ['tablet', '平板竖屏', 'light', 'gallery-desktop', { orientation: 'portrait' }],
   ['pc', '电脑'],
   ['foldpc', '折叠电脑'],
   ['tv', '智慧屏'],
@@ -29,17 +32,29 @@ async function capture() {
     const page = await browser.newPage({ viewport: { width: 1520, height: 1050 } });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    for (const [device, label, theme = 'light', item = 'gallery-desktop'] of shots) {
+    for (const [device, label, theme = 'light', item = 'gallery-desktop', params = {}] of shots) {
       const url = new URL('lab.html', process.argv[2] || 'http://localhost:8080/');
-      url.search = new URLSearchParams({ device, item, theme });
-      await page.goto(url.href);
+      url.search = new URLSearchParams({ device, item, theme, ...params });
+      await page.goto(url.href, { waitUntil: 'domcontentloaded' });
       const title = item === 'gallery-desktop' ? '体验桌面' : label;
       const frame = page.locator(`#preview[data-rendered="${title}"]`);
       await frame.waitFor({ timeout: 60000 });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(900);
-      const file = `${device}-${theme}-${item}.png`;
-      await frame.screenshot({ path: path.join(target, file) });
+      const file = [device, ...Object.values(params), theme, item].join('-') + '.png';
+      // Include outer hardware, e.g. the computer Dock and simulated car controls.
+      const display = page.locator('#frame');
+      if (device === 'car' && item === 'gallery-desktop') {
+        if (await page.locator('#frame .base').isVisible()) throw Error('Duplicate cockpit toolbar');
+        await display.screenshot({ path: path.join(target, file) });
+        const box = await frame.boundingBox();
+        await page.mouse.click(box.x + box.width * .84, box.y + box.height * .04);
+        await page.waitForTimeout(400);
+        await display.screenshot({ path: path.join(target, 'car-parked.png') });
+        cards.push('<a href="car-parked.png"><img src="car-parked.png" alt="车机驻车">车机驻车</a>');
+      } else {
+        await (device === 'phone' ? frame : display).screenshot({ path: path.join(target, file) });
+      }
       if (device === 'phone' && theme === 'light' && item === 'gallery-desktop') {
         await page.locator('#frame').screenshot({ path: path.join(target, 'phone-frame.png') });
         await page.screenshot({ path: path.join(target, 'studio.png') });

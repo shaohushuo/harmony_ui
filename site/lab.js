@@ -418,6 +418,7 @@ function select(id, focus, internal = false) {
   }
   $('launchpad').hidden = id !== 'gallery-desktop';
   $('studio').toggleAttribute('data-home', id === 'gallery-desktop');
+  if (device === 'car') fit();
   current = id;
   for (const link of all('[data-demo]'))
     link.setAttribute('aria-current', link.dataset.demo === id ? 'page' : 'false');

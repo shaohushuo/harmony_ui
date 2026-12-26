@@ -1,5 +1,6 @@
 import 'dart:ui' show FrameTiming;
 import 'package:ohos_ui_example/src/material_compat.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 import 'package:ohos_ui_example/main.dart';
@@ -126,6 +127,102 @@ void main() {
         await tap(t, find.byTooltip('返回桌面'));
       }
       expect(find.byType(HomePage), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+  }
+  for (final size in const [
+    Size(360, 466),
+    Size(736, 466),
+    Size(747, 753),
+    Size(1137, 737),
+  ]) {
+    testWidgets('折叠屏沿用手机卡片与四列布局 $size', (t) async {
+      await launch(t, device: 'fold', size: size);
+      expect(find.text('8 个场景'), findsOneWidget);
+      expect(
+        t.getCenter(app('完整画廊')).dy,
+        closeTo(t.getCenter(app('体验设置')).dy, 1),
+      );
+      expect(
+        t.getCenter(app('动效与转场')).dx,
+        closeTo(t.getCenter(app('完整画廊')).dx, 1),
+      );
+      expect(app('体验设置').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('全局搜索').hitTestable(), findsOneWidget);
+    });
+  }
+  testWidgets('电脑保留桌面菜单，移除重复的快捷栏', (t) async {
+    await launch(t, device: 'pc', size: const Size(1320, 800));
+    expect(find.byTooltip('最近任务'), findsNothing);
+    await tap(t, find.byTooltip('桌面菜单'));
+    for (final name in ['全部功能', '全局搜索', '应用文件夹', '最近任务', '切换外观']) {
+      expect(find.text(name), findsWidgets);
+    }
+    await tap(t, find.text('应用文件夹'));
+    expect(find.text('应用文件夹'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsOneWidget);
+  });
+  testWidgets('平板从日历进入船票场景，回桌面后可恢复任务', (t) async {
+    final pages = <String>[];
+    await launch(
+      t,
+      device: 'tablet',
+      size: const Size(1200, 800),
+      onPage: pages.add,
+    );
+    expect(find.text('常用场景'), findsOneWidget);
+    await tap(t, find.byTooltip('打开海湾船票日历'));
+    expect(pages.last, contains('船票'));
+    await tap(t, find.byTooltip('返回桌面'));
+    await tap(t, find.byTooltip('最近任务'));
+    expect(find.textContaining('船票'), findsWidgets);
+  });
+  testWidgets('智慧屏用遥控器确认放映室', (t) async {
+    final pages = <String>[];
+    await launch(
+      t,
+      device: 'tv',
+      size: const Size(1536, 864),
+      onPage: pages.add,
+    );
+    expect(find.text('海岸放映室'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.select);
+    await t.pumpAndSettle();
+    expect(pages.last, '智慧屏');
+    await tap(t, find.byTooltip('返回桌面'));
+    expect(pages.last, '体验桌面');
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.enter);
+    await t.pumpAndSettle();
+    expect(pages.last, contains('相册'));
+  });
+  testWidgets('车机行驶时仅保留基础操作，驻车可用控制中心', (t) async {
+    await launch(t, device: 'car', size: const Size(1280, 640));
+    await tap(t, find.byTooltip('下一台'));
+    expect(find.text('城市漫游'), findsOneWidget);
+    await tap(t, find.byTooltip('主驾升温'));
+    expect(find.text('23.5°'), findsOneWidget);
+    expect(find.byTooltip('控制中心').hitTestable(), findsNothing);
+    await tap(t, find.textContaining('切换至驻车'));
+    await tap(t, find.byTooltip('控制中心'));
+    await tap(t, find.widgetWithText(FilledButton, '驾驶模式'));
+    await tap(t, find.text('运动'));
+    expect(find.text('运动'), findsOneWidget);
+    await tap(t, find.textContaining('切换至行驶'));
+    expect(app('完整画廊'), findsNothing);
+    expect(find.byTooltip('最近任务'), findsNothing);
+  });
+  for (final (device, size) in const [
+    ('tablet', Size(390, 780)),
+    ('tablet', Size(800, 1148)),
+    ('tv', Size(520, 500)),
+    ('car', Size(1280, 640)),
+  ]) {
+    testWidgets('大字体 $device $size', (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 1.35;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await launch(t, device: device, size: size);
       expect(t.takeException(), isNull);
     });
   }

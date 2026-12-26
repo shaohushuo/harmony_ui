@@ -390,6 +390,10 @@ iframe {
   font: 500 23px Arial;
   letter-spacing: 2px;
 }
+/* The simulated cockpit already renders its own interactive controls. */
+#studio[data-device='car'][data-home] .base {
+  display: none;
+}
 [data-device='car'] .base:before {
   content: '22°    ❄    AUTO';
 }
@@ -1764,12 +1768,12 @@ dialog {
 }
 
 /* Continue the simulated home wallpaper into the shell's safe areas. */
-:root:not([data-ink]) #studio[data-device='phone'][data-home] .screen {
+:root:not([data-ink]) #studio:is([data-device='phone'], [data-device='fold'])[data-home] .screen {
   --sky: #5999c1;
   --shore: #86b2cc;
   color: white;
 }
-:root[data-dark]:not([data-ink]) #studio[data-device='phone'][data-home] .screen {
+:root[data-dark]:not([data-ink]) #studio:is([data-device='phone'], [data-device='fold'])[data-home] .screen {
   --sky: #102448;
   --shore: #11223c;
 }
@@ -1798,3 +1802,16 @@ dialog {
   stroke-width: 1;
   fill: currentColor;
 }
+
+/* Carry each desktop wallpaper through the simulated status and gesture bars. */
+:root:not([data-ink]) #studio[data-device='fold'][data-home] .bar { background: var(--sky); }
+:root:not([data-ink]) #studio[data-device='fold'][data-home] .chin { background: var(--shore); }
+:root:not([data-ink]) #studio[data-device='tablet'][data-home] .screen {
+  color: white;
+  background: linear-gradient(118deg,#efa9b9,#f5cebc,#e4dd90);
+}
+:root:not([data-ink]) #studio[data-device='tablet'][data-home] .chin { background: #f8e3e3ab; }
+:root[data-dark]:not([data-ink]) #studio[data-device='tablet'][data-home] .screen {
+  background: linear-gradient(118deg,#583e58,#5b4759,#57504c);
+}
+:root[data-dark]:not([data-ink]) #studio[data-device='tablet'][data-home] .chin { background: #584f5e; }

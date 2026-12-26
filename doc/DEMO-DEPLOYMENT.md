@@ -71,6 +71,10 @@
 
 [手机桌面布局参考](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-6/1024/images/safe/safe-section2-img1-1-2x.webp)中的大时钟、双栏卡片、四列图标和底部常驻区由 Flutter 布局。蓝色光环由画布绘制。体验桌面按需从华为[系统应用图标图集](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/harmonyos-computer/harmonyos-5/imgs/harmony-os-5-premium-apps2.webp)选取图标。原始图集保存在 `example/assets/desktop/`，共 16 列，单图宽 300 像素，步长 384 像素。素材仅用于示例，权利归原权利人，组件库不导出图标素材。墨屏及加载失败时回退到线框图标。
 
+折叠屏沿用手机的服务卡片、图标和底栏，内屏按高度限制内容宽度。[MatePad Pro 参考图](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-pro-12/assets/images/huawei-matepad-pro-12-pen-management.jpg)用于平板的时钟、常用场景、日历和双段 Dock 布局。[Mate TV 参考图](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/pdp/visions/mate-tv/images/kv/huawei-mate-tv-highlights-1-2x.webp)用于智慧屏的横向内容卡片、应用组与操作区。两种壁纸由 Flutter 绘制，内容卡片使用示例内的场景照片。电脑与折叠电脑由外框提供唯一的 Dock，桌面菜单保留快捷操作。
+
+车机依据[智能座舱系统架构](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/smart-cockpit-system-architecture-0000002623086005.md)的状态栏、桌面卡片与工具栏分区，在逻辑尺寸允许时使用 160 × 160 和 352 × 160 的卡片以及 32 的间距。桌面显示时隐藏外框的装饰空调栏。行驶与驻车切换、驾驶模式、电台和空调只修改示例状态，不发送车辆指令。实际车机使用宿主提供的车况和限制。
+
 ## 折叠屏与设备参考
 
 在 [Mate XT 单屏](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=xt&posture=cover&item=settings)里打开「定时调整」，再点双屏、三屏。外框切换时会改变同一个 Flutter 视图的宽高，保留当前演示的状态。分享链接包含机型与开合状态。重置按钮会重建当前演示。

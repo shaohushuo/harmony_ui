@@ -8,9 +8,15 @@
 
 ## 多设备体验馆
 
-[打开体验馆](https://harmonyui.shaohushuo.com/lab.html)后默认进入[体验桌面](lib/desktop/desktop_page.dart)。第一屏有完整画廊、场景演示、动效中心、沉浸光感、官方控件、图标库、自适应布局、主题中心和体验设置。向左滑到第二屏可直接打开八个应用场景。长按应用可打开快捷菜单。点时钟可更换服务卡片。
+[打开体验馆](https://harmonyui.shaohushuo.com/lab.html)后默认进入[体验桌面](lib/desktop/desktop_page.dart)。返回桌面后可以从最近任务继续编辑，关闭任务才会释放页面。
 
-手机桌面下拉或点底部蓝色地球可搜索。点翻页指示旁的网格打开全部功能，点月亮切换外观。底栏可打开自适应布局、最近任务、搜索和应用文件夹。宽屏桌面也可直接点搜索框。返回桌面后从最近任务继续编辑，关闭任务才会释放页面。电脑窗口可拖动、最小化和还原。模拟车机在行驶中只开放智能座舱。真实车机使用宿主提供的车况和限制。
+| 设备 | 桌面操作 |
+| --- | --- |
+| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone)与[折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold) | 四列图标，向左滑到八个场景。下拉或点蓝色地球搜索，点翻页指示旁的网格打开全部功能，点月亮切换外观。 |
+| [平板](https://harmonyui.shaohushuo.com/lab.html?device=tablet) | 点击常用场景、日历和相册卡片进入示例。双段 Dock 提供固定应用与最近任务，竖屏自动换行。 |
+| [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | 用方向键移动焦点，确认键进入海岸放映室、最近使用的应用或应用网格。 |
+| [鸿蒙电脑](https://harmonyui.shaohushuo.com/lab.html?device=pc)与[折叠电脑](https://harmonyui.shaohushuo.com/lab.html?device=foldpc) | 只保留设备底部 Dock。右上角桌面菜单提供全部功能、全局搜索、应用文件夹、最近任务和切换外观。窗口可以拖动、最小化和还原。 |
+| [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) | 行驶时仅可打开智能座舱，可调模拟温度与电台。点顶部切换至驻车后，下拉状态栏进入控制中心，长按空白处或底部工具栏编辑，点时钟进入屏保。 |
 
 从「场景演示」的分段栏可直接打开「动效与转场」或「完整画廊」。点「动效目录」可定位手势、转场、控件反馈、列表和帧耗时等演示，详见[动效与转场](../doc/harmony-design/MOTION.md)。
 
