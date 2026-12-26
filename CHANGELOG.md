@@ -2,6 +2,7 @@
 
 Release date: 2026-12-26
 
+- 将 Flutter SDK 下限声明为 3.35，与库的兼容性基线一致。Dart SDK 仍要求 3.9.2 或以上的 3.x 版本。
 - 新增 `OhosMotionScope`、`OhosPageRoute` 和动效组件，支持页面转场、共享元素与容器、弹簧回弹、手势过渡及列表重排。墨水屏和系统减动偏好可减少装饰动画。[接入指南](doc/harmony-design/MOTION.md)
 - 鸿蒙手机与 PC 自动应用各自的控件规则，可通过 `OhosDeviceScope` 逐窗覆盖。新增 `OhosAdaptivePanes` 和 `OhosFoldLayout`，随窗口变化调整主从栏与弹层位置，并通过随库发布的鸿蒙插件补充折叠信号。[设备适配](doc/harmony-design/IMPLEMENTATION.md) · [折叠屏接入](doc/harmony-design/FOLD.md)
 - 智慧屏支持远距排版、安全区和遥控器焦点导航。智能座舱可由宿主通过 `OhosCockpitScope` 提供车况、屏位和操作许可。[智慧屏](doc/harmony-design/VISION.md) · [智能座舱](doc/harmony-design/COCKPIT.md)
