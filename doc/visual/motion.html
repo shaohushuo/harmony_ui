@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沉浸光感与按压反馈 · harmony_ui</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.6 system-ui,"PingFang SC",sans-serif;color:#19263b;background:#f3f6fa;--blue:#0756cb;--gray:#52627a}
+body{width:min(1060px,93%);margin:28px auto 64px}
+nav,.tools,.choices,.track{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+nav{font-size:14px;gap:18px}
+nav strong{margin-right:auto}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:clamp(26px,5vw,38px);margin:30px 0 5px;letter-spacing:.01em}
+h2{font-size:23px;margin:36px 0 6px}
+p{color:var(--gray);margin:4px 0 18px}
+section{background:white;border-radius:22px;padding:clamp(12px,3.5vw,26px);margin:20px 0;box-shadow:0 3px 16px #1a325009}
+.tools{justify-content:space-between;margin-bottom:18px}
+button{font:inherit;font-size:15px;padding:8px 15px;border-radius:24px;cursor:pointer;color:#294460;background:#edf2fa;border:0;min-height:42px}
+button:hover{background:#dbe8ff}
+button[aria-pressed=true],#play{background:var(--blue);color:white}
+:focus-visible{outline:3px solid #e57430;outline-offset:3px}
+.pair,.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure{margin:0}
+figcaption{font-weight:600;margin:0 0 8px;font-size:15px}
+small{color:var(--gray);font-weight:400}
+img{display:block;width:100%;border-radius:14px}
+.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:20px}
+.track button{font-size:14px;border-radius:12px;padding:7px 2px}
+input{display:block;width:100%;cursor:pointer;accent-color:var(--blue);min-height:30px;margin:8px 0}
+#hint{margin:0;min-height:3.2em}
+.half{grid-column:span 2;align-self:center;padding:16px;color:var(--gray)}
+.half h3{color:#19263b;margin-top:0}
+footer{margin-top:24px;font-size:14px;color:var(--gray)}
+@media(max-width:720px){
+ .gallery,.track{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .track{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pair{gap:10px}.pair small{display:block}button{padding:6px 10px;font-size:14px}
+ .half{padding:0}nav strong{width:100%}
+}
+</style>
+<nav><strong>harmony_ui　/　视觉复审</strong><a href="index.html">42 项控件</a><a href="scene-review.html">8 个场景</a><a href="#device">模拟器实拍 ↓</a></nav>
+<h1>沉浸光感与按压反馈</h1>
+<p>在同一背景和触点路径下，对照顶栏图标、三种按钮反馈和悬浮页签的边缘。点图可打开原尺寸关键帧。</p>
+<section aria-label="交互关键帧">
+  <div class="tools">
+    <div class="choices" role="group" aria-label="主题">
+      <button data-theme="light">浅色</button><button data-theme="dark">深色</button>
+      <button data-theme="ink">墨屏</button><button data-theme="ink-dark">深纸墨屏</button>
+    </div>
+    <button id="play">播放 6 帧</button>
+  </div>
+  <div class="pair">
+    <figure><figcaption>改前　<small>ff19338</small></figcaption><a><img id="before" alt="改前关键帧"></a></figure>
+    <figure><figcaption>改后　<small>fc29a1d</small></figcaption><a><img id="after" alt="改后关键帧"></a></figure>
+  </div>
+  <div id="steps" class="track" role="group" aria-label="手势阶段"></div>
+  <input id="timeline" aria-label="关键帧" type="range" min="0" max="5" step="1" value="2">
+  <p id="hint" aria-live="polite"></p>
+</section>
+<p>画面来自 <a href="../../test/light_motion_test.dart">Flutter 渲染回归</a>，逻辑尺寸 360 × 244，按两倍分辨率输出。四个指针同步触发三枚按钮和底栏。播放器等间隔展示取样，实际取样时间见帧说明。WebP 仅用于查看，自动断言直接比较未压缩像素。</p>
+<h2 id="device">HarmonyOS 模拟器实拍</h2>
+<p>Mate 90 Pro · HarmonyOS 7.0.0 · 1280 × 2832。来自示例应用的实际操作，图片等比缩小。墨屏主题仅改变组件绘制策略，照片保持原色。</p>
+<section class="gallery">
+  <figure><figcaption>浅色 · 改前</figcaption><img src="motion/simulator/before.jpg" alt="改前两项导航横跨照片"></figure>
+  <figure><figcaption>浅色 · 改后</figcaption><img src="motion/simulator/sim-light.jpg" alt="改后两项导航居中"></figure>
+  <figure><figcaption>深色 · 改后</figcaption><img src="motion/simulator/sim-dark.jpg" alt="深色悬浮页签"></figure>
+  <figure><figcaption>墨屏 · 改后</figcaption><img src="motion/simulator/sim-ink.jpg" alt="墨屏实底与轮廓"></figure>
+  <figure><figcaption>保存 · 静止</figcaption><img src="motion/simulator/settings.jpg" alt="蓝色保存按钮"></figure>
+  <figure><figcaption>保存 · 按住</figcaption><img src="motion/simulator/held.jpg" alt="混白提亮的保存按钮"></figure>
+  <figure><figcaption>保存 · 提示</figcaption><img src="motion/simulator/toast.jpg" alt="松开后出现成功提示"></figure>
+  <figure><figcaption>定时调整 · 已开启</figcaption><img src="motion/simulator/switch.jpg" alt="开启后显示时段和禁用开关"></figure>
+  <figure><figcaption>通讯录 · 全部</figcaption><img src="motion/simulator/contacts.jpg" alt="所有联系人和字母索引"></figure>
+  <figure><figcaption>通讯录 · 星标</figcaption><img src="motion/simulator/star.jpg" alt="切换分段后仅保留两位星标联系人"></figure>
+  <div class="half"><h3>实拍能验证什么</h3>照片底栏的可读性、选中轮廓、按钮按住与松开、开关及分段切换都可从截图复核。真实设备的光学折射、触觉、连续帧表现和墨屏残影仍需同机测试。</div>
+</section>
+<footer>
+  <strong>核对依据</strong>　
+  <a href="https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/arkts-immersive-light-sense-component-adaptation/">华为沉浸光感适配指南</a> ·
+  <a href="https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/arkts-immersive-light-sample">官方示例</a> ·
+  <a href="index.html#bottomtab">底部页签</a> · <a href="index.html#titlebar">标题栏</a> · <a href="index.html#button">按钮</a> ·
+  <a href="README.md">测试与复现说明</a>
+</footer>
+<script>
+const frames = [
+  ['idle', '静止', '检查顶部图标是否被渐隐层擦淡，底栏是否保持完整圆角和单层亮边。'],
+  ['down', '按下', '按下 45 ms。比较默认压暗、混白和渐变三种反馈，注意加号的对比度。'],
+  ['hold', '按住', '按住 300 ms。观察右侧两个按钮的提亮和底栏左端的局部高光。'],
+  ['move', '移动', '底栏触点向右 148vp、向下 12vp，三个按钮保持按住。观察亮边与光晕的落点。'],
+  ['release', '松开与取消', '按钮抬手、底栏收到取消事件后 80 ms。观察残余高光是否从最后触点淡出。'],
+  ['rest', '复位', '等待动画结束。改后画面的原始像素必须与改后静止帧完全相同。']
+];
+const $ = id => document.getElementById(id);
+let theme = 'light', timer = null;
+function show(index){
+  const [file, label, hint] = frames[index];
+  for(const phase of ['before','after']){
+    const img = $(phase);
+    img.parentElement.href = img.src = 'motion/'+phase+'/'+theme+'-'+file+'.webp';
+    img.alt = (phase==='before'?'改前':'改后') + ' · ' + label;
+  }
+  $('timeline').value = index;
+  $('timeline').setAttribute('aria-valuetext', label);
+  $('hint').textContent = theme.startsWith('ink') && index > 0 && index < 5
+    ? label+'。墨屏关闭发光与装饰过渡。比较轮廓和图标，底栏在手势中应与静止帧相同。' : hint;
+  document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===theme));
+  Array.from($('steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+}
+function stop(){
+  clearInterval(timer);
+  timer = null;
+  $('play').textContent = '播放 6 帧';
+}
+frames.forEach((frame,i)=>{
+  const b = document.createElement('button');
+  b.textContent = frame[1];
+  b.onclick = ()=>{stop();show(i)};
+  $('steps').append(b);
+});
+$('timeline').oninput = e=>{stop();show(Number(e.target.value))};
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{
+  stop();theme=b.dataset.theme;show(Number($('timeline').value));
+});
+$('play').onclick = ()=>{
+  if(timer!==null){stop();return}
+  let i = 0;
+  show(i);
+  $('play').textContent = '暂停';
+  timer = setInterval(()=>{show(++i);if(i===frames.length-1)stop()},950);
+};
+document.querySelectorAll('.gallery img').forEach(img=>{
+  const a=document.createElement('a');
+  a.href=img.src; img.replaceWith(a); a.append(img);
+});
+show(Number($('timeline').value));
+</script>
+</html>

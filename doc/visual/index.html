@@ -30,10 +30,10 @@ details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summ
 <input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
 <select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
 <select id="area" aria-label="类别"><option value="">全部类别</option><option>视觉</option><option>组件</option><option>动效</option><option>验证</option></select>
-<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button></div>
+<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button><button data-mode="ink-dark">深纸墨屏</button></div>
 <label><input style="min-width:0" type="checkbox" id="delta"> 只看当前主题有变化的图</label>
 </nav>
-<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
+<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="motion.html">交互关键帧和模拟器实拍</a><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
 </header>
 <main id="items"></main>
 <script>
@@ -57,6 +57,7 @@ const rows=[
   "tests": [
    "字母表短屏折叠仍能遍历 26 个字母"
   ],
+  "interaction": "通讯录实拍中，全部和星标分别显示完整与缩短索引。选中字母保留圆底，拖动浮字见场景图，驻留时长需另测。",
   "slug": "alphabetindexer",
   "imageFile": "alphabetindexer_02.png",
   "changed": [],
@@ -92,6 +93,7 @@ const rows=[
   "tests": [
    "两倍字号下点、零、临界数字和三位数不挤动宿主"
   ],
+  "interaction": "收藏数跟随底栏收窄，未盖住书签图标。徽标自身保持静态，不随触点放大。",
   "slug": "badge",
   "imageFile": "badge_02.png",
   "changed": [],
@@ -128,6 +130,7 @@ const rows=[
   "tests": [
    "半模态拖标题升档，正文滚动不会收起"
   ],
+  "interaction": "面板圆角上的内缘亮线随轮廓闭合，消除过亮的角点。开合及吸附按动效设置过渡，路线详情仍用实色底。",
   "slug": "bindsheet",
   "imageFile": "bindsheet_16.png",
   "changed": [
@@ -167,6 +170,7 @@ const rows=[
   "tests": [
    "留白在无界 Row 和 ListView 不产生无限尺寸"
   ],
+  "interaction": "复查相册操作行的弹性留白和右端按钮。空白区域不绘制光影，窄屏以按钮可操作为先。",
   "slug": "blank",
   "imageFile": "blank_02.png",
   "changed": [],
@@ -202,6 +206,7 @@ const rows=[
   "tests": [
    "底部页签的手势区不挤占栏体"
   ],
+  "interaction": "悬浮栏按项数居中限宽，两项手机样本收至 168vp。渐隐区域延到栏外，拖动时亮边跟随触点，取消后按最后位置退场。见关键帧。",
   "slug": "bottomtab",
   "imageFile": "bottomtab_02.png",
   "changed": [],
@@ -237,6 +242,7 @@ const rows=[
   "tests": [
    "按钮跟手层与按钮同宽，禁用时移除"
   ],
+  "interaction": "修复图标没有继承按钮前景色、混白和默认压暗叠加、快速点按没有反馈。保存按钮启用混白，取消、移出和第二指有回归用例。",
   "slug": "button",
   "imageFile": "button_02.png",
   "changed": [],
@@ -272,6 +278,7 @@ const rows=[
   "tests": [
    "勾选聚焦不改尺寸，取消按压和半选激活"
   ],
+  "interaction": "对照未选圆边、选中勾和禁用底。单项及组的状态切换响应减少动态效果，选中结果保持可见。",
   "slug": "checkbox",
   "imageFile": "checkbox_02.png",
   "changed": [
@@ -312,6 +319,7 @@ const rows=[
   "tests": [
    "长标签筛选操作块二次点击收起"
   ],
+  "interaction": "保留已选底色和未选轮廓的区别。颜色过渡服从系统设置，取消点击后按压层复位。",
   "slug": "chips",
   "imageFile": "chips_02.png",
   "changed": [],
@@ -348,6 +356,7 @@ const rows=[
   "tests": [
    "子页签一条线跟手移动和复位"
   ],
+  "interaction": "等宽页签与操作块组的切换时长接入统一策略。路线页分类切换后同时检查底栏与剩余图卡的位置。",
   "slug": "chipsgroup",
   "imageFile": "chipsgroup_03.png",
   "changed": [],
@@ -383,6 +392,7 @@ const rows=[
   "tests": [
    "连续方格、透明度、色值往返与宿主取色取消"
   ],
+  "interaction": "对照色块边缘、不透明度滑条和当前色。切换色板时缩短装饰过渡不改变当前选色。",
   "slug": "color",
   "imageFile": "color_03.png",
   "changed": [],
@@ -418,9 +428,13 @@ const rows=[
   "tests": [
    "操作栏收起中末组不可点击，主键仍居中"
   ],
+  "interaction": "唱片页操作区降低两端光斑强度，圆角内缘不再叠加矩形亮线。禁用动效时操作键立即到位。",
   "slug": "component_actionbar",
   "imageFile": "component_actionbar_02.png",
-  "changed": [],
+  "changed": [
+   "light",
+   "dark"
+  ],
   "regression": [
    {
     "name": "操作栏收起中末组不可点击，主键仍居中",
@@ -453,6 +467,7 @@ const rows=[
   "tests": [
    "即时操作常驻与撤销共存，定时条滚动消失"
   ],
+  "interaction": "相册移除后的撤销按钮与关闭键保持独立。进退场遵循减少动态效果，驻留计时保持原值。",
   "slug": "component_snackbar",
   "imageFile": "component_snackbar_03.png",
   "changed": [],
@@ -489,6 +504,7 @@ const rows=[
   "tests": [
    "列表计数器越界回正并按方向键步进"
   ],
+  "interaction": "复核两侧圆形按钮间距、居中数字和减至下限的禁用态。连发计时独立于装饰动画。",
   "slug": "counter",
   "imageFile": "counter_03.png",
   "changed": [],
@@ -524,6 +540,7 @@ const rows=[
   "tests": [
    "数据面板开放环两端圆帽，单点、零值、满环和超额边界"
   ],
+  "interaction": "轨道按视觉策略量化，减少动态效果时直接显示目标值。核对圆弧端点与中心百分比，墨屏保留无投影表现。",
   "slug": "datapanel",
   "imageFile": "datapanel_03.png",
   "changed": [
@@ -564,6 +581,7 @@ const rows=[
   "tests": [
    "选择弹窗返回下标，加载弹窗展示并能主动关闭"
   ],
+  "interaction": "清理缓存对话框的出现与关闭均读取动效设置。复核遮罩、圆角、图标及两个操作的间距。",
   "slug": "dialog",
   "imageFile": "dialog_03.png",
   "changed": [
@@ -603,6 +621,7 @@ const rows=[
   "tests": [
    "横竖线整数和分数倍率均为一个物理像素，圆端粗线有足够高度"
   ],
+  "interaction": "核对浅深底细线和缩进端点。分数像素比仍按物理像素对齐，线条不应用发光。",
   "slug": "divider",
   "imageFile": "divider_03.png",
   "changed": [],
@@ -638,6 +657,7 @@ const rows=[
   "tests": [
    "九宫格优先，非法切片回退平铺并应用滤镜"
   ],
+  "interaction": "相册六图的圆角与选择框位置稳定，选择标记独立绘制。墨屏主题保留照片原色，不做整页灰阶滤镜。",
   "slug": "image",
   "imageFile": "image_03.png",
   "changed": [],
@@ -674,6 +694,7 @@ const rows=[
   "tests": [
    "列表长按菜单选择不重复触发行点击"
   ],
+  "interaction": "修复实色行遮住选中底色的问题，墨屏选中轮廓不挤动内容。侧滑越过删除阈值再收到取消事件会回原位。",
   "slug": "list",
   "imageFile": "list_02.png",
   "changed": [],
@@ -709,6 +730,7 @@ const rows=[
   "tests": [
    "右侧子菜单翻向，返回保留父层，选择仅返回叶子"
   ],
+  "interaction": "复查相册排序菜单的勾、分组线和圆角。展开与收起读取动效设置，关闭后触点不留按压层。",
   "slug": "menu",
   "imageFile": "menu_03.png",
   "changed": [
@@ -748,6 +770,7 @@ const rows=[
   "tests": [
    "短边图案锁逐点反馈，取消不提交"
   ],
+  "interaction": "点亮过渡响应减少动态效果，连接线保留即时跟手。场景取两点连接中的画面，取消路径由回归测试覆盖。",
   "slug": "patternlock",
   "imageFile": "patternlock_02.png",
   "changed": [
@@ -787,6 +810,7 @@ const rows=[
   "tests": [
    "公历月视图可选闰日，范围外不回调"
   ],
+  "interaction": "减少动态效果时滚轮联动直接跳到目标项，避免零时长驱动滚动。检查选中带对齐、上下渐隐与日期列。",
   "slug": "picker",
   "imageFile": "picker_03.png",
   "changed": [],
@@ -823,6 +847,7 @@ const rows=[
   "tests": [
    "交互气泡可点，重复关闭与超时不会误删下个浮层"
   ],
+  "interaction": "路线图上核对锚点、文字底色和投影。进退场尊重减少动态效果，墨屏靠清晰边界分离内容。",
   "slug": "popup",
   "imageFile": "popup_02.png",
   "changed": [],
@@ -858,6 +883,7 @@ const rows=[
   "tests": [
    "确定进度平滑过渡并可从中途反向"
   ],
+  "interaction": "区分数值过渡与加载状态。减少动态效果时确定进度直接到位，仍保留加载中提示，避免误判为卡住。",
   "slug": "progress",
   "imageFile": "progress_01.png",
   "changed": [],
@@ -893,6 +919,7 @@ const rows=[
   "tests": [
    "方码非就绪态不编码旧载荷，仅过期能刷新"
   ],
+  "interaction": "对照分享对话框的方码、静区和圆角容器。材质和按压层不覆盖码面，本轮未新增实体扫码结果。",
   "slug": "qrcode",
   "imageFile": "qrcode_02.png",
   "changed": [
@@ -932,6 +959,7 @@ const rows=[
   "tests": [
    "方向键只在组内选择可用项，选中后空格不重复提交"
   ],
+  "interaction": "浅深两张阅读卡片实拍可区分空心和已选标记。动效关闭时选中状态立即更新，保留图形差异。",
   "slug": "radio",
   "imageFile": "radio_02.png",
   "changed": [
@@ -971,6 +999,7 @@ const rows=[
   "tests": [
    "评分 0.1 步进与反向布局"
   ],
+  "interaction": "检查半星裁切和右侧空星，2.5 分与标注一致。减少动态效果时取消多余过渡，保留横拖更新。",
   "slug": "rating",
   "imageFile": "rating_02.png",
   "changed": [
@@ -1010,6 +1039,7 @@ const rows=[
   "tests": [
    "滚动条按压增宽，取消后复原"
   ],
+  "interaction": "复查阅读设置列表的轨道与边距。淡出、交互增宽按动效策略处理，滚动位置仍跟随内容。",
   "slug": "scrollbar",
   "imageFile": "scrollbar_02.png",
   "changed": [
@@ -1047,6 +1077,7 @@ const rows=[
   "tests": [
    "悬浮搜索长查询可清空并保持焦点，禁用不清空"
   ],
+  "interaction": "通讯录实拍检查搜索框与分段按钮间距。清空键过渡遵循系统动效设置，输入过滤结果保持实时更新。",
   "slug": "search",
   "imageFile": "search_02.png",
   "changed": [],
@@ -1083,6 +1114,7 @@ const rows=[
   "tests": [
    "分段拖动只预览，取消不提交"
   ],
+  "interaction": "单选底板沿段间滑动，改选时从当前帧接续。对照 segmentbutton.ets 的曲线选择逻辑，Flutter 使用近似曲线，墨屏直接切换。",
   "slug": "segmentbutton",
   "imageFile": "segmentbutton_02.png",
   "changed": [
@@ -1122,6 +1154,7 @@ const rows=[
   "tests": [
    "紧凑下拉在搜索框旁省空间并可选长项"
   ],
+  "interaction": "下拉层双向过渡接入时长策略。对照订票页箭头、当前项勾选和菜单圆角，分组分隔线不穿过勾。",
   "slug": "select",
   "imageFile": "select_03.png",
   "changed": [
@@ -1161,6 +1194,7 @@ const rows=[
   "tests": [
    "竖向滑条反转与有效区间共用映射"
   ],
+  "interaction": "唱片页拖动到 2:04 后，浮签对准滑块。核对深色背景上的轨道和操作栏间隙，未改滑动数值映射。",
   "slug": "slider",
   "imageFile": "slider_02.png",
   "changed": [],
@@ -1199,6 +1233,7 @@ const rows=[
    "子标题窄窗图标组和加载态互斥",
    "子标题短操作仍靠右"
   ],
+  "interaction": "路线标题和尾部查看操作保持同一行，右侧热区与下方筛选分开。复核窄屏放大字的边界。",
   "slug": "subheader",
   "imageFile": "subheader_03.png",
   "changed": [],
@@ -1239,6 +1274,7 @@ const rows=[
   "tests": [
    "导航点可点击，超长折叠限制为六个且不触发"
   ],
+  "interaction": "修正墨屏导航点外层半透明底，改用实色和内描边。点位切换与缩放遵循时长设置，保留当前页长点。",
   "slug": "swiper",
   "imageFile": "swiper_02.png",
   "changed": [
@@ -1276,6 +1312,7 @@ const rows=[
   "tests": [
    "跑马灯仅在溢出时启动，墨屏可手动滚动"
   ],
+  "interaction": "手记正文沿用页面排版。跑马灯服从减少动态效果，静态文本不随外层材质渐隐。",
   "slug": "text",
   "imageFile": "text_03.png",
   "changed": [],
@@ -1311,6 +1348,7 @@ const rows=[
   "tests": [
    "文本时钟暂停跨年、重复启动和中英格式"
   ],
+  "interaction": "复核日期、星期、时间的行内基线。计时仍随系统时间更新，复拍时间引起的差异不计为样式改变。",
   "slug": "textclock",
   "imageFile": "textclock_02.png",
   "changed": [],
@@ -1346,6 +1384,7 @@ const rows=[
   "tests": [
    "灰页内白卡不误画同色线，内联首焦全选"
   ],
+  "interaction": "新建联系人页检查焦点描边、前缀图标和输入文字。关闭动态效果时光标停止透明度过渡，手柄仍由编辑系统控制。",
   "slug": "textinput",
   "imageFile": "textinput_02.png",
   "changed": [
@@ -1384,9 +1423,15 @@ const rows=[
   "tests": [
    "选择菜单可显示文字并触发扩展命令"
   ],
+  "interaction": "去掉光感菜单的第二道边框，维持内容内距。无光感主题单独绘制实色底与轮廓，长按状态见手记页。",
   "slug": "textselection",
   "imageFile": "textselection_03.png",
-  "changed": [],
+  "changed": [
+   "light",
+   "dark",
+   "ink",
+   "ink-dark"
+  ],
   "regression": [
    {
     "name": "选择菜单可显示文字并触发扩展命令",
@@ -1420,6 +1465,7 @@ const rows=[
   "tests": [
    "大标题 138 到 56，回顶恢复，半模态保留 8vp"
   ],
+  "interaction": "普通、渐变和过渡三种滚动效果均校验操作键命中。渐变背景外延 32vp，前景保持清晰，深色去掉白罩，底线按物理像素绘制。",
   "slug": "titlebar",
   "imageFile": "titlebar_02.png",
   "changed": [],
@@ -1455,6 +1501,7 @@ const rows=[
   "tests": [
    "连续提示替换并按总时长摘除"
   ],
+  "interaction": "保存成功实拍显示厚材质背板、图标与文字。退场计入总驻留时长，极短显示时间跳过淡入淡出。",
   "slug": "toast",
   "imageFile": "toast_02.png",
   "changed": [],
@@ -1490,6 +1537,7 @@ const rows=[
   "tests": [
    "状态按钮禁用时阻止点击，启用后可键盘切换"
   ],
+  "interaction": "对照相册多选和取消后的状态色、文字边界。状态过渡接入统一时长策略，墨屏保留反相反馈。",
   "slug": "togglebutton",
   "imageFile": "togglebutton_02.png",
   "changed": [
@@ -1529,6 +1577,7 @@ const rows=[
   "tests": [
    "开关中间帧混色，取消后恢复原色"
   ],
+  "interaction": "头部开关按住显示反馈，移出或取消后恢复，不误提交。拖动时直接跟手，松开后按系统偏好切换。",
   "slug": "toggleswitch",
   "imageFile": "toggleswitch_02.png",
   "changed": [
@@ -1568,6 +1617,7 @@ const rows=[
   "tests": [
    "悬浮工具栏六项收纳，长按不触发点击"
   ],
+  "interaction": "相册三项工具保持底部平铺，未套用悬浮页签的宽度。核对图文居中和删除后的撤销入口。",
   "slug": "toolbar",
   "imageFile": "toolbar_02.png",
   "changed": [],
@@ -1608,8 +1658,8 @@ function render(){
       <div class="grid">${picture('../reference/design/img/'+r.imageFile,'官方 · 图 '+r.image,true)}
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
       ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
-      <dl>${[['对照',r.difference],['本轮',r.change],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
-      <div class="links"><code>${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
+      <dl>${[['对照',r.difference],['首轮',r.change],['本次复审',r.interaction],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      <div class="links"><code>首轮 · ${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
       <details><summary>官方示例与本地源码</summary>
       <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
       ${r.source?' · <a href="../reference/source/'+r.source+'.ets">'+r.source+'.ets</a>':''}

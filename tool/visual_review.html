@@ -30,10 +30,10 @@ details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summ
 <input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
 <select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
 <select id="area" aria-label="类别"><option value="">全部类别</option><option>视觉</option><option>组件</option><option>动效</option><option>验证</option></select>
-<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button></div>
+<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button><button data-mode="ink-dark">深纸墨屏</button></div>
 <label><input style="min-width:0" type="checkbox" id="delta"> 只看当前主题有变化的图</label>
 </nav>
-<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
+<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="motion.html">交互关键帧和模拟器实拍</a><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
 </header>
 <main id="items"></main>
 <script>
@@ -61,8 +61,8 @@ function render(){
       <div class="grid">${picture('../reference/design/img/'+r.imageFile,'官方 · 图 '+r.image,true)}
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
       ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
-      <dl>${[['对照',r.difference],['本轮',r.change],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
-      <div class="links"><code>${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
+      <dl>${[['对照',r.difference],['首轮',r.change],['本次复审',r.interaction],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      <div class="links"><code>首轮 · ${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
       <details><summary>官方示例与本地源码</summary>
       <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
       ${r.source?' · <a href="../reference/source/'+r.source+'.ets">'+r.source+'.ets</a>':''}

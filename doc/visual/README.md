@@ -1,15 +1,23 @@
 # harmony_ui 视觉评审与执行计划
 
-[打开可筛选的对照页](index.html) · [示例场景与配图对应表](SCENES.md) · [逐项差异、证据和验收条件](CHECKLIST.md) · [可检索的数据](review.json) · [首轮架构评审](../UI-REVIEW-0.6.3.md)
+[打开可筛选的对照页](index.html) · [光感、按压关键帧与模拟器实拍](motion.html) · [示例场景与配图对应表](SCENES.md) · [逐项差异、证据和验收条件](CHECKLIST.md) · [可检索的数据](review.json) · [首轮架构评审](../UI-REVIEW-0.6.3.md)
 
 ## 结论和边界
 
 评审覆盖 [华为控件概览](https://developer.huawei.com/consumer/cn/doc/design-guides/general_overview-0000001929599380) 的 42 个设计主题。每项关联一张代表图、一份主要开发参考及其中的示例代码位置、一个公开入口和一个 Flutter 场景。部分主题有多个相关组件，例如子页签同时涉及 TabBar 和 ChipGroup，列表项也不能代表列表的全部交互。完整图库入口见 [配图索引](../UX-IMAGES-INDEX.md)。
 
 - 官方资料采用仓库 [镜像清单](../reference/manifest.json) 标记的 2026-11-07 快照，已用 upstream.sh verify 校验。部分官网页面需要 JavaScript，正文、示例和配图以本地镜像为准。没有逐页验证线上最新版、运行全部 ArkTS 示例或逐张审核整个图库。
-- 样本为固定内容的 Flutter Widget 测试渲染。浅色、深色、墨屏各 42 图，共 126 图。16 个控件的 41 张画面有静态变化，保留对应改前图。其余变化包含触摸、宽屏和减少动画等无法用该静态场景证明的行为。改前图取自本轮专项开始时的工作区，已含首轮架构调整。
-- 三主题取 360vp 宽、2 倍像素比，裁成 208、248 或 432vp 高的局部窗口。另测 320×640、1.3 倍字和 840×640、标准字的浅色布局。共 210 个控件场景，按 5 组测试执行。按场景检查可见目标、非空尺寸、左右边界和异常，弹层在展开后取样。
-- 使用 Hiragino Sans GB 和 Material Icons。官方图的字体、内容、DPR、背景和视口通常不同。只能据此判断结构与状态，不能计算原生像素一致率。墨屏为视觉策略模拟。未连接设备，系统字体、动态材质、触控震动、残影和实机帧率均待验。
+- [逐项清单](CHECKLIST.md) 中的「本次复审」记录四主题检查结果。静态基线为 42 项 × 浅色、深色、墨屏、深纸墨屏，共 168 张 PNG。控件对照页改前列保留最早可用的差异图。原有三主题 126 图及 210 种布局是首轮范围。
+- 每个主题都测 320vp 宽配 1.3 倍字、360vp 和 840vp 宽配标准字，共 504 种布局，按 12 组执行。检查可见目标、尺寸、横向边界与渲染异常。360vp 样本按两倍像素比输出，弹层在展开后取样。
+- [场景对照](scene-review.html) 保留原有 8 个可操作页面，按 42 个取样动作更新右列，左列是同一组官方代表图。字体、视口、背景和示例数据不同，无法据此换算还原百分比。
+- [交互对照](motion.html) 采用相同样本和触点路径，比对 `ff19338` 和 `fc29a1d` 的 4 主题 × 6 帧，共 48 张。对照原始 RGBA 像素验证回落与墨屏无光斑。下方 10 张截图来自 Mate 90 Pro 模拟器上运行的 HarmonyOS 7.0.0 调试包。实机帧率、光学折射、触感与墨屏残影未验证。
+
+## 沉浸光感和交互复审
+
+| 提交 | 修复和核对项 | 证据 |
+| --- | --- | --- |
+| `45de516` | 材质渐隐只作用于背景，内缘沿圆角闭合。参照底部页签图 19、21、22 按项数限宽并留出左右边距。按压跟踪首指、保留退场落点，取消和快速点击分别复位 | [材质与按压测试](../../test/light_motion_test.dart) · [华为沉浸光感指南](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/arkts-immersive-light-sense-component-adaptation/) · [典型场景](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/arkts-immersive-light-sample) |
+| `fc29a1d` | 校准滚动标题、变换坐标下的点光源、开关和侧滑取消、分段改选、列表选中轮廓。减少动态效果时缩短装饰动画，保留进度状态 | [交互测试](../../test/interaction_motion_test.dart) · [点光源测试](../../test/point_light_test.dart) · [分段按钮 ETS](../reference/source/segmentbutton.ets) |
 
 ## 首轮实施记录
 
@@ -82,7 +90,9 @@ python3 tool/visual_review.py --check
 
 ### 复现本机基线
 
-库在 OHOS Flutter 3.35.8 和 3.47.5 各通过 970 条测试，示例在 3.47.5 通过 440 条。两套库环境与示例分别分析通过。示例要求 Dart 3.10.7 及以上。用 OHOS SDK 在混合依赖工作区直接分析根目录时，示例 icons_page.dart 会报 3 条 RegExp 弃用提示。独立的 Flutter 3.47.5 环境整体分析通过。截图用 .fvmrc 指向的 oh-3.35.7-release 目录，实际 Flutter 为 3.35.8-ohos-1.0.4，框架修订 04d2008b35。默认测试不读外部字体也不写图。精确 PNG 检查仅供相同 SDK、字体及渲染环境使用，执行 126 张截图的字节比较。
+本次库测试在 .fvmrc 的 OHOS SDK 运行，994 项通过。example 使用 Flutter 3.47.5，456 项通过，默认跳过的截图用例另行采集 42 个状态。库 lib/test 与 example 分开分析通过，根目录混合依赖分析会额外报告 icons_page.dart 的 3 条 RegExp 弃用提示。GitHub 最新 stable 对 material.dart 的弃用另见 [CI 日志](https://github.com/shaohushuo/harmony_ui/actions/runs/51880586449)，本轮未迁移框架依赖。
+
+默认测试不写图。下列命令在同一 SDK、字体和渲染环境中执行 168 张 PNG 字节比较。将测试路径替换为 test/light_motion_test.dart，并将两个 VISUAL_OUT、VISUAL_CHECK 参数替换为 `--dart-define=MOTION_OUT=/tmp/harmony-motion`，可采集当前版本 24 张交互帧。
 
 ```sh
 sdk="$HOME/fvm/versions/ohos/oh-3.35.7-release"
@@ -95,4 +105,4 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
   test/visual_review_test.dart
 ```
 
-更新基线时移除 VISUAL_CHECK，先把 VISUAL_OUT 指向临时目录。确认变动符合预期后再替换 current 中的对应图并重新生成对照页。before 只保留本轮改前有差异的图，避免丢失历史证据。
+更新基线时移除 VISUAL_CHECK，先把 VISUAL_OUT 指向临时目录。确认变动符合预期后再替换 current 中的对应图并重新生成对照页。before 仅新增此前未保存的差异图，避免丢失历史证据。

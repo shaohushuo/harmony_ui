@@ -13,7 +13,7 @@ DOC = ROOT / 'doc'
 VIS = DOC / 'visual'
 REF = DOC / 'reference'
 BASE = 'https://developer.huawei.com/consumer/cn/doc/'
-THEMES = ('light', 'dark', 'ink')
+THEMES = ('light', 'dark', 'ink', 'ink-dark')
 
 
 def read(path):
@@ -40,6 +40,7 @@ def records(notes):
         require(row['design'] == ux[slug]['doc'], f'{slug} 设计文档已变化')
         require(f"'{slug}':" in fixture, f'{slug} 缺少渲染样本')
         require(row['priority'] in ('P1', 'P2', 'P3') and all(row.values()), slug)
+        require(row.get('interaction', '').strip(), f'{slug} 缺少光感与交互复审记录')
         symbol = symbols[row['symbol']]
         test_file = 'test/' + row['priority'].lower() + '_test.dart'
         suite = read(ROOT / test_file)
@@ -84,7 +85,7 @@ def records(notes):
 def markdown(rows):
     lines = ['# 42 项视觉差异和验收清单', '',
              '由 tool/visual_review.py 生成。修改 review.json 后重新生成。'
-             ' [执行计划](README.md) · [并排对照](index.html)', '',
+             ' [执行计划](README.md) · [并排对照](index.html) · [交互关键帧和模拟器实拍](motion.html)', '',
              'P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目标仍须逐条核验。'
              '图号是本次选取的代表图。'
              '单个样本只覆盖注明的状态，示例行号对应本地官方快照。', '']
@@ -94,7 +95,7 @@ def markdown(rows):
         for r in group:
             slug = r['slug']
             images = ' · '.join(f'[{title}](current/{mode}/{slug}.png)'
-                                for mode, title in zip(THEMES, ('浅色', '深色', '墨屏')))
+                                for mode, title in zip(THEMES, ('浅色', '深色', '墨屏', '深纸墨屏')))
             old = ' · '.join(f'[改前 {mode}](before/{mode}/{slug}.png)'
                              for mode in r['changed'])
             if old:
@@ -111,8 +112,9 @@ def markdown(rows):
                 f" · [开发文档]({r['apiUrl']}) · [示例 L{r['sampleLine']}](../reference/api/{r['api']}.md#L{r['sampleLine']})"
                 f" · [`{r['symbol']}`](../../{r['file']}#L{r['line']}){extra}", '',
                 f"- **对照**　{r['difference']}",
-                f"- **本轮**　{r['change']}",
-                f"- **提交与回归**　{commits} · {tests}",
+                f"- **首轮**　{r['change']}",
+                f"- **本次复审**　{r['interaction']}",
+                f"- **首轮提交与回归**　{commits} · {tests}",
                 f"- **待办**　{r['gap']}",
                 f"- **验收**　{r['acceptance']}", '', images, ''])
     return '\n'.join(lines)
@@ -130,6 +132,18 @@ def main():
                 print(slug, json.dumps(row, ensure_ascii=False, indent=2))
         return
     rows = list(records(notes))
+    require((VIS / 'motion.html').is_file(), '缺少交互关键帧对照页')
+    for theme in THEMES:
+        for state in ('idle', 'down', 'hold', 'move', 'release', 'rest'):
+            for phase in ('before', 'after'):
+                frame = VIS / 'motion' / phase / f'{theme}-{state}.webp'
+                with frame.open('rb') as source:
+                    header = source.read(12)
+                require(header[:4] == b'RIFF' and header[8:] == b'WEBP', str(frame))
+    rows_html = read(VIS / 'motion.html')
+    photos = set(re.findall(r'motion/simulator/([a-z-]+[.]jpg)', rows_html))
+    require(photos and photos == {p.name for p in (VIS / 'motion/simulator').glob('*.jpg')},
+            '模拟器实拍文件与对照页不一致')
     payload = json.dumps(rows, ensure_ascii=False, indent=1).replace('<', r'\u003c')
     template = read(ROOT / 'tool/visual_review.html')
     date = load(REF / 'manifest.json')['referenceFetchedAt'][:10]
