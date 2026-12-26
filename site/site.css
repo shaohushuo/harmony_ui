@@ -8,11 +8,10 @@
     'PingFang SC',
     'Microsoft Yahei',
     sans-serif;
-  color: #101b32;
-  --blue: #0a59f7;
-  --ink: #101b32;
-  --muted: #53647a;
-  --line: #e3e9f1;
+  color: var(--ink);
+  background: var(--page);
+  color-scheme: light;
+  accent-color: var(--accent);
   scroll-behavior: smooth;
 }
 * {
@@ -57,7 +56,7 @@ button:hover {
   color: var(--blue);
 }
 :focus-visible {
-  outline: 3px solid #1464ff;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 img,
@@ -128,7 +127,7 @@ footer {
 .pill {
   display: inline-flex;
   justify-content: center;
-  background: var(--blue);
+  background: var(--accent);
   color: white;
   border-radius: 50px;
   line-height: 1;
@@ -280,7 +279,7 @@ p {
 }
 .toggle b {
   width: 48px;
-  background: var(--blue);
+  background: var(--accent);
   border-radius: 20px;
   padding: 3px;
 }
@@ -310,14 +309,14 @@ p {
 .player small {
   display: block;
   font-size: 12px;
-  color: #526378;
+  color: var(--muted);
   font-weight: 400;
 }
 .player svg {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--blue);
+  background: var(--accent);
   color: white;
   margin-left: 12px;
 }
@@ -391,7 +390,7 @@ p {
   transform: translateY(-10px);
 }
 .devices {
-  background: #f2f7fd;
+  background: var(--surface);
   text-align: center;
 }
 .deviceLinks {
@@ -404,7 +403,7 @@ p {
   justify-content: center;
   gap: 18px;
   border-radius: 24px;
-  background: white;
+  background: var(--page);
   flex: 1;
   min-width: 0;
   padding-bottom: 18px;
@@ -432,7 +431,7 @@ p {
   width: 22px;
   height: 22px;
   stroke-width: 1.65;
-  color: #1365e8;
+  color: var(--blue);
 }
 .themes {
   border-radius: 28px;
@@ -792,7 +791,7 @@ footer {
 #levels div {
   display: flex;
   gap: 2px;
-  background: #eef2f6;
+  background: var(--hover);
   border-radius: 28px;
   padding: 4px;
 }
@@ -804,7 +803,7 @@ footer {
   border-radius: 24px;
 }
 #levels button[aria-pressed='true'] {
-  background: white;
+  background: var(--surface);
   box-shadow: 0 2px 9px #18345616;
   color: var(--blue);
 }
@@ -823,7 +822,7 @@ footer {
   border: none;
   border-radius: 24px;
   padding: 9px 14px;
-  background: #eef2f7;
+  background: var(--hover);
   font-weight: 550;
 }
 #light .more {
@@ -995,5 +994,270 @@ footer {
   }
   .deviceLinks {
     justify-items: stretch;
+  }
+}
+/* HarmonyOS palette.css is generated from OhosColors. */
+.appearance {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--hover);
+  flex-shrink: 0;
+}
+.appearance select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.appearance:focus-within {
+  outline: 2px solid var(--blue);
+}
+.appearance:hover {
+  color: var(--blue);
+}
+.inkHint {
+  display: none;
+}
+:root[data-dark] {
+  color-scheme: dark;
+}
+[data-dark] header {
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
+}
+[data-dark] .hero {
+  background-color: #010511;
+  background-image: linear-gradient(90deg, #01051166, transparent 75%), url(media/night.jpg);
+}
+[data-dark] .hero p {
+  color: #ffffffc9;
+}
+[data-dark] .release,
+[data-dark] .glass {
+  background: #ffffff17;
+  color: var(--ink);
+  border-color: #ffffff36;
+}
+[data-dark] .glass:hover {
+  background: #ffffff33;
+}
+[data-dark] .home nav,
+[data-dark] .home .float {
+  background: linear-gradient(130deg, #242935e8, #121925b5);
+  border: 1px solid #ffffff21;
+  box-shadow:
+    inset 0 1px 1px #fff3,
+    0 8px 28px #0003;
+}
+[data-dark] .home.scrolled nav {
+  background-color: #101216cc;
+}
+:root[data-dark][data-light='quiet'] .home :is(nav, .float) {
+  background: var(--surface);
+}
+[data-dark] .cards a:first-child {
+  background: linear-gradient(160deg, #192937, #135267);
+}
+[data-dark] .cards a:nth-child(2) {
+  background: linear-gradient(140deg, #132c39, #005068);
+}
+[data-dark] .cards a:last-child {
+  background: linear-gradient(160deg, #37271f, #7b4029);
+}
+[data-dark] .cards p {
+  color: #ffffffc9;
+}
+[data-dark] .cards a:hover {
+  color: white;
+}
+[data-dark] :is(.intensity select, #levels div, .install) {
+  background: var(--surface);
+}
+[data-dark] #levels button[aria-pressed='true'] {
+  background: var(--page);
+}
+[data-dark] .deviceLinks a {
+  background: var(--popup);
+}
+[data-dark] .deviceLinks a:hover {
+  color: white;
+}
+@media (max-width: 760px) {
+  [data-dark] .hero {
+    background:
+      linear-gradient(#010511 43%, transparent 58%),
+      url(media/night.jpg) 85% bottom/auto 57% no-repeat,
+      #010511;
+  }
+}
+@media (max-width: 860px) {
+  .home .repo {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .home .compact span {
+    display: none;
+  }
+  .home .brand {
+    font-size: 17px;
+  }
+  .home .compact {
+    padding: 11px;
+  }
+  .home nav {
+    gap: 5px;
+    padding-left: 9px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-dark] .home :is(nav, .float, .glass) {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+/* Paper modes use opaque fills, strokes and no press animation. */
+:root[data-ink] {
+  --ink: var(--print);
+  --muted: var(--print);
+  --page: var(--paper);
+  --surface: var(--paper);
+  --blue: var(--print);
+  --accent: var(--print);
+  --line: var(--print);
+  --hover: var(--paper);
+  --tint: var(--paper);
+  scroll-behavior: auto;
+}
+[data-ink] *,
+[data-ink] *:before,
+[data-ink] *:after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+}
+[data-ink] img {
+  filter: grayscale(1);
+}
+[data-ink] .luminous:before,
+[data-ink] .luminous:after,
+[data-ink] .lightHint,
+[data-ink] :is(#levels, .intensity, #purpose, .seascape) {
+  display: none;
+}
+[data-ink] .inkHint {
+  display: block;
+  margin-bottom: 16px;
+}
+[data-ink] #light {
+  display: block;
+}
+[data-ink] .home .hero,
+[data-ink] .devices,
+[data-ink] header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--print);
+}
+[data-ink] .home header {
+  background: none;
+  border: none;
+}
+:root[data-ink]
+  .home
+  :is(nav, .float, .glass, .release, .appearance, .install, .cards a, .deviceLinks a) {
+  background: var(--paper);
+  color: var(--print);
+  border: 1px solid var(--print);
+}
+:root[data-ink] .home :is(p, small, .install button) {
+  color: var(--print);
+}
+[data-ink] .home .pill:not(.glass),
+[data-ink] .player svg,
+[data-ink] .toggle b,
+[data-ink] .release i {
+  background: var(--print);
+  color: var(--paper);
+}
+[data-ink] .toggle b:after {
+  background: var(--paper);
+}
+[data-ink] .home :is(.float, .pill, .handset, .cards img, .deviceLinks a) {
+  transform: none !important;
+  scale: 1 !important;
+}
+[data-ink] .handset {
+  border: 1px solid var(--print);
+}
+[data-ink] .install div + div {
+  border-color: var(--print);
+}
+[data-ink] .home a:hover {
+  text-decoration: underline;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+.swatches button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 550;
+  background: var(--surface);
+  border: 1px solid transparent;
+}
+.swatches i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #8885;
+  background: linear-gradient(125deg, #fff 50%, #0a59f7 50%);
+}
+[data-appearance='dark'] i {
+  background: linear-gradient(125deg, #202224 50%, #317af7 50%);
+}
+[data-appearance='ink'] i {
+  background: linear-gradient(125deg, #fff 50%, black 50%);
+}
+[data-appearance='ink_dark'] i {
+  background: linear-gradient(125deg, #1a1a1a 50%, white 50%);
+}
+.swatches button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--tint);
+}
+[data-ink] .swatches button {
+  border-color: var(--print);
+}
+[data-ink] .swatches i {
+  filter: grayscale(1);
+  border: 1px solid currentColor;
+}
+[data-ink] .swatches button[aria-pressed='true'] {
+  background: var(--print);
+  color: var(--paper);
+}
+@media (max-width: 625px) {
+  .swatches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .swatches button {
+    padding: 9px 12px;
+    justify-content: center;
   }
 }

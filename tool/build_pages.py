@@ -109,6 +109,30 @@ def catalog():
     return dict(version=api['version'], controls=controls, scenes=scenes)
 
 
+def palette():
+    """Translate the package's ARGB tokens to the CSS RGBA order."""
+    source = (ROOT / 'lib/src/theme/ohos_colors.dart').read_text()
+    colors = {name: '#' + value[2:] + value[:2] for name, value in
+              re.findall(r'static const Color (\w+) = Color\(0x([0-9A-Fa-f]{8})\);', source)}
+    pairs = {
+        'page': ('background', 'backgroundDark'),
+        'surface': ('compBackgroundPrimary', 'compBackgroundPrimaryDark'),
+        'popup': ('popup', 'popupDark'),
+        'accent': ('highlight', 'highlightDark'),
+        'blue': ('highlight', 'highlightTextDark'),
+        'ink': ('textPrimaryLight', 'textPrimaryDark'),
+        'muted': ('textSecondaryLight', 'textSecondaryDark'),
+        'tint': ('emphasizeTertiary', 'emphasizeSecondaryDark'),
+        'hover': ('interactiveHover', 'interactiveHoverDark'),
+        'line': ('interactivePressed', 'interactivePressedDark'),
+        'paper': ('inkBackground', 'inkBackgroundDark'),
+        'print': ('inkForeground', 'inkForegroundDark'),
+    }
+    return ''.join(selector + '{' + ''.join(f'--{key}:{colors[names[i]]};'
+                                           for key, names in pairs.items()) + '}\n'
+                   for i, selector in enumerate((':root', ':root[data-dark]')))
+
+
 def build():
     data = catalog()
     web = ROOT / 'example/build/web'
@@ -118,6 +142,7 @@ def build():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / 'site', OUT)
     shutil.copytree(web, OUT / 'demo')
+    (OUT / 'palette.css').write_text(palette())
     shutil.copyfile(ROOT / 'assets/brand/logo.svg', OUT / 'logo.svg')
     shutil.copyfile(ROOT / 'assets/brand/themes.jpg', OUT / 'media/themes.jpg')
     (OUT / 'catalog.json').write_text(json.dumps(data, ensure_ascii=False))

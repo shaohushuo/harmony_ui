@@ -36,10 +36,10 @@ nav {
 }
 .choose {
   gap: 8px;
-  background: #eef4ff;
+  background: var(--tint);
   border-radius: 12px;
   padding: 9px 14px;
-  color: #134bb5;
+  color: var(--blue);
 }
 .choose span {
   font-size: 16px;
@@ -133,11 +133,11 @@ main {
   height: 19px;
 }
 .tools button:hover {
-  background: #e5efff;
+  background: var(--hover);
 }
 .tools [aria-pressed='true'],
 .tools [aria-pressed='true']:hover {
-  background: var(--blue);
+  background: var(--accent);
   color: #fff;
 }
 .actions button {
@@ -276,7 +276,7 @@ iframe {
   background: currentColor;
   border-radius: 8px;
 }
-.dark .screen {
+[data-dark] .screen {
   background: #161616;
   color: white;
 }
@@ -397,6 +397,7 @@ iframe {
   display: none;
 }
 aside {
+  background: var(--surface);
   overflow: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
@@ -407,7 +408,7 @@ aside {
 }
 #summary {
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(135deg, #f9fbff, #fff);
+  background: var(--page);
 }
 .eyebrow,
 .ref,
@@ -423,7 +424,7 @@ aside {
   font-weight: 550;
 }
 .eyebrow button {
-  color: #53647a;
+  color: var(--muted);
 }
 h1 {
   font-size: clamp(27px, 2.15vw, 36px);
@@ -445,14 +446,14 @@ aside p {
 }
 #related button {
   font-size: 13px;
-  color: #394861;
-  background: #eef2f7;
+  color: var(--ink);
+  background: var(--hover);
   padding: 5px 12px;
   border-radius: 18px;
 }
 #related button[aria-pressed='true'] {
   color: var(--blue);
-  background: #e1ecff;
+  background: var(--tint);
 }
 .ref strong {
   font:
@@ -481,7 +482,7 @@ aside p {
   font-weight: 550;
   padding: 18px 0 12px;
   border-bottom: 2px solid transparent;
-  color: #56647a;
+  color: var(--muted);
 }
 .tabs button[aria-pressed='true'] {
   border-color: var(--blue);
@@ -530,7 +531,7 @@ pre code {
 }
 .source {
   font-size: 12px;
-  color: #617187;
+  color: var(--muted);
   margin-top: 13px;
   flex-wrap: wrap;
 }
@@ -542,11 +543,11 @@ pre code {
 }
 #api article code {
   font-weight: 650;
-  color: #114da7;
+  color: var(--blue);
 }
 #api article small {
   display: block;
-  color: #55637b;
+  color: var(--muted);
   margin: 3px 0;
 }
 #about a {
@@ -575,7 +576,7 @@ dialog::backdrop {
   width: 38px;
   line-height: 38px;
   border-radius: 50%;
-  background: #edf1f6;
+  background: var(--hover);
 }
 input {
   width: 100%;
@@ -583,7 +584,7 @@ input {
   border-radius: 15px;
   padding: 12px 15px;
   margin: 16px 0;
-  background: #f0f4fa;
+  background: var(--hover);
 }
 #choices {
   max-height: 55dvh;
@@ -592,7 +593,7 @@ input {
 #choices h3 {
   font-size: 14px;
   margin: 10px 0;
-  color: #56627a;
+  color: var(--muted);
 }
 #choices section {
   display: grid;
@@ -603,13 +604,13 @@ input {
   font-size: 14px;
   text-align: left;
   padding: 11px 9px;
-  background: #f5f8fb;
+  background: var(--hover);
   border-radius: 10px;
 }
 #choices button:hover,
 #choices [aria-current='true'] {
   color: var(--blue);
-  background: #e0edff;
+  background: var(--tint);
 }
 @media (max-width: 1080px) {
   #studio {
@@ -758,30 +759,15 @@ dialog {
 .ink .luminous:after {
   display: none;
 }
-.ink #studio,
 .ink .settings,
 .ink .actions,
 .ink .deviceswitch,
 .ink dialog,
 .ink .choose {
-  background: white;
-  color: black;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-.ink .settings,
-.ink .actions,
-.ink .deviceswitch,
-.ink dialog,
-.ink .choose {
-  border: 1px solid black;
-}
-.ink .tools [aria-pressed='true'] {
-  background: black;
-  color: white;
+  border: 1px solid var(--print);
 }
 .ink #frame {
-  filter: none;
+  filter: grayscale(1);
 }
 .ink .luminous[data-press] {
   scale: 1;
@@ -813,10 +799,7 @@ dialog {
 }
 #poses [aria-pressed='true'] {
   color: white;
-  background: var(--blue);
-}
-.ink #poses [aria-pressed='true'] {
-  background: black;
+  background: var(--accent);
 }
 [data-device='fold'] #frame {
   border-radius: 40px;
@@ -929,11 +912,11 @@ dialog {
 [data-device='car'] .console {
   gap: 42px;
 }
-.dark :is(.desktop, .dock) {
+[data-dark] :is(.desktop, .dock) {
   background: #212635;
   color: white;
 }
-.dark .dock i {
+[data-dark] .dock i {
   background: #fff2;
 }
 .ink :is(.desktop, .dock) {
@@ -981,4 +964,102 @@ dialog {
   .actions button {
     width: 24px;
   }
+}
+[data-dark] #studio[data-device='phone']:before,
+[data-dark] #studio[data-device='fold']:before {
+  background: url(media/night.jpg) 77% center/cover;
+}
+[data-dark] #studio:after {
+  background: #0003;
+}
+[data-dark] :is(.deviceswitch, .actions, .settings, dialog) {
+  background: color-mix(in srgb, var(--popup) 88%, transparent);
+  border-color: #ffffff29;
+  color: var(--ink);
+}
+[data-dark] :is(#size, .settings) {
+  border-color: #ffffff38;
+}
+[data-dark] :is(#loading, .editor) {
+  background: var(--page);
+  color: var(--ink);
+}
+[data-dark] #studio:not([data-device='phone']):after {
+  background: #0003;
+}
+[data-dark]
+  :is(
+    .choose,
+    #related [aria-pressed='true'],
+    #choices [aria-current='true'],
+    #api article code,
+    .ref a,
+    .source a,
+    .tabs button[aria-pressed='true'],
+    .eyebrow,
+    #about a
+  ) {
+  color: color-mix(in srgb, var(--blue) 70%, white);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-dark] :is(.deviceswitch, .actions, .settings, dialog) {
+    background: var(--surface);
+  }
+}
+[data-ink]
+  .ink
+  :is(
+    header,
+    #studio,
+    dialog,
+    .desktop,
+    .dock,
+    .settings,
+    .actions,
+    .deviceswitch,
+    .choose,
+    #related button,
+    #choices button,
+    #query,
+    .editor,
+    .screen,
+    #loading
+  ) {
+  background: var(--paper);
+  color: var(--print);
+  border-color: var(--print);
+}
+[data-ink] .ink :is(.choose, #related button, #choices button, .editor, #query) {
+  border: 1px solid var(--print);
+}
+[data-ink]
+  .ink
+  :is(
+    .tools [aria-pressed='true'],
+    #poses [aria-pressed='true'],
+    #related [aria-pressed='true'],
+    #choices [aria-current='true']
+  ) {
+  background: var(--print);
+  color: var(--paper);
+}
+[data-ink]
+  .ink
+  :is(
+    .filename,
+    .filename button,
+    code span,
+    #api article code,
+    .ref a,
+    .source a,
+    .tabs button[aria-pressed='true'],
+    .eyebrow,
+    #about a
+  ) {
+  color: var(--print);
+  border-color: var(--print);
+}
+[data-ink] .ink :is(.tools button, #related button, #choices button):hover {
+  outline: 1px solid var(--print);
+  outline-offset: -2px;
 }

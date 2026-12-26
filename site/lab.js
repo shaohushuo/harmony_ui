@@ -36,7 +36,7 @@ let scenes,
   revision = 0,
   timer;
 const theme = $('theme');
-if ([...theme.options].some((o) => o.value === param.get('theme'))) theme.value = param.get('theme');
+theme.value = appearance.mode;
 
 function make(tag, text, cls) {
   const el = document.createElement(tag);
@@ -60,12 +60,7 @@ function save() {
   history.replaceState(null, '', url);
 }
 function syncTheme() {
-  document.body.classList.toggle('ink', theme.value.startsWith('ink'));
-  $('studio').classList.toggle(
-    'dark',
-    ['ink_dark', 'dark'].includes(theme.value) ||
-      (theme.value === 'system' && matchMedia('(prefers-color-scheme: dark)').matches),
-  );
+  if (appearance.mode !== theme.value) appearance.set(theme.value);
 }
 function configure() {
   syncTheme();
@@ -320,7 +315,6 @@ async function start() {
   };
   $('retry').onclick = loadFrame;
   theme.onchange = configure;
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
   function buildPostures() {
     $('poses').replaceChildren(
       ...Object.entries(foldModels[model.value]).map(([id, [label]]) => {

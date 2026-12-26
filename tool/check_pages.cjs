@@ -8,7 +8,23 @@ async function check(page, base) {
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
   });
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(base);
+  assert.equal(await page.locator('html[data-dark]').count(), 1);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForSelector('html:not([data-dark])');
+  for (const mode of ['dark', 'ink', 'ink_dark', 'light']) {
+    await page.click('[data-appearance=' + mode + ']');
+    assert.equal(await page.inputValue('#theme'), mode);
+    assert.equal(await page.locator('html[data-ink]').count(), Number(mode.startsWith('ink')));
+    assert.equal(await page.locator('html[data-dark]').count(), Number(mode.endsWith('dark')));
+    assert.equal(
+      await page.locator('.compact').evaluate((a) => new URL(a.href).searchParams.get('theme')),
+      mode,
+    );
+  }
+  await page.reload();
+  assert.equal(await page.inputValue('#theme'), 'light');
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);

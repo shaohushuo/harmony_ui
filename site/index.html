@@ -9,8 +9,10 @@
       content="在 Flutter 中体验鸿蒙设计。探索 42 个控件、8 个完整场景和四种主题，切换手机、折叠屏、鸿蒙 PC、智慧屏和车机预览。"
     />
     <link rel="icon" href="logo.svg" />
+    <script src="appearance.js"></script>
+    <link rel="stylesheet" href="palette.css" />
     <link rel="stylesheet" href="site.css" />
-    <link rel="preload" as="image" href="media/tide.jpg" />
+
     <script defer src="site.js"></script>
   </head>
   <body class="home">
@@ -22,6 +24,19 @@
           ><a href="lab.html?item=button">组件文档</a><a href="#start">快速开始</a>
         </div>
         <a class="repo" href="https://github.com/shaohushuo/harmony_ui">GitHub ↗</a>
+        <label class="appearance" title="页面外观">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z" />
+          </svg>
+          <select id="theme" aria-label="页面外观">
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+            <option value="ink">墨水屏</option>
+            <option value="ink_dark">深色墨水屏</option>
+          </select>
+        </label>
         <a class="pill compact" href="lab.html">在线体验 <span>→</span></a>
       </nav>
     </header>
@@ -62,8 +77,11 @@
         <div class="lightIntro">
           <small>HarmonyOS 7 · 沉浸光感</small>
           <h2>指尖所至，光影随行</h2>
-          <p>
+          <p class="lightHint">
             在海面上的卡片轻按、滑动，观察光沿边缘移动。切换材质厚度，看看背景如何从清晰的风景变成柔和的色块。
+          </p>
+          <p class="inkHint">
+            墨水屏外观以实线和留白分隔内容。切换到浅色或深色外观，体验触点高光和材质变化。
           </p>
           <fieldset id="levels">
             <legend>材质厚度</legend>
@@ -173,9 +191,15 @@
             <small>视觉策略</small>
             <h2>从光感到纸感</h2>
           </div>
-          <a class="more" href="lab.html?item=settings&theme=ink">切换主题 ↗</a>
+          <a class="more" href="lab.html?item=settings">体验阅读设置 ↗</a>
         </div>
         <p>彩屏用光影传达层次，墨水屏用描边和留白标出边界。下面是同一份阅读设置。</p>
+        <div class="swatches" role="group" aria-label="切换整站外观">
+          <button data-appearance="light"><i></i>浅色</button>
+          <button data-appearance="dark"><i></i>深色</button>
+          <button data-appearance="ink"><i></i>墨水屏</button>
+          <button data-appearance="ink_dark"><i></i>深色墨水屏</button>
+        </div>
         <a href="lab.html?item=settings"
           ><img
             class="themes"

@@ -21,6 +21,12 @@
 | --- | --- | --- | --- | --- |
 | ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
 
+## 网站主题
+
+首页右上角的外观选择器和体验馆的「外观」共享浏览器偏好。默认跟随系统明暗，手动选择后在本机保存。分享链接可以指定[浅色](https://harmonyui.shaohushuo.com/?theme=light)、[深色](https://harmonyui.shaohushuo.com/?theme=dark)、[墨水屏](https://harmonyui.shaohushuo.com/?theme=ink)或[深色墨水屏](https://harmonyui.shaohushuo.com/?theme=ink_dark)。链接中的主题优先于本机偏好。
+
+构建时从 [OhosColors](../lib/src/theme/ohos_colors.dart) 提取品牌色、文字色、背景和交互色，将 ARGB 转成 CSS 使用的 RGBA，生成 `palette.css`。深色首页使用夜景背景，墨水屏模式隐藏光感交互，移除阴影和模糊，以实线标记边界。独立画廊保留原有应用内主题控制。
+
 ## 折叠屏与设备参考
 
 在 [Mate XT 单屏](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=xt&posture=cover&item=settings)里打开「定时调整」，再点双屏、三屏。外框切换时会改变同一个 Flutter 视图的宽高，保留当前演示的状态。分享链接包含机型与开合状态。重置按钮会重建当前演示。
