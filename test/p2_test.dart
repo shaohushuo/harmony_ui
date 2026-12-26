@@ -1,5 +1,5 @@
 import "support/test_image_provider.dart";
-import 'package:flutter/material.dart';
+import 'package:harmony_ui/src/material_compat.dart';
 import "package:flutter/services.dart";
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 /// HarmonyOS spacing scale, corner radii, breakpoints and motion tokens.
 ///

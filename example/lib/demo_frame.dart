@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'src/material_compat.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
 /// 示例容器外框 / 分隔线的颜色。

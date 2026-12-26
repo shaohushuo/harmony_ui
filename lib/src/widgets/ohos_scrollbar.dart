@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 import 'package:flutter/gestures.dart';
 
 import '../theme/ohos_motion.dart';

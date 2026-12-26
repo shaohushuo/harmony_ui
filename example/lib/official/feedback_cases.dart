@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import '../src/material_compat.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
 import 'case_frame.dart';

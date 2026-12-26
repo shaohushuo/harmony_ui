@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';

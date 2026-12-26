@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 /// Which **corner** of the anchor a magnifier bubble occupies.
 ///

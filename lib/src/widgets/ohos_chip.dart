@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 import '../theme/ohos_chip_metrics.dart';
 import '../theme/ohos_contrast.dart';

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/ohos_motion.dart';

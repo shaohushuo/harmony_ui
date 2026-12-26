@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';

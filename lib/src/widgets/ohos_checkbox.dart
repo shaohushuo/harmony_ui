@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';

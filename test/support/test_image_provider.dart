@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:harmony_ui/src/material_compat.dart';
 
 /// 可控的假图源，专供 `OhosImage` 的用例。
 ///

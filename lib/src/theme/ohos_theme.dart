@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 export 'ohos_theme_data.dart';
 export 'ohos_visual_policy.dart';

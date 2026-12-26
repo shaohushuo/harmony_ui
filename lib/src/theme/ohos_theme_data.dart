@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 import 'ohos_colors.dart';
 import 'ohos_typography.dart';

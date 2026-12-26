@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 /// A flexible blank area used to push content, matching the "空白" control in
 /// the HarmonyOS design guideline (e.g. an empty list bottom).

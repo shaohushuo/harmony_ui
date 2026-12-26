@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 /// 反白前景压在底色上，至少要这么多对比度才用它。
 ///

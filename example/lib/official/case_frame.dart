@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../src/material_compat.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
 import '../scenes/scene_frame.dart';

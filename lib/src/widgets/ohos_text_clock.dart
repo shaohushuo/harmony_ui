@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import '../material_compat.dart';
 
 import '../theme/ohos_theme.dart';
 
