@@ -337,6 +337,8 @@ class OhosButton extends StatelessWidget {
 
     final Widget content = Row(
       mainAxisSize: MainAxisSize.min,
+      // 图 02 的底部操作占满行宽，父级给紧约束时图标与标签仍作为整体居中。
+      mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         if (!loading && icon != null) ...<Widget>[
           IconTheme.merge(

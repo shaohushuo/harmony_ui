@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
 import '../scenes/scene_frame.dart';
+import 'case_frame.dart';
+import 'catalog.dart';
 import 'immersive_sample.dart';
 
 class OfficialGallery extends StatelessWidget {
@@ -40,6 +42,68 @@ class OfficialGallery extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 20),
+          OhosSubheader(title: '控件代表图 · ${officialCases.length} 项'),
+          SampleValue('', (term, filter) {
+            final matches = officialCases
+                .where(
+                  (item) =>
+                      item.label.contains(term) ||
+                      item.slug.contains(term.toLowerCase()),
+                )
+                .toList();
+            return Column(
+              children: [
+                OhosSearchBar(
+                  hintText: '按名称或英文标识查找',
+                  onChanged: (text) => filter(text.trim()),
+                ),
+                const SizedBox(height: 12),
+                if (matches.isEmpty) const Text('没有匹配的控件'),
+                for (int i = 0; i < matches.length; i += 7)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: SceneSurface(
+                      child: Column(
+                        children: [
+                          for (final (offset, item)
+                              in matches.skip(i).take(7).indexed)
+                            OhosListTile(
+                              key: ValueKey(item.slug),
+                              title: Text(item.label),
+                              subtitle: Text(
+                                item.hint,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    item.number,
+                                    style: theme.typography.labelSmall,
+                                  ),
+                                  const Icon(Icons.chevron_right),
+                                ],
+                              ),
+                              divider: offset < 6 && item != matches.last,
+                              onTap: () {
+                                FocusScope.of(context).unfocus();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => OfficialDetail(item),
+                                  ),
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }),
         ],
       ),
     );

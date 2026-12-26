@@ -250,6 +250,38 @@ void main() {
     }
   });
 
+  testWidgets('固定宽度按钮的标签、图文组合和加载游标居中', (tester) async {
+    for (final mode in ['text', 'icon', 'loading']) {
+      await tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 328,
+            child: OhosButton(
+              onPressed: () {},
+              loading: mode == 'loading',
+              icon: mode == 'icon' ? const Icon(Icons.add) : null,
+              pressShadow: OhosPressShadowType.blendWhite,
+              child: const Text('SAVE'),
+            ),
+          ),
+          themes['light']!,
+        ),
+      );
+      final outer = tester.getCenter(find.byType(OhosButton));
+      var content = tester.getRect(
+        mode == 'loading'
+            ? find.byType(CircularProgressIndicator)
+            : find.text('SAVE'),
+      );
+      if (mode == 'icon') {
+        content = content.expandToInclude(
+          tester.getRect(find.byIcon(Icons.add)),
+        );
+      }
+      expect(content.center.dx, closeTo(outer.dx, .5), reason: mode);
+    }
+  });
+
   testWidgets('悬浮栏按图 19/21/22 限宽，选中光池随项心滑动', (tester) async {
     for (final (width, count, expected) in [
       (320, 5, 288),

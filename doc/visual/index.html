@@ -21,19 +21,20 @@ img{display:block;width:100%;height:255px;object-fit:contain}figcaption{padding:
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}dt{font-weight:650}dd{margin:0}
 details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer}
 @media(max-width:680px){header,main{padding:12px}article{padding:14px}nav{gap:6px}figure a,figure span,img{height:206px}}
+.full figure a,.full img{height:clamp(310px,56vh,560px)}
 </style>
 <header>
 <small>HARMONY_UI　/　2026-11-07 官方资料快照</small>
 <h1>42 个控件的视觉对照</h1>
-<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。点图查看原尺寸。P1 至 P3 表示原计划批次。所有控件已做首轮修改，待办含未完成项与真机验收。</p>
+<p>左侧取官方代表图。「官方案例」显示 360 × 780vp 浅色整页，其余四个主题显示 360vp 宽局部渲染。点图查看原尺寸。P1 至 P3 表示原计划批次。所有控件已做首轮修改，待办含未完成项与真机验收。</p>
 <nav>
 <input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
 <select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
 <select id="area" aria-label="类别"><option value="">全部类别</option><option>视觉</option><option>组件</option><option>动效</option><option>验证</option></select>
-<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button><button data-mode="ink-dark">深纸墨屏</button></div>
+<div class="controls"><button data-mode="case">官方案例</button><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button><button data-mode="ink-dark">深纸墨屏</button></div>
 <label><input style="min-width:0" type="checkbox" id="delta"> 只看当前主题有变化的图</label>
 </nav>
-<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="motion.html">交互关键帧和模拟器实拍</a><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
+<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="OFFICIAL.md">官方案例与实拍</a><a href="motion.html">交互关键帧</a><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
 </header>
 <main id="items"></main>
 <script>
@@ -58,6 +59,7 @@ const rows=[
    "字母表短屏折叠仍能遍历 26 个字母"
   ],
   "interaction": "通讯录实拍中，全部和星标分别显示完整与缩短索引。选中字母保留圆底，拖动浮字见场景图，驻留时长需另测。",
+  "caseNote": "上下拖动右侧索引，联系人与字母联动。头像用首字母，未模拟原图底部通讯录应用页签。",
   "slug": "alphabetindexer",
   "imageFile": "alphabetindexer_02.png",
   "changed": [],
@@ -94,6 +96,7 @@ const rows=[
    "两倍字号下点、零、临界数字和三位数不挤动宿主"
   ],
   "interaction": "收藏数跟随底栏收窄，未盖住书签图标。徽标自身保持静态，不随触点放大。",
+  "caseNote": "点击清除 99+ 和 3 两处角标。金色信息卡采用实色，头像和奖品图标与配图有别。",
   "slug": "badge",
   "imageFile": "badge_02.png",
   "changed": [],
@@ -131,6 +134,7 @@ const rows=[
    "半模态拖标题升档，正文滚动不会收起"
   ],
   "interaction": "面板圆角上的内缘亮线随轮廓闭合，消除过亮的角点。开合及吸附按动效设置过渡，路线详情仍用实色底。",
+  "caseNote": "初始大档，拖动切换中档和大档。采用库内标题、关闭键与拖条，内容区用示意色块。",
   "slug": "bindsheet",
   "imageFile": "bindsheet_16.png",
   "changed": [
@@ -171,6 +175,7 @@ const rows=[
    "留白在无界 Row 和 ListView 不产生无限尺寸"
   ],
   "interaction": "复查相册操作行的弹性留白和右端按钮。空白区域不绘制光影，窄屏以按钮可操作为先。",
+  "caseNote": "两端文字变化后右侧箭头仍靠边。粉色测量标记只在参考图中出现。",
   "slug": "blank",
   "imageFile": "blank_02.png",
   "changed": [],
@@ -207,6 +212,7 @@ const rows=[
    "底部页签的手势区不挤占栏体"
   ],
   "interaction": "悬浮栏按项数居中限宽，两项手机样本收至 168vp。渐隐区域延到栏外，拖动时亮边跟随触点，取消后按最后位置退场。见关键帧。",
+  "caseNote": "两种四项栏上下联动。以照片测试悬浮层透底与亮边，官方并列图改为纵向展示。",
   "slug": "bottomtab",
   "imageFile": "bottomtab_02.png",
   "changed": [],
@@ -242,7 +248,8 @@ const rows=[
   "tests": [
    "按钮跟手层与按钮同宽，禁用时移除"
   ],
-  "interaction": "修复图标没有继承按钮前景色、混白和默认压暗叠加、快速点按没有反馈。保存按钮启用混白，取消、移出和第二指有回归用例。",
+  "interaction": "修复图标没有继承按钮前景色、混白和默认压暗叠加、快速点按没有反馈。保存按钮启用混白，固定宽度下文字、图文组合与加载游标整体居中。取消、移出和第二指有回归用例。",
+  "caseNote": "底部 SAVE 的固定宽度标签修正为居中。按下混白，亮暗预览缩为两块样卡，设置不写入设备。",
   "slug": "button",
   "imageFile": "button_02.png",
   "changed": [],
@@ -279,6 +286,7 @@ const rows=[
    "勾选聚焦不改尺寸，取消按压和半选激活"
   ],
   "interaction": "对照未选圆边、选中勾和禁用底。单项及组的状态切换响应减少动态效果，选中结果保持可见。",
+  "caseNote": "五个位置分别呈现常态、禁用、焦点、悬停和按下。末三项保留示意轮廓，真实操作可切换。",
   "slug": "checkbox",
   "imageFile": "checkbox_02.png",
   "changed": [
@@ -320,6 +328,7 @@ const rows=[
    "长标签筛选操作块二次点击收起"
   ],
   "interaction": "保留已选底色和未选轮廓的区别。颜色过渡服从系统设置，取消点击后按压层复位。",
+  "caseNote": "可横向滚动，切换橙色选中项会更换封面。实拍风格背景替代图中的抽象图片。",
   "slug": "chips",
   "imageFile": "chips_02.png",
   "changed": [],
@@ -357,6 +366,7 @@ const rows=[
    "子页签一条线跟手移动和复位"
   ],
   "interaction": "等宽页签与操作块组的切换时长接入统一策略。路线页分类切换后同时检查底栏与剩余图卡的位置。",
+  "caseNote": "复现封面下多选操作块和两列时钟卡片。摄影内容与配图不同，卡片展示由已选分类决定。",
   "slug": "chipsgroup",
   "imageFile": "chipsgroup_03.png",
   "changed": [],
@@ -393,6 +403,7 @@ const rows=[
    "连续方格、透明度、色值往返与宿主取色取消"
   ],
   "interaction": "对照色块边缘、不透明度滑条和当前色。切换色板时缩短装饰过渡不改变当前选色。",
+  "caseNote": "12 列色板支持编辑、透明度及四枚快捷色。系统取色、跨页收藏未接入。",
   "slug": "color",
   "imageFile": "color_03.png",
   "changed": [],
@@ -429,6 +440,7 @@ const rows=[
    "操作栏收起中末组不可点击，主键仍居中"
   ],
   "interaction": "唱片页操作区降低两端光斑强度，圆角内缘不再叠加矩形亮线。禁用动效时操作键立即到位。",
+  "caseNote": "实现图左秒表的暂停、继续和复位。图右的录音波形、标记和音频录制未覆盖。",
   "slug": "component_actionbar",
   "imageFile": "component_actionbar_02.png",
   "changed": [
@@ -468,6 +480,7 @@ const rows=[
    "即时操作常驻与撤销共存，定时条滚动消失"
   ],
   "interaction": "相册移除后的撤销按钮与关闭键保持独立。进退场遵循减少动态效果，驻留计时保持原值。",
+  "caseNote": "先显示操作浮条，可点动作或关闭。用居中按钮重新触发，原图未展示触发器。",
   "slug": "component_snackbar",
   "imageFile": "component_snackbar_03.png",
   "changed": [],
@@ -505,6 +518,7 @@ const rows=[
    "列表计数器越界回正并按方向键步进"
   ],
   "interaction": "复核两侧圆形按钮间距、居中数字和减至下限的禁用态。连发计时独立于装饰动画。",
+  "caseNote": "初始值 999，支持连按与数字编辑。实际步进器按钮间距按库内令牌。",
   "slug": "counter",
   "imageFile": "counter_03.png",
   "changed": [],
@@ -541,6 +555,7 @@ const rows=[
    "数据面板开放环两端圆帽，单点、零值、满环和超额边界"
   ],
   "interaction": "轨道按视觉策略量化，减少动态效果时直接显示目标值。核对圆弧端点与中心百分比，墨屏保留无投影表现。",
+  "caseNote": "点击在 75% 和 50% 间切换。颜色分段与圆环比例按图示近似，容量按 128GB 计算。",
   "slug": "datapanel",
   "imageFile": "datapanel_03.png",
   "changed": [
@@ -582,6 +597,7 @@ const rows=[
    "选择弹窗返回下标，加载弹窗展示并能主动关闭"
   ],
   "interaction": "清理缓存对话框的出现与关闭均读取动效设置。复核遮罩、圆角、图标及两个操作的间距。",
+  "caseNote": "已保留标题、说明、插图和横排双操作。省电手机插图采用简图，确认不更改系统设置。",
   "slug": "dialog",
   "imageFile": "dialog_03.png",
   "changed": [
@@ -622,6 +638,7 @@ const rows=[
    "横竖线整数和分数倍率均为一个物理像素，圆端粗线有足够高度"
   ],
   "interaction": "核对浅深底细线和缩进端点。分数像素比仍按物理像素对齐，线条不应用发光。",
+  "caseNote": "分组内只画一条缩进线，点击行可查看序号。没有叠加设计标注中的测量线。",
   "slug": "divider",
   "imageFile": "divider_03.png",
   "changed": [],
@@ -658,6 +675,7 @@ const rows=[
    "九宫格优先，非法切片回退平铺并应用滤镜"
   ],
   "interaction": "相册六图的圆角与选择框位置稳定，选择标记独立绘制。墨屏主题保留照片原色，不做整页灰阶滤镜。",
+  "caseNote": "用原创柠檬图案还原粉色背景和斜向重复排列。保留选中框，果肉与投影是绘制纹理。",
   "slug": "image",
   "imageFile": "image_03.png",
   "changed": [],
@@ -695,6 +713,7 @@ const rows=[
    "列表长按菜单选择不重复触发行点击"
   ],
   "interaction": "修复实色行遮住选中底色的问题，墨屏选中轮廓不挤动内容。侧滑越过删除阈值再收到取消事件会回原位。",
+  "caseNote": "初始第二项浅灰圆底，按行切换，卡片不额外画分隔线。实际列表文字随主题适配。",
   "slug": "list",
   "imageFile": "list_02.png",
   "changed": [],
@@ -731,6 +750,7 @@ const rows=[
    "右侧子菜单翻向，返回保留父层，选择仅返回叶子"
   ],
   "interaction": "复查相册排序菜单的勾、分组线和圆角。展开与收起读取动效设置，关闭后触点不留按压层。",
+  "caseNote": "使用四项星标菜单，点击后返回序号。阴影扩散范围与图中软投影仍有区别。",
   "slug": "menu",
   "imageFile": "menu_03.png",
   "changed": [
@@ -771,6 +791,7 @@ const rows=[
    "短边图案锁逐点反馈，取消不提交"
   ],
   "interaction": "点亮过渡响应减少动态效果，连接线保留即时跟手。场景取两点连接中的画面，取消路径由回归测试覆盖。",
+  "caseNote": "九点连线和最少四点判断可操作，使用演示状态。原图右侧系统解锁和紧急呼叫未接入。",
   "slug": "patternlock",
   "imageFile": "patternlock_02.png",
   "changed": [
@@ -811,6 +832,7 @@ const rows=[
    "公历月视图可选闰日，范围外不回调"
   ],
   "interaction": "减少动态效果时滚轮联动直接跳到目标项，避免零时长驱动滚动。检查选中带对齐、上下渐隐与日期列。",
+  "caseNote": "日期初始为 2026 年 5 月 1 日。勾选后显示公历对应农历，滚轮仍使用公历数字列。",
   "slug": "picker",
   "imageFile": "picker_03.png",
   "changed": [],
@@ -848,6 +870,7 @@ const rows=[
    "交互气泡可点，重复关闭与超时不会误删下个浮层"
   ],
   "interaction": "路线图上核对锚点、文字底色和投影。进退场尊重减少动态效果，墨屏靠清晰边界分离内容。",
+  "caseNote": "顶部图标可重复触发文字气泡，示例使用淡化海岸背景，未复制系统桌面模糊层。",
   "slug": "popup",
   "imageFile": "popup_02.png",
   "changed": [],
@@ -884,6 +907,7 @@ const rows=[
    "确定进度平滑过渡并可从中途反向"
   ],
   "interaction": "区分数值过渡与加载状态。减少动态效果时确定进度直接到位，仍保留加载中提示，避免误判为卡住。",
+  "caseNote": "点击首卡切换加载和完成。保留红底示意内容，未绘制原图设计辅助线。",
   "slug": "progress",
   "imageFile": "progress_01.png",
   "changed": [],
@@ -920,6 +944,7 @@ const rows=[
    "方码非就绪态不编码旧载荷，仅过期能刷新"
   ],
   "interaction": "对照分享对话框的方码、静区和圆角容器。材质和按压层不覆盖码面，本轮未新增实体扫码结果。",
+  "caseNote": "点击模拟过期和刷新。二维码载荷指向演示站点，码点与原图不同。",
   "slug": "qrcode",
   "imageFile": "qrcode_02.png",
   "changed": [
@@ -960,6 +985,7 @@ const rows=[
    "方向键只在组内选择可用项，选中后空格不重复提交"
   ],
   "interaction": "浅深两张阅读卡片实拍可区分空心和已选标记。动效关闭时选中状态立即更新，保留图形差异。",
+  "caseNote": "初始五个已选状态并列，首次点按后变为互斥选择。固定轮廓用于展示焦点和按压样式。",
   "slug": "radio",
   "imageFile": "radio_02.png",
   "changed": [
@@ -1000,6 +1026,7 @@ const rows=[
    "评分 0.1 步进与反向布局"
   ],
   "interaction": "检查半星裁切和右侧空星，2.5 分与标注一致。减少动态效果时取消多余过渡，保留横拖更新。",
+  "caseNote": "三星与 Good 作为初始态。拖动支持半星和文案更新，原图的编号标注未叠加。",
   "slug": "rating",
   "imageFile": "rating_02.png",
   "changed": [
@@ -1040,6 +1067,7 @@ const rows=[
    "滚动条按压增宽，取消后复原"
   ],
   "interaction": "复查阅读设置列表的轨道与边距。淡出、交互增宽按动效策略处理，滚动位置仍跟随内容。",
+  "caseNote": "滚动和拖动可见滑块，设置列表可过滤。头像、网络状态和分组密度为本地数据。",
   "slug": "scrollbar",
   "imageFile": "scrollbar_02.png",
   "changed": [
@@ -1078,6 +1106,7 @@ const rows=[
    "悬浮搜索长查询可清空并保持焦点，禁用不清空"
   ],
   "interaction": "通讯录实拍检查搜索框与分段按钮间距。清空键过渡遵循系统动效设置，输入过滤结果保持实时更新。",
+  "caseNote": "点放大镜进入实际搜索。保留标题、副标题和浅灰占位内容，输入序号可筛选。",
   "slug": "search",
   "imageFile": "search_02.png",
   "changed": [],
@@ -1115,6 +1144,7 @@ const rows=[
    "分段拖动只预览，取消不提交"
   ],
   "interaction": "单选底板沿段间滑动，改选时从当前帧接续。对照 segmentbutton.ets 的曲线选择逻辑，Flutter 使用近似曲线，墨屏直接切换。",
+  "caseNote": "三种分段在手机上纵向排列，切换和多选独立。底板插值近似原生弹性轨迹。",
   "slug": "segmentbutton",
   "imageFile": "segmentbutton_02.png",
   "changed": [
@@ -1155,6 +1185,7 @@ const rows=[
    "紧凑下拉在搜索框旁省空间并可选长项"
   ],
   "interaction": "下拉层双向过渡接入时长策略。对照订票页箭头、当前项勾选和菜单圆角，分组分隔线不穿过勾。",
+  "caseNote": "选择范围后在同排输入搜索内容，提交显示当前条件。示意图下方的测量标注不显示。",
   "slug": "select",
   "imageFile": "select_03.png",
   "changed": [
@@ -1195,6 +1226,7 @@ const rows=[
    "竖向滑条反转与有效区间共用映射"
   ],
   "interaction": "唱片页拖动到 2:04 后，浮签对准滑块。核对深色背景上的轨道和操作栏间隙，未改滑动数值映射。",
+  "caseNote": "拖动时间轴、切歌和播放计时可操作。封面替换为海岸照片，无音频，次级工具未铺满。",
   "slug": "slider",
   "imageFile": "slider_02.png",
   "changed": [],
@@ -1234,6 +1266,7 @@ const rows=[
    "子标题短操作仍靠右"
   ],
   "interaction": "路线标题和尾部查看操作保持同一行，右侧热区与下方筛选分开。复核窄屏放大字的边界。",
+  "caseNote": "可左右浏览图标和展开更多，灰色示意区域使用应用图标和卡片代替。",
   "slug": "subheader",
   "imageFile": "subheader_03.png",
   "changed": [],
@@ -1275,6 +1308,7 @@ const rows=[
    "导航点可点击，超长折叠限制为六个且不触发"
   ],
   "interaction": "修正墨屏导航点外层半透明底，改用实色和内描边。点位切换与缩放遵循时长设置，保留当前页长点。",
+  "caseNote": "支持滑动封面、箭头和导航点切换。指针热点在实际交互时出现，未复制图中的鼠标和尺寸标注。",
   "slug": "swiper",
   "imageFile": "swiper_02.png",
   "changed": [
@@ -1313,6 +1347,7 @@ const rows=[
    "跑马灯仅在溢出时启动，墨屏可手动滚动"
   ],
   "interaction": "手记正文沿用页面排版。跑马灯服从减少动态效果，静态文本不随外层材质渐隐。",
+  "caseNote": "标题、段落和行间插图沿用阅读版式，点正文改变字号。采用原创英文段落和本地图片。",
   "slug": "text",
   "imageFile": "text_03.png",
   "changed": [],
@@ -1349,6 +1384,7 @@ const rows=[
    "文本时钟暂停跨年、重复启动和中英格式"
   ],
   "interaction": "复核日期、星期、时间的行内基线。计时仍随系统时间更新，复拍时间引起的差异不计为样式改变。",
+  "caseNote": "初始为配图时间，点击切换本地时钟。字体跟随示例宿主。",
   "slug": "textclock",
   "imageFile": "textclock_02.png",
   "changed": [],
@@ -1385,6 +1421,7 @@ const rows=[
    "灰页内白卡不误画同色线，内联首焦全选"
   ],
   "interaction": "新建联系人页检查焦点描边、前缀图标和输入文字。关闭动态效果时光标停止透明度过渡，手柄仍由编辑系统控制。",
+  "caseNote": "联系人表单可输入和确认。未调用通讯录权限，实际键盘由系统打开，测试截图不含系统键盘。",
   "slug": "textinput",
   "imageFile": "textinput_02.png",
   "changed": [
@@ -1424,6 +1461,7 @@ const rows=[
    "选择菜单可显示文字并触发扩展命令"
   ],
   "interaction": "去掉光感菜单的第二道边框，维持内容内距。无光感主题单独绘制实色底与轮廓，长按状态见手记页。",
+  "caseNote": "长按展示真实选区和文字命令。译文为固定示例，工具栏随宿主语言、剪贴板和选区变化。",
   "slug": "textselection",
   "imageFile": "textselection_03.png",
   "changed": [
@@ -1466,6 +1504,7 @@ const rows=[
    "大标题 138 到 56，回顶恢复，半模态保留 8vp"
   ],
   "interaction": "普通、渐变和过渡三种滚动效果均校验操作键命中。渐变背景外延 32vp，前景保持清晰，深色去掉白罩，底线按物理像素绘制。",
+  "caseNote": "单层标题栏含返回、添加和网格操作，原图的分区尺寸引线不显示。",
   "slug": "titlebar",
   "imageFile": "titlebar_02.png",
   "changed": [],
@@ -1502,6 +1541,7 @@ const rows=[
    "连续提示替换并按总时长摘除"
   ],
   "interaction": "保存成功实拍显示厚材质背板、图标与文字。退场计入总驻留时长，极短显示时间跳过淡入淡出。",
+  "caseNote": "设置页点击更新可重放轻提示，文字、位置与字体由当前视口和主题决定。",
   "slug": "toast",
   "imageFile": "toast_02.png",
   "changed": [],
@@ -1538,6 +1578,7 @@ const rows=[
    "状态按钮禁用时阻止点击，启用后可键盘切换"
   ],
   "interaction": "对照相册多选和取消后的状态色、文字边界。状态过渡接入统一时长策略，墨屏保留反相反馈。",
+  "caseNote": "点击筛选后可以独立勾选联系人。未使用原图人物照片和桌面壁纸。",
   "slug": "togglebutton",
   "imageFile": "togglebutton_02.png",
   "changed": [
@@ -1578,6 +1619,7 @@ const rows=[
    "开关中间帧混色，取消后恢复原色"
   ],
   "interaction": "头部开关按住显示反馈，移出或取消后恢复，不误提交。拖动时直接跟手，松开后按系统偏好切换。",
+  "caseNote": "五个开关对照初始状态，可点按和拖动。光学形变和硬件振动仍待真机核对。",
   "slug": "toggleswitch",
   "imageFile": "toggleswitch_02.png",
   "changed": [
@@ -1618,6 +1660,7 @@ const rows=[
    "悬浮工具栏六项收纳，长按不触发点击"
   ],
   "interaction": "相册三项工具保持底部平铺，未套用悬浮页签的宽度。核对图文居中和删除后的撤销入口。",
+  "caseNote": "底部三个操作键可切换蓝色星标。额外在内容区显示大星，便于观察选择结果。",
   "slug": "toolbar",
   "imageFile": "toolbar_02.png",
   "changed": [],
@@ -1637,18 +1680,25 @@ const rows=[
 ];
 const byId=id=>document.getElementById(id);
 const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let mode='light';
+const initialMode=new URLSearchParams(location.search).get('mode');
+let mode=Array.from(document.querySelectorAll('[data-mode]')).some(b=>b.dataset.mode===initialMode)?initialMode:'light';
 function picture(src, caption, official=false){
   return `<figure><figcaption>${safe(caption)}</figcaption><a href="${safe(src)}"><img loading="lazy" alt="${safe(caption)}" src="${safe(src)}" data-kind="${official?'design':'sample'}"></a></figure>`;
 }
 function render(){
+  const full=mode==='case';
+  byId('delta').disabled=full;
+  if(full)byId('delta').checked=false;
+  byId('items').classList.toggle('full',full);
   const term=byId('q').value.trim().toLowerCase();
-  const hits=rows.filter(r=>(!term||Object.values(r).join(' ').toLowerCase().includes(term))
+  const exact=rows.some(r=>r.slug===term);
+  const hits=rows.filter(r=>(!exact||r.slug===term)
+    &&(!term||Object.values(r).join(' ').toLowerCase().includes(term))
     && (!byId('priority').value||r.priority===byId('priority').value)
     && (!byId('area').value||r.area===byId('area').value)
     && (!byId('delta').checked||r.changed.includes(mode)));
   document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
-  byId('stats').textContent=`${hits.length} / 42 项　·　当前结果中 ${hits.filter(r=>r.changed.includes(mode)).length} 项有修复前截图`;
+  byId('stats').textContent=full?`${hits.length} / 42 项　·　浅色案例，含示例导航栏`:`${hits.length} / 42 项　·　当前结果中 ${hits.filter(r=>r.changed.includes(mode)).length} 项有修复前截图`;
   byId('items').innerHTML=hits.map(r=>{
     const changed=r.changed.includes(mode);
     const file=mode+'/'+r.slug+'.png';
@@ -1657,8 +1707,8 @@ function render(){
       <div class="links"><a href="${r.designUrl}">官方设计</a><a href="${r.apiUrl}">开发文档</a><a href="scene-review.html#${r.slug}">场景前后</a><a href="../../${r.file}#L${r.line}">${safe(r.symbol)}</a></div></div>
       <div class="grid">${picture('../reference/design/img/'+r.imageFile,'官方 · 图 '+r.image,true)}
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
-      ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
-      <dl>${[['对照',r.difference],['首轮',r.change],['本次复审',r.interaction],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      ${full?picture('official/controls/'+r.slug+'.webp','Flutter · 官方案例'):picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
+      <dl>${[['案例差异',r.caseNote],['初始对照',r.difference],['首轮',r.change],['本次复审',r.interaction],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
       <div class="links"><code>首轮 · ${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
       <details><summary>官方示例与本地源码</summary>
       <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
@@ -1673,7 +1723,7 @@ byId('items').addEventListener('error', e=>{
   e.target.parentElement.replaceWith(hint);
 },true);
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
-document.querySelectorAll('button').forEach(el=>el.onclick=()=>{mode=el.dataset.mode;render()});
+document.querySelectorAll('button').forEach(el=>el.onclick=()=>{mode=el.dataset.mode;const url=new URL(location.href);url.searchParams.set('mode',mode);history.replaceState(null,'',url);render()});
 function focusControl(){
   const slug=location.hash.slice(1);
   byId('q').value=rows.some(r=>r.slug===slug)?slug:'';

@@ -21,37 +21,45 @@ img{display:block;width:100%;height:255px;object-fit:contain}figcaption{padding:
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}dt{font-weight:650}dd{margin:0}
 details{margin-top:12px;color:#506073;overflow-wrap:anywhere;font-size:14px}summary{cursor:pointer}
 @media(max-width:680px){header,main{padding:12px}article{padding:14px}nav{gap:6px}figure a,figure span,img{height:206px}}
+.full figure a,.full img{height:clamp(310px,56vh,560px)}
 </style>
 <header>
 <small>HARMONY_UI　/　__DATE__ 官方资料快照</small>
 <h1>42 个控件的视觉对照</h1>
-<p>左侧取官方代表图，其余为 360vp 宽的 Flutter 局部渲染。点图查看原尺寸。P1 至 P3 表示原计划批次。所有控件已做首轮修改，待办含未完成项与真机验收。</p>
+<p>左侧取官方代表图。「官方案例」显示 360 × 780vp 浅色整页，其余四个主题显示 360vp 宽局部渲染。点图查看原尺寸。P1 至 P3 表示原计划批次。所有控件已做首轮修改，待办含未完成项与真机验收。</p>
 <nav>
 <input type="search" id="q" placeholder="搜索控件、缺失效果、验收条件" aria-label="检索">
 <select id="priority" aria-label="优先级"><option value="">全部优先级</option><option>P1</option><option>P2</option><option>P3</option></select>
 <select id="area" aria-label="类别"><option value="">全部类别</option><option>视觉</option><option>组件</option><option>动效</option><option>验证</option></select>
-<div class="controls"><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button><button data-mode="ink-dark">深纸墨屏</button></div>
+<div class="controls"><button data-mode="case">官方案例</button><button data-mode="light">浅色</button><button data-mode="dark">深色</button><button data-mode="ink">墨屏</button><button data-mode="ink-dark">深纸墨屏</button></div>
 <label><input style="min-width:0" type="checkbox" id="delta"> 只看当前主题有变化的图</label>
 </nav>
-<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="motion.html">交互关键帧和模拟器实拍</a><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
+<div class="head"><span id="stats" aria-live="polite"></span><div class="links"><a href="OFFICIAL.md">官方案例与实拍</a><a href="motion.html">交互关键帧</a><a href="README.md">执行计划</a><a href="CHECKLIST.md">分项清单</a><a href="SCENES.md">场景演示</a><a href="scene-review.html">场景前后对照</a><a href="review.json">数据</a></div></div>
 </header>
 <main id="items"></main>
 <script>
 const rows=__ROWS__;
 const byId=id=>document.getElementById(id);
 const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let mode='light';
+const initialMode=new URLSearchParams(location.search).get('mode');
+let mode=Array.from(document.querySelectorAll('[data-mode]')).some(b=>b.dataset.mode===initialMode)?initialMode:'light';
 function picture(src, caption, official=false){
   return `<figure><figcaption>${safe(caption)}</figcaption><a href="${safe(src)}"><img loading="lazy" alt="${safe(caption)}" src="${safe(src)}" data-kind="${official?'design':'sample'}"></a></figure>`;
 }
 function render(){
+  const full=mode==='case';
+  byId('delta').disabled=full;
+  if(full)byId('delta').checked=false;
+  byId('items').classList.toggle('full',full);
   const term=byId('q').value.trim().toLowerCase();
-  const hits=rows.filter(r=>(!term||Object.values(r).join(' ').toLowerCase().includes(term))
+  const exact=rows.some(r=>r.slug===term);
+  const hits=rows.filter(r=>(!exact||r.slug===term)
+    &&(!term||Object.values(r).join(' ').toLowerCase().includes(term))
     && (!byId('priority').value||r.priority===byId('priority').value)
     && (!byId('area').value||r.area===byId('area').value)
     && (!byId('delta').checked||r.changed.includes(mode)));
   document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
-  byId('stats').textContent=`${hits.length} / 42 项　·　当前结果中 ${hits.filter(r=>r.changed.includes(mode)).length} 项有修复前截图`;
+  byId('stats').textContent=full?`${hits.length} / 42 项　·　浅色案例，含示例导航栏`:`${hits.length} / 42 项　·　当前结果中 ${hits.filter(r=>r.changed.includes(mode)).length} 项有修复前截图`;
   byId('items').innerHTML=hits.map(r=>{
     const changed=r.changed.includes(mode);
     const file=mode+'/'+r.slug+'.png';
@@ -60,8 +68,8 @@ function render(){
       <div class="links"><a href="${r.designUrl}">官方设计</a><a href="${r.apiUrl}">开发文档</a><a href="scene-review.html#${r.slug}">场景前后</a><a href="../../${r.file}#L${r.line}">${safe(r.symbol)}</a></div></div>
       <div class="grid">${picture('../reference/design/img/'+r.imageFile,'官方 · 图 '+r.image,true)}
       ${changed?picture('before/'+file,'Flutter · 修复前'):''}
-      ${picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
-      <dl>${[['对照',r.difference],['首轮',r.change],['本次复审',r.interaction],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
+      ${full?picture('official/controls/'+r.slug+'.webp','Flutter · 官方案例'):picture('current/'+file,changed?'Flutter · 修复后':'Flutter · 当前样本')}</div>
+      <dl>${[['案例差异',r.caseNote],['初始对照',r.difference],['首轮',r.change],['本次复审',r.interaction],['待办',r.gap],['验收',r.acceptance]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+safe(v)+'</dd>').join('')}</dl>
       <div class="links"><code>首轮 · ${r.commits.map(h=>h.slice(0,7)).join(' · ')}</code> ${r.regression.map(t=>`<a href="../../${t.file}#L${t.line}">回归 · ${safe(t.name)}</a>`).join(' ')}</div>
       <details><summary>官方示例与本地源码</summary>
       <a href="../reference/api/${r.api}.md#L${r.sampleLine}">${r.api}.md · L${r.sampleLine}</a>　<code>${safe(r.example)}</code>
@@ -76,7 +84,7 @@ byId('items').addEventListener('error', e=>{
   e.target.parentElement.replaceWith(hint);
 },true);
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
-document.querySelectorAll('button').forEach(el=>el.onclick=()=>{mode=el.dataset.mode;render()});
+document.querySelectorAll('button').forEach(el=>el.onclick=()=>{mode=el.dataset.mode;const url=new URL(location.href);url.searchParams.set('mode',mode);history.replaceState(null,'',url);render()});
 function focusControl(){
   const slug=location.hash.slice(1);
   byId('q').value=rows.some(r=>r.slug===slug)?slug:'';

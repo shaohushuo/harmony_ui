@@ -75,7 +75,7 @@ class HomePage extends StatelessWidget {
     ),
     GalleryCategory(
       title: '官方案例',
-      subtitle: '沉浸光感 · 探索和游戏',
+      subtitle: '42 个代表图示例 · 沉浸光感典型场景',
       icon: Icons.auto_awesome_outlined,
       builder: (BuildContext context) => const OfficialGallery(),
     ),

@@ -14,3 +14,31 @@
 - 原例未提供独立的 startIcon 图片、列表数据或应用和元服务两个空页的业务逻辑。封面使用[同一海岸的摄影作品](../../example/assets/official/NOTICE.md)，图标按库内可用字形替代，列表按动图补齐。后两个页签用于导航和主题切换。渐变模糊、亮边和触点光晕为 Flutter 近似，原生材质与硬件光学反馈仍有差异。
 
 [示例代码](../../example/lib/official/immersive_sample.dart) · [交互回归](../../example/test/official_gallery_test.dart) · [控件清单](CHECKLIST.md)
+
+## 42 个代表图案例
+
+[逐个并排看官方图和实际页面](index.html?mode=case) · [清单与差异](CHECKLIST.md) · [页面索引](../../example/lib/official/catalog.dart) · [渲染与操作测试](../../example/test/official_cases_test.dart)
+
+| 模拟器中的案例目录 | 四项悬浮栏与平铺栏 |
+| --- | --- |
+| ![按名称或英文标识搜索](official/index5.jpg) | ![两种形式同步切换](official/tab5.jpg) |
+
+从目录按中文名称或英文标识查找。信息按钮显示图号和操作方法，刷新按钮还原初始状态，主题按钮支持长按。标题栏示例直接使用图中的返回、添加和网格操作。选择菜单需长按正文，弹窗和菜单等会在进入页面后自动出现。
+
+每个控件对应视觉对照页左栏的一张图。手机上并排示意的多个样式可改为上下排布。示意焦点、悬停和按下使用常驻预览并保留实际交互。示例中使用可替代素材、演示数据和本地状态，未连接系统通讯录、省电开关或翻译服务。柠檬图案为本地绘制，图片示例可点按切换选择框。[农历换算](https://pub.dev/packages/lunar) 只由 example 引入。
+
+### 验证与复拍
+
+测试核对 42 项名称、图号和标识，分别运行浅色 360 × 780、深色 320 × 640 放大字、墨屏 800 × 360 横屏、深纸墨屏 840 × 960 平板。每项检查实际目标，浅色另检查可见位置。页面渲染图与上方模拟器照片分别存放，截图不含系统输入法和状态栏。
+
+```sh
+cd example
+sdk="$HOME/fvm/versions/ohos/oh-3.47.5-release"
+env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
+  "$sdk/bin/flutter" test --no-pub test/official_cases_test.dart \
+  --dart-define=OFFICIAL_OUT=/tmp/harmony-official \
+  --dart-define=SCENE_FONT="/System/Library/Fonts/Hiragino Sans GB.ttc" \
+  --dart-define=SCENE_ICON_FONT="$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf"
+```
+
+输出目录设置后只采集浅色 360vp 样本，2 倍像素比。核对 PNG 后等比压缩至 540 × 1170 WebP，更新 `official/controls`。维护差异时改 `review.json` 的 `caseNote` 字段，在仓库根目录执行 `python3 tool/visual_review.py` 和 `python3 tool/visual_review.py --check`。左列所需的官方资料按 [复审说明](README.md) 获取。

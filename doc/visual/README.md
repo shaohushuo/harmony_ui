@@ -10,7 +10,7 @@
 - [逐项清单](CHECKLIST.md) 中的「本次复审」记录四主题检查结果。静态基线为 42 项 × 浅色、深色、墨屏、深纸墨屏，共 168 张 PNG。控件对照页改前列保留最早可用的差异图。原有三主题 126 图及 210 种布局是首轮范围。
 - 每个主题都测 320vp 宽配 1.3 倍字、360vp 和 840vp 宽配标准字，共 504 种布局，按 12 组执行。检查可见目标、尺寸、横向边界与渲染异常。360vp 样本按两倍像素比输出，弹层在展开后取样。
 - [场景对照](scene-review.html) 保留原有 8 个可操作页面，按 42 个取样动作更新右列，左列是同一组官方代表图。字体、视口、背景和示例数据不同，无法据此换算还原百分比。
-- [交互对照](motion.html) 采用相同样本和触点路径，比对 `ff19338` 和加入渐隐背景模糊修复后的 4 主题 × 6 帧，共 48 张。对照原始 RGBA 像素验证回落与墨屏无光斑。下方 10 张截图来自 Mate 90 Pro 模拟器上运行的 HarmonyOS 7.0.0 调试包。实机帧率、光学折射、触感与墨屏残影未验证。
+- [交互对照](motion.html) 采用相同样本和触点路径，比对 `ff19338` 和加入渐隐背景模糊和按钮居中修复后的 4 主题 × 6 帧，共 48 张。对照原始 RGBA 像素验证回落与墨屏无光斑。下方 10 张截图来自 Mate 90 Pro 模拟器上运行的 HarmonyOS 7.0.0 调试包。实机帧率、光学折射、触感与墨屏残影未验证。
 
 ## 沉浸光感和交互复审
 
@@ -90,7 +90,7 @@ python3 tool/visual_review.py --check
 
 ### 复现本机基线
 
-本次库测试在 .fvmrc 的 OHOS SDK 运行，995 项通过。example 使用 Flutter 3.47.5，456 项通过，默认跳过的截图用例另行采集 42 个状态。库 lib/test 与 example 分开分析通过，根目录混合依赖分析会额外报告 icons_page.dart 的 3 条 RegExp 弃用提示。GitHub 最新 stable 对 material.dart 的弃用另见 [CI 日志](https://github.com/shaohushuo/harmony_ui/actions/runs/51880586449)，本轮未迁移框架依赖。
+本次库测试在 .fvmrc 的 OHOS SDK 运行，996 项通过。example 使用 Flutter 3.47.5，503 项通过，默认跳过的截图用例另行采集 42 个状态。库 lib/test 与 example 分开分析通过，根目录混合依赖分析会额外报告 icons_page.dart 的 3 条 RegExp 弃用提示。GitHub 最新 stable 对 material.dart 的弃用另见 [CI 日志](https://github.com/shaohushuo/harmony_ui/actions/runs/51880586449)，本轮未迁移框架依赖。
 
 默认测试不写图。下列命令在同一 SDK、字体和渲染环境中执行 168 张 PNG 字节比较。将测试路径替换为 test/light_motion_test.dart，并将两个 VISUAL_OUT、VISUAL_CHECK 参数替换为 `--dart-define=MOTION_OUT=/tmp/harmony-motion`，可采集当前版本 24 张交互帧。
 

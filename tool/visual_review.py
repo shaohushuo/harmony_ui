@@ -36,7 +36,13 @@ def records(notes):
     fixture = read(ROOT / 'test/visual_review_test.dart').split('void _open(')[0]
     require(set(notes) == set(ux) == set(catalog['designSlugs']) and len(notes) == 42,
             '评审、设计索引与公开目录的控件集合不一致')
+    cases = {p.stem for p in (VIS / 'official/controls').glob('*.webp')}
+    require(cases == set(notes), '官方案例截图与 42 项控件不一致')
     for slug, row in notes.items():
+        require(row.get('caseNote', '').strip(), f'{slug} 缺少示例差异')
+        with (VIS / 'official/controls' / (slug + '.webp')).open('rb') as source:
+            header = source.read(12)
+        require(header[:4] == b'RIFF' and header[8:] == b'WEBP', f'{slug} 示例截图损坏')
         require(row['design'] == ux[slug]['doc'], f'{slug} 设计文档已变化')
         require(f"'{slug}':" in fixture, f'{slug} 缺少渲染样本')
         require(row['priority'] in ('P1', 'P2', 'P3') and all(row.values()), slug)
@@ -114,6 +120,8 @@ def markdown(rows):
                 f"- **对照**　{r['difference']}",
                 f"- **首轮**　{r['change']}",
                 f"- **本次复审**　{r['interaction']}",
+                f"- **[官方案例渲染对照](index.html?mode=case#{slug})**　{r['caseNote']}"
+                f" [查看截图](official/controls/{slug}.webp)",
                 f"- **首轮提交与回归**　{commits} · {tests}",
                 f"- **待办**　{r['gap']}",
                 f"- **验收**　{r['acceptance']}", '', images, ''])

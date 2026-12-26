@@ -3,3 +3,5 @@
 The unmodified 1280 px Wikimedia Commons preview is bundled as penida.jpg.
 The example crops the photo to fit the banner at display time.
 The photo retains its original license.
+
+citrus.png is an original vector illustration rendered for the image selection example.
