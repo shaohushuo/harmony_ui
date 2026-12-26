@@ -11,15 +11,15 @@
 | `/demo/` | 完整 Flutter 组件画廊 | [应用](../example/lib/main.dart) |
 | `/demo/?embed=1` | 供同源体验馆嵌入的 Flutter 视图 | [Web 入口](../example/web_preview/main.dart) |
 
-在体验馆选择场景或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙 PC 查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
+在体验馆选择场景或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙电脑 查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
 
-手机、鸿蒙 PC、智慧屏和车机分别使用 390 × 844、1320 × 800、1536 × 864、1280 × 640 逻辑视口。折叠手机另提供七种开合状态，平板和折叠电脑各提供两种形态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
+手机、鸿蒙电脑、智慧屏和车机分别使用 390 × 844、1320 × 800、1536 × 864、1280 × 640 逻辑视口。折叠手机另提供七种开合状态，平板和折叠电脑各提供两种形态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
 
 首页的[沉浸光感示例](https://harmonyui.shaohushuo.com/#light)参考华为[沉浸光感设计规范](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053)。可以拖动光源、切换五档材质和三档光感，也可聚焦卡片后按方向键和空格操作。模糊半径、色彩和按压效果由网页实现，仅作设计示意。设备环境图的制作方式见[美术资源说明](../assets/brand/ARTWORK.md)。
 
-| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold) | [平板](https://harmonyui.shaohushuo.com/lab.html?device=tablet) | [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [折叠电脑](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
+| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold) | [平板](https://harmonyui.shaohushuo.com/lab.html?device=tablet) | [鸿蒙电脑](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [折叠电脑](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
 | --- | --- | --- | --- | --- | --- | --- |
-| ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![平板](../site/media/shot-tablet.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![折叠电脑](../site/media/shot-foldpc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
+| ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![平板](../site/media/shot-tablet.jpg) | ![鸿蒙电脑](../site/media/shot-pc.jpg) | ![折叠电脑](../site/media/shot-foldpc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
 
 ## 网站主题
 
@@ -29,13 +29,17 @@
 
 ## 平板与鸿蒙电脑
 
+在「鸿蒙电脑」标签下选择「鸿蒙电脑」或「折叠电脑」。选中折叠电脑后可切换展开与半屏。切到其他设备再返回时，体验馆保留本次选择的电脑类型和开合状态。已有的 `device=pc` 与 `device=foldpc` 链接仍可直达对应机型。
+
+![鸿蒙电脑标签下的折叠电脑和半屏选项](screenshots/computer-switch.jpg)
+
 平板按 [MatePad Pro 13.2 英寸](https://consumer.huawei.com/sg/tablets/matepad-pro-13-2/specs/) 的屏幕比例展示。折叠电脑按 [MateBook Fold 非凡大师](https://consumer.huawei.com/cn/harmonyos-computer/matebook-fold-ultimate-design/specs/) 的展开和半屏比例展示。下表使用逻辑像素，内容区域已扣除模拟系统栏。切换形态时保留 Flutter 视图和当前示例，分享链接可恢复横竖屏或开合状态。
 
 | 形态 | 屏幕 | Flutter 内容 |
 | --- | --- | --- |
 | [平板横屏](https://harmonyui.shaohushuo.com/lab.html?device=tablet&orientation=landscape) | 1200 × 800 | 1200 × 748 |
 | [平板竖屏](https://harmonyui.shaohushuo.com/lab.html?device=tablet&orientation=portrait) | 800 × 1200 | 800 × 1148 |
-| [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | 1320 × 880 | 1320 × 800 |
+| [鸿蒙电脑](https://harmonyui.shaohushuo.com/lab.html?device=pc) | 1320 × 880 | 1320 × 800 |
 | [折叠电脑展开，18 英寸](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=open) | 1648 × 1236 | 1648 × 1156 |
 | [折叠电脑半屏，13 英寸](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half) | 1236 × 824 | 1236 × 744 |
 
@@ -87,7 +91,7 @@ python3 -m http.server 8080 --directory example/build/pages
 node tool/check_pages.cjs http://localhost:8080/
 ```
 
-脚本检查首页布局、光感卡片、折叠状态直达、组件搜索、文档和参数联动，并对 15 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
+脚本检查首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、组件搜索、文档和参数联动，并对 15 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
 
 ## 部署与验收
 

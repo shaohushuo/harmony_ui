@@ -793,15 +793,15 @@ dialog {
   padding: 4px 6px 4px 14px;
   gap: 8px;
 }
-:is(#poses, #variants) {
+:is(#poses, #variants, #computers) {
   display: flex;
   gap: 2px;
 }
-:is(#poses, #variants) button {
+:is(#poses, #variants, #computers) button {
   padding: 6px 13px;
   border-radius: 20px;
 }
-:is(#poses, #variants) [aria-pressed='true'] {
+:is(#poses, #variants, #computers) [aria-pressed='true'] {
   color: white;
   background: var(--accent);
 }
@@ -912,7 +912,7 @@ dialog {
   .actions button {
     width: 28px;
   }
-  :is(#poses, #variants) button {
+  :is(#poses, #variants, #computers) button {
     padding: 6px 9px;
   }
 }
@@ -995,7 +995,7 @@ dialog {
   .ink
   :is(
     .tools [aria-pressed='true'],
-    :is(#poses, #variants) [aria-pressed='true'],
+    :is(#poses, #variants, #computers) [aria-pressed='true'],
     #related [aria-pressed='true'],
     #choices [aria-current='true']
   ) {
@@ -1021,6 +1021,46 @@ dialog {
 [data-ink] .ink :is(.tools button, #related button, #choices button):hover {
   outline: 1px solid var(--print);
   outline-offset: -2px;
+}
+#dockSymbols,
+#dockSymbols svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-computer] #displayOptions {
+  padding: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+#computers button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+#computers svg {
+  width: 17px;
+  height: 17px;
+}
+[data-computer] #variants {
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+@container (max-width: 480px) {
+  #computers i {
+    display: none;
+  }
+  [data-computer] #displayOptions {
+    border-radius: 22px;
+  }
+  [data-computer] #variants {
+    border: none;
+    padding: 0;
+  }
 }
 /* Desktop chrome. The app stays mounted while its window changes size. */
 .desktop,
@@ -1105,11 +1145,16 @@ dialog {
   color: white;
 }
 [data-computer] .dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  grid-template-rows: 1fr;
   position: absolute;
-  bottom: 0;
-  width: 100%;
+  inset: auto 0 0;
   height: 50px;
-  justify-content: space-between;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
   padding: 0 9px;
   background: linear-gradient(110deg, #f5f6f9, #e8ebf6 48%, #f4f5f8);
   border-top: 1px solid #0000000b;
@@ -1124,6 +1169,7 @@ dialog {
   gap: 10px;
 }
 #desktopSearch {
+  justify-self: start;
   height: 100%;
   gap: 3px;
 }
@@ -1151,9 +1197,8 @@ dialog {
   stroke-width: 2.1;
 }
 #apps {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  justify-self: center;
+  height: 100%;
   gap: 11px;
 }
 #apps button,
@@ -1167,6 +1212,9 @@ dialog {
   fill: initial;
 }
 #apps button {
+  display: grid;
+  place-items: center;
+  flex: none;
   position: relative;
   filter: drop-shadow(0 1px 1px #0002);
   transition: transform 0.19s;
@@ -1193,6 +1241,7 @@ dialog {
   opacity: 0.4;
 }
 .tray {
+  justify-self: end;
   gap: 8px;
 }
 .tray strong {
@@ -1394,7 +1443,7 @@ dialog {
   }
   .deviceswitch {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     border-radius: 20px;
   }
   .deviceswitch button {

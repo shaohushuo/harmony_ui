@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import textwrap
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "example/lib"
@@ -147,8 +148,19 @@ def build():
     shutil.copyfile(ROOT / 'assets/brand/themes.jpg', OUT / 'media/themes.jpg')
     (OUT / 'catalog.json').write_text(json.dumps(data, ensure_ascii=False))
     shutil.copyfile(ROOT / 'example/assets/scenes/coast_1.jpg', OUT / 'media/sunset.jpg')
+    # WebKit may lose gradient paint servers on external SVG <use> elements.
+    # Keep all symbols and their referenced fills in the same document.
+    sprite = (OUT / 'media/desktop.svg').read_text()
+
+    def asset_url(match):
+        name = match.group(1)
+        return f'"{name}?v={zlib.crc32((OUT / name).read_bytes()):08x}"'
+
     for page in OUT.glob("*.html"):
-        page.write_text(page.read_text().replace('{{version}}', data['version']))
+        html = page.read_text().replace('{{version}}', data['version'])
+        html = html.replace('<!-- desktop-symbols -->', sprite)
+        # Avoid pairing cached layout rules with updated markup on Pages.
+        page.write_text(re.sub(r'"([a-z]+\.(?:css|js))"', asset_url, html))
     print(f"Built {OUT} with {len(data['controls'])} controls and {len(data['scenes'])} scenes")
 
 

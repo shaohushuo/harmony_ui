@@ -64,6 +64,7 @@ let scenes,
   ready = false,
   revision = 0,
   timer;
+let computerType = device === 'foldpc' ? 'foldpc' : 'pc';
 const theme = $('theme');
 theme.value = appearance.mode;
 
@@ -171,7 +172,16 @@ function resize(id) {
   const desktop = id === 'pc' || id === 'foldpc';
   studio.toggleAttribute('data-computer', desktop);
   const display = displays[id];
-  $('displayOptions').hidden = !display;
+  $('displayOptions').hidden = !display && !desktop;
+  $('computers').hidden = !desktop;
+  $('deviceName').hidden = desktop;
+  $('variants').hidden = !display;
+  if (desktop) {
+    computerType = id;
+    for (const button of all('[data-computer-type]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.computerType === id));
+    }
+  }
   if (display) {
     devices[id] = displaySize(id);
     $('deviceName').textContent = display.name;
@@ -211,7 +221,8 @@ function resize(id) {
   studio.style.setProperty('--appWidth', w + 'px');
   studio.style.setProperty('--appHeight', h + 'px');
   setWindow('maximized');
-  all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === id)));
+  const category = desktop ? 'pc' : id;
+  all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === category)));
   fit();
   configure();
 }
@@ -241,7 +252,7 @@ function initDesktop() {
     b.title = label;
     b.setAttribute('aria-label', label);
     b.dataset.app = icon;
-    b.innerHTML = '<svg aria-hidden="true"><use href="media/desktop.svg#' + icon + '"/></svg>';
+    b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#' + icon + '"/></svg>';
     b.onclick = typeof action === 'function' ? action : () => select(action);
     return b;
   });
@@ -447,7 +458,13 @@ async function start() {
     resize('fold');
   };
   all('[data-tab]').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
-  all('[data-mode]').forEach((b) => (b.onclick = () => resize(b.dataset.mode)));
+  for (const button of all('[data-mode]')) {
+    const mode = button.dataset.mode;
+    button.onclick = () => resize(mode === 'pc' ? computerType : mode);
+  }
+  for (const button of all('[data-computer-type]')) {
+    button.onclick = () => resize(button.dataset.computerType);
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('catalog').open && document.body.classList.contains('full'))
       fullscreen();

@@ -66,7 +66,7 @@
     <use href="#box" fill="url(#silver)"/>
     <circle cx="24" cy="24" r="21" fill="#1f2226"/>
     <g fill="none" stroke="url(#silver)">
-      <circle cx="24" cy="24" r="17" stroke-width="6" stroke-dasharray="3 3.68"/>
+      <circle cx="24" cy="24" r="17" stroke-width="6" stroke-dasharray="3 3.68" stroke-linecap="butt"/>
       <circle cx="24" cy="24" r="14" stroke-width="3"/>
       <circle cx="24" cy="24" r="8" stroke-width="2"/>
       <path d="M24 10V16M12 31L17 28M31 28L36 31" stroke-width="3"/>

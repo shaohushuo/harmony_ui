@@ -991,7 +991,7 @@ footer {
     flex-wrap: wrap;
   }
   .deviceLinks a {
-    flex: 0 0 calc(25% - 15px);
+    flex: 0 0 calc((100% - 40px) / 3);
   }
 }
 @media (min-width: 1111px) {
@@ -1001,16 +1001,6 @@ footer {
   .deviceLinks span {
     gap: 6px;
     font-size: 15px;
-  }
-}
-@media (max-width: 760px) {
-  .deviceLinks a:last-child {
-    grid-column: 1/-1;
-    justify-self: center;
-    width: calc(50% - 6px);
-  }
-  .deviceLinks {
-    justify-items: stretch;
   }
 }
 /* HarmonyOS palette.css is generated from OhosColors. */

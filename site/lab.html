@@ -6,7 +6,7 @@
     <title>多设备体验馆 · harmony_ui</title>
     <meta
       name="description"
-      content="在手机、折叠屏、平板、鸿蒙 PC、折叠电脑、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
+      content="在手机、折叠屏、平板、鸿蒙电脑、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
     />
     <link rel="icon" href="logo.svg" />
     <script src="appearance.js"></script>
@@ -17,6 +17,7 @@
     <script defer src="lab.js"></script>
   </head>
   <body>
+    <div id="dockSymbols" aria-hidden="true"><!-- desktop-symbols --></div>
     <header>
       <nav>
         <a class="brand" href="./"><img alt="" src="logo.svg" />harmony_ui</a>
@@ -35,8 +36,7 @@
             <button data-mode="phone"><i data-icon="phone"></i>手机</button>
             <button data-mode="fold"><i data-icon="fold"></i>折叠屏</button>
             <button data-mode="tablet"><i data-icon="tablet"></i>平板</button>
-            <button data-mode="pc"><i data-icon="pc"></i>鸿蒙 PC</button>
-            <button data-mode="foldpc"><i data-icon="foldpc"></i>折叠电脑</button>
+            <button data-mode="pc"><i data-icon="pc"></i>鸿蒙电脑</button>
             <button data-mode="tv"><i data-icon="tv"></i>智慧屏</button>
             <button data-mode="car"><i data-icon="car"></i>车机</button>
           </div>
@@ -56,6 +56,10 @@
           <div id="poses" role="group" aria-label="开合状态"></div>
         </div>
         <div id="displayOptions" class="settings" hidden>
+          <div id="computers" role="group" aria-label="电脑类型" hidden>
+            <button data-computer-type="pc"><i data-icon="pc"></i>鸿蒙电脑</button>
+            <button data-computer-type="foldpc"><i data-icon="foldpc"></i>折叠电脑</button>
+          </div>
           <span id="deviceName"></span>
           <div id="variants" role="group" aria-label="屏幕形态"></div>
         </div>

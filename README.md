@@ -10,7 +10,7 @@
 
 ## 场景体验
 
-在[多设备体验馆](https://harmonyui.shaohushuo.com/lab.html)切换[手机](https://harmonyui.shaohushuo.com/lab.html?device=phone)、[折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=xt&posture=open)、[平板](https://harmonyui.shaohushuo.com/lab.html?device=tablet)、[鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc)、[折叠电脑](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half)、[智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv)或[车机](https://harmonyui.shaohushuo.com/lab.html?device=car)视口。选择组件即可联动查看示例代码与参数。
+在[多设备体验馆](https://harmonyui.shaohushuo.com/lab.html)切换[手机](https://harmonyui.shaohushuo.com/lab.html?device=phone)、[折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=xt&posture=open)、[平板](https://harmonyui.shaohushuo.com/lab.html?device=tablet)、[鸿蒙电脑](https://harmonyui.shaohushuo.com/lab.html?device=pc)、[智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv)或[车机](https://harmonyui.shaohushuo.com/lab.html?device=car)视口。在「鸿蒙电脑」下还可切换到[折叠电脑](https://harmonyui.shaohushuo.com/lab.html?device=foldpc&posture=half)。选择组件即可联动查看示例代码与参数。
 
 打开[组件画廊](https://harmonyui.shaohushuo.com/demo/)的「场景演示」，在[岛屿散步](example/lib/scenes/discover_scene.dart)里收藏一座灯塔，在[沿岸相册](example/lib/scenes/album_scene.dart)里恢复刚移除的照片，或在[海湾船票](example/lib/scenes/booking_scene.dart)里选择出发日期。
 

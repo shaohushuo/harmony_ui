@@ -2,6 +2,54 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 
+async function checkDock(page) {
+  const layout = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const dock = box('.dock'),
+      screen = box('.display'),
+      apps = box('#apps');
+    const buttons = Array.from(document.querySelectorAll('#apps button'), (b) =>
+      b.getBoundingClientRect(),
+    );
+    return {
+      anchored: Math.abs(screen.bottom - dock.bottom) < 1 && Math.abs(screen.width - dock.width) < 1,
+      separated: box('#desktopSearch').right < apps.left && apps.right < box('.tray').left,
+      centered: Math.abs(apps.left + apps.right - dock.left - dock.right) < 1,
+      row:
+        buttons.length === 11 &&
+        buttons.every(
+          (b, i) =>
+            b.width > 0 &&
+            b.top >= dock.top &&
+            b.bottom <= dock.bottom &&
+            (!i || buttons[i - 1].right < b.left),
+        ),
+      // External use references can silently paint black in WebKit.
+      local: Array.from(document.querySelectorAll('#apps use')).every((use) => {
+        const href = use.getAttribute('href');
+        return (
+          href.startsWith('#') &&
+          !!document.querySelector('#dockSymbols ' + href) &&
+          use.getBBox().width > 0
+        );
+      }),
+    };
+  });
+  assert.deepEqual(layout, { anchored: true, separated: true, centered: true, row: true, local: true });
+}
+async function switchDevice(page, id) {
+  const computer = id === 'pc' || id === 'foldpc';
+  await page.click('[data-mode=' + (computer ? 'pc' : id) + ']');
+  if (computer) {
+    await page.click('[data-computer-type=' + id + ']');
+    assert.equal(await page.locator('.deviceswitch [aria-pressed=true]').innerText(), '鸿蒙电脑');
+    assert.equal(
+      await page.locator('[data-computer-type][aria-pressed=true]').getAttribute('data-computer-type'),
+      id,
+    );
+  }
+}
+
 async function check(page, base) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -23,6 +71,7 @@ async function check(page, base) {
       mode,
     );
   }
+  assert.equal(await page.locator('.deviceLinks a').count(), 6);
   await page.reload();
   assert.equal(await page.inputValue('#theme'), 'light');
   for (const width of [320, 390, 768, 1024, 1440]) {
@@ -57,7 +106,9 @@ async function check(page, base) {
   // Keep the gallery running. A display change must not reload the Flutter document.
   const frame = page.frames().find((f) => f.parentFrame());
   const initial = await frame.evaluate(() => performance.timeOrigin);
-  await page.click('[data-mode=pc]');
+  assert.equal(await page.locator('.deviceswitch button').count(), 6);
+  await switchDevice(page, 'pc');
+  await checkDock(page);
   assert.equal(await page.locator('#apps button').count(), 11);
   await page.click('#restore');
   await frame.waitForFunction(() => innerWidth === 1128 && innerHeight === 672);
@@ -95,7 +146,7 @@ async function check(page, base) {
   ]) {
     const [model, pose] = mode.split('-');
     if (variants[mode]) {
-      await page.click('[data-mode=' + model + ']');
+      await switchDevice(page, model);
       await page.click('button[data-variant=' + pose + ']');
       const key = model === 'tablet' ? 'orientation' : 'posture';
       assert.equal(new URL(page.url()).searchParams.get(key), pose);
@@ -105,7 +156,8 @@ async function check(page, base) {
       await page.selectOption('#model', model);
       await page.click('[data-posture=' + pose + ']');
       assert.equal(new URL(page.url()).searchParams.get('posture'), pose);
-    } else await page.click('[data-mode=' + mode + ']');
+    } else await switchDevice(page, mode);
+    if (model === 'pc' || model === 'foldpc') await checkDock(page);
     assert.equal(await frame.evaluate(() => performance.timeOrigin), initial);
     for (let i = 0; i < items.length; i++) {
       // Exercise the actual catalog buttons without scrolling a modal 750 times.
@@ -123,21 +175,33 @@ async function check(page, base) {
     }
     console.log(mode, items.length, 'rendered');
   }
+  await switchDevice(page, 'foldpc');
+  await page.click('button[data-variant=half]');
+  await page.click('[data-mode=phone]');
+  await page.click('[data-mode=pc]');
+  assert.equal(new URL(page.url()).searchParams.get('device'), 'foldpc');
+  assert.equal(new URL(page.url()).searchParams.get('posture'), 'half');
   for (const width of [320, 390, 768, 941, 1024, 1280]) {
     await page.setViewportSize({ width, height: 812 });
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await checkDock(page);
     assert(
       await page.evaluate(() =>
-        ['.tools', '.deviceswitch', '.actions', '#foldOptions'].every((selector) => {
-          const box = document.querySelector(selector).getBoundingClientRect();
-          return box.left >= 0 && box.right <= document.getElementById('studio').clientWidth + 1;
-        }),
+        ['.tools', '.deviceswitch', '.actions', '#displayOptions', '#computers', '#variants'].every(
+          (selector) => {
+            const box = document.querySelector(selector).getBoundingClientRect();
+            return box.left >= 0 && box.right <= document.getElementById('studio').clientWidth + 1;
+          },
+        ),
       ),
       'toolbar overflow at ' + width,
     );
   }
   for (const mode of ['tablet-portrait', 'foldpc-half']) {
     const [device, value] = mode.split('-');
-    await page.click('[data-mode=' + device + ']');
+    await switchDevice(page, device);
     await page.click('button[data-variant=' + value + ']');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('button[data-variant=' + value + '][aria-pressed=true]');
