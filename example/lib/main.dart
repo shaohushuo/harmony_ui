@@ -21,7 +21,17 @@ void main() {
 }
 
 class OhosUiGalleryApp extends StatelessWidget {
-  const OhosUiGalleryApp({super.key});
+  const OhosUiGalleryApp({
+    super.key,
+    this.home = const HomePage(),
+    this.platform,
+    this.builder,
+  });
+
+  // Web previews share the same theme and navigator as the standalone gallery.
+  final Widget home;
+  final TargetPlatform? platform;
+  final TransitionBuilder? builder;
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +50,11 @@ class OhosUiGalleryApp extends StatelessWidget {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'harmony_ui gallery',
-          theme: materialTheme,
-          home: const HomePage(),
+          theme: platform == null
+              ? materialTheme
+              : materialTheme.copyWith(platform: platform),
+          home: home,
+          builder: builder,
         );
       },
     );

@@ -226,7 +226,7 @@ iframe {
 .chin {
   display: none;
 }
-[data-device='phone'] #frame {
+:is([data-device='phone'], [data-device='fold']) #frame {
   padding: 13px;
   border-radius: 60px;
   background: linear-gradient(120deg, #dfe6ef, #65727b 30%, #fff 57%, #474e56 75%, #eef6ff);
@@ -235,7 +235,7 @@ iframe {
     inset 0 0 0 4px #ffffffa3,
     inset 0 0 0 12px #11151a;
 }
-[data-device='phone'] #frame:before {
+:is([data-device='phone'], [data-device='fold']) #frame:before {
   content: '';
   position: absolute;
   right: -3px;
@@ -246,10 +246,10 @@ iframe {
   border-radius: 6px;
   box-shadow: 0 132px 0 #61768b;
 }
-[data-device='phone'] .screen {
+:is([data-device='phone'], [data-device='fold']) .screen {
   border-radius: 47px;
 }
-[data-device='phone'] .bar {
+:is([data-device='phone'], [data-device='fold']) .bar {
   display: flex;
   height: 39px;
   align-items: center;
@@ -257,19 +257,19 @@ iframe {
   padding: 2px 32px 0;
   font: bold 15px Arial;
 }
-[data-device='phone'] .bar i {
+:is([data-device='phone'], [data-device='fold']) .bar i {
   width: 15px;
   height: 15px;
   border-radius: 50%;
   background: #0a0b0f;
   box-shadow: inset 0 0 0 4px #151821;
 }
-[data-device='phone'] .chin {
+:is([data-device='phone'], [data-device='fold']) .chin {
   display: grid;
   place-items: center;
   height: 21px;
 }
-[data-device='phone'] .chin:after {
+:is([data-device='phone'], [data-device='fold']) .chin:after {
   content: '';
   width: 124px;
   height: 5px;
@@ -335,8 +335,8 @@ iframe {
   filter: drop-shadow(0 0 70px #82b7ff80);
 }
 [data-device='tv'] .screen {
-  border: 11px solid #0b1018;
-  border-bottom-width: 18px;
+  border: 6px solid #0b1018;
+  border-bottom-width: 10px;
   border-radius: 12px;
   box-shadow: 0 0 0 2px #9fadc2;
 }
@@ -385,7 +385,7 @@ iframe {
   content: '22°    ❄    AUTO';
 }
 [data-device='car'] .base:after {
-  content: '◁　 ▢　 ▷　　 22°';
+  content: 'AUTO　 ❄　 22°';
 }
 .full #studio {
   position: fixed;
@@ -794,5 +794,191 @@ dialog {
     background: white;
     border: 1px solid currentColor;
     backdrop-filter: none;
+  }
+}
+
+/* A single continuous Flutter view across flexible panels. */
+#foldOptions {
+  margin-top: 10px;
+  padding: 4px 6px 4px 14px;
+  gap: 8px;
+}
+#poses {
+  display: flex;
+  gap: 2px;
+}
+#poses button {
+  padding: 6px 13px;
+  border-radius: 20px;
+}
+#poses [aria-pressed='true'] {
+  color: white;
+  background: var(--blue);
+}
+.ink #poses [aria-pressed='true'] {
+  background: black;
+}
+[data-device='fold'] #frame {
+  border-radius: 40px;
+  background: linear-gradient(115deg, #fff5d4, #75665b 28%, #ffedca 50%, #776655 86%, #f7e1b1);
+}
+[data-device='fold'] .screen {
+  border-radius: 27px;
+}
+[data-device='fold'] .bar {
+  padding-inline: 24px;
+}
+[data-device='fold']:not([data-posture='cover']) .bar i {
+  position: absolute;
+  right: 25px;
+  top: 12px;
+}
+[data-device='fold']:not([data-posture='cover']) .bar {
+  padding-right: 64px;
+}
+[data-device='fold'][data-panels='1'] #frame:after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 24px;
+  bottom: 24px;
+  width: 7px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #786453, #fff4d1, #73675a);
+}
+[data-device='fold']:not([data-panels='1']) .screen:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 47%,
+    #12192f0b 49.4%,
+    #1626410d 50%,
+    #ffffff20 50.8%,
+    transparent 53%
+  );
+}
+[data-device='fold'][data-panels='3'] .screen:after {
+  background-size: 66.6667% 100%;
+  background-position: 0 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent 48%,
+    #10193112 50%,
+    #ffffff24 51%,
+    transparent 52%,
+    transparent 98%,
+    #fff2 99%,
+    #10193112 100%
+  );
+}
+.ink [data-device='fold'] .screen:after {
+  display: none;
+}
+.desktop,
+.dock,
+.console {
+  display: none;
+}
+[data-device='pc'] .desktop,
+[data-device='pc'] .dock,
+[data-device='car'] .console {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.desktop {
+  height: 38px;
+  padding: 0 20px;
+  background: #eaf2fc;
+  color: #1a2640;
+  font-weight: 600;
+}
+.desktop img {
+  width: 22px;
+}
+.desktop span {
+  margin-left: auto;
+}
+.dock {
+  height: 50px;
+  justify-content: center;
+  background: linear-gradient(120deg, #d9ecff, #ffe6db, #d9f4ff);
+  color: #24427f;
+}
+.dock i,
+.dock img,
+.console i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+.dock i {
+  background: #ffffffbc;
+  border-radius: 11px;
+}
+.dock svg {
+  width: 21px;
+}
+.console svg {
+  width: 30px;
+}
+[data-device='car'] .console {
+  gap: 42px;
+}
+.dark :is(.desktop, .dock) {
+  background: #212635;
+  color: white;
+}
+.dark .dock i {
+  background: #fff2;
+}
+.ink :is(.desktop, .dock) {
+  background: white;
+  color: black;
+  border: 1px solid;
+}
+@media (max-width: 1240px) and (min-width: 941px), (max-width: 690px) {
+  .tools button {
+    padding-inline: 9px;
+  }
+  .deviceswitch i {
+    display: none;
+  }
+  .tools {
+    gap: 6px;
+  }
+}
+@media (max-width: 940px) {
+  #studio[data-device='fold'][data-posture='cover'] {
+    height: clamp(600px, 88dvh, 900px);
+  }
+  #studio[data-device='fold']:not([data-posture='cover']) {
+    height: clamp(500px, calc(95vw + 170px), 920px);
+  }
+  .full #studio[data-device='fold'][data-posture] {
+    height: 100dvh;
+  }
+}
+@media (max-width: 440px) {
+  .tools button {
+    padding-inline: 6px;
+  }
+  .actions button {
+    width: 28px;
+  }
+  #poses button {
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 355px) {
+  .tools button {
+    padding-inline: 4px;
+  }
+  .actions button {
+    width: 24px;
   }
 }

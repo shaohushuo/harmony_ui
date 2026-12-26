@@ -2,6 +2,28 @@ const $ = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const param = new URLSearchParams(location.search);
 const devices = { phone: [390, 844], pc: [1280, 800], tv: [1536, 864], car: [1280, 640] };
+// Display pixels in portrait or unfolded orientation. See doc/DEMO-DEPLOYMENT.md.
+// Use one scale per model across all postures, reserving 60 logical px for system bars.
+const foldModels = {
+  x6: { cover: ['外屏', 1080, 2440], open: ['内屏', 2240, 2440] },
+  pura: { cover: ['外屏', 1264, 1848], open: ['内屏', 2584, 1828] },
+  xt: { cover: ['单屏', 1008, 2232], dual: ['双屏', 2048, 2232], open: ['三屏', 3184, 2232] },
+};
+const model = $('model');
+if (Object.hasOwn(foldModels, param.get('model'))) model.value = param.get('model');
+let posture = Object.hasOwn(foldModels[model.value], param.get('posture'))
+  ? param.get('posture')
+  : 'open';
+function foldParams() {
+  return device === 'fold' ? { model: model.value, posture } : {};
+}
+function foldSize() {
+  const poses = foldModels[model.value];
+  const [, w, h] = poses[posture];
+  const ratio = 360 / poses.cover[1];
+  return [Math.round(w * ratio), Math.round(h * ratio) - 60];
+}
+devices.fold = foldSize();
 const github = 'https://github.com/shaohushuo/harmony_ui/blob/main/';
 const iframe = $('preview');
 let current,
@@ -30,7 +52,11 @@ function choice(label, callback, active) {
 }
 function save() {
   const url = new URL(location.href);
-  url.search = new URLSearchParams({ item: current, device, theme: theme.value, focus: focusId, tab });
+  const state = { device, ...foldParams(), theme: theme.value, focus: focusId, tab };
+  url.search = new URLSearchParams({ item: current, ...state });
+  if ($('openCase').dataset.item)
+    $('openCase').href =
+      'lab.html?' + new URLSearchParams({ item: $('openCase').dataset.item, ...state });
   history.replaceState(null, '', url);
 }
 function syncTheme() {
@@ -116,6 +142,15 @@ function fit() {
 }
 function resize(id) {
   device = id;
+  $('foldOptions').hidden = id !== 'fold';
+  if (id === 'fold') {
+    devices.fold = foldSize();
+    $('studio').dataset.posture = posture;
+    $('studio').dataset.panels =
+      posture === 'cover' ? 1 : model.value === 'xt' && posture === 'open' ? 3 : 2;
+    for (const b of all('[data-posture]'))
+      b.setAttribute('aria-pressed', String(b.dataset.posture === posture));
+  }
   const [w, h] = devices[device];
   $('studio').dataset.device = id;
   iframe.width = w;
@@ -181,8 +216,7 @@ function showDocs(id) {
   const companion = Object.keys(scenes).find((key) => scenes[key].controls.includes(id));
   const other = scene ? id : companion;
   $('openCase').textContent = scene ? '单独体验 ↗' : '查看场景 ↗';
-  $('openCase').href =
-    'lab.html?' + new URLSearchParams({ item: other, device, theme: theme.value, focus: id });
+  $('openCase').dataset.item = other;
   $('openCase').onclick = (event) => {
     if (!event.metaKey && !event.ctrlKey) {
       event.preventDefault();
@@ -286,6 +320,29 @@ async function start() {
   };
   $('retry').onclick = loadFrame;
   theme.onchange = configure;
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  function buildPostures() {
+    $('poses').replaceChildren(
+      ...Object.entries(foldModels[model.value]).map(([id, [label]]) => {
+        const b = choice(
+          label,
+          () => {
+            posture = id;
+            resize('fold');
+          },
+          posture === id,
+        );
+        b.dataset.posture = id;
+        return b;
+      }),
+    );
+  }
+  buildPostures();
+  model.onchange = () => {
+    if (!Object.hasOwn(foldModels[model.value], posture)) posture = 'open';
+    buildPostures();
+    resize('fold');
+  };
   all('[data-tab]').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
   all('[data-mode]').forEach((b) => (b.onclick = () => resize(b.dataset.mode)));
   document.addEventListener('keydown', (e) => {

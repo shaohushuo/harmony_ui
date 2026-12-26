@@ -6,7 +6,7 @@
     <title>多设备体验馆 · harmony_ui</title>
     <meta
       name="description"
-      content="在手机、鸿蒙 PC、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
+      content="在手机、折叠屏、鸿蒙 PC、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
     />
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="site.css" />
@@ -31,6 +31,7 @@
         <div class="tools">
           <div class="deviceswitch" role="group" aria-label="设备类型">
             <button data-mode="phone"><i data-icon="phone"></i>手机</button>
+            <button data-mode="fold"><i data-icon="fold"></i>折叠屏</button>
             <button data-mode="pc"><i data-icon="pc"></i>鸿蒙 PC</button>
             <button data-mode="tv"><i data-icon="tv"></i>智慧屏</button>
             <button data-mode="car"><i data-icon="car"></i>车机</button>
@@ -42,18 +43,38 @@
             </button>
           </div>
         </div>
+        <div id="foldOptions" class="settings" hidden>
+          <select id="model" aria-label="折叠屏比例">
+            <option value="x6">Mate X6</option>
+            <option value="pura">Pura X Max</option>
+            <option value="xt">Mate XT</option>
+          </select>
+          <div id="poses" role="group" aria-label="开合状态"></div>
+        </div>
         <div id="viewport">
           <div id="frame">
             <div class="screen">
               <div class="bar" aria-hidden="true"><span>09:41</span><i></i><span>5G ▰</span></div>
+              <div class="desktop" aria-hidden="true">
+                <img src="logo.svg" alt="" />harmony_ui<span>09:41　　−　 □　 ×</span>
+              </div>
               <iframe id="preview" title="Flutter 交互预览"></iframe>
               <div id="loading" role="status">
                 <img src="logo.svg" alt="" /><span>正在启动 Flutter…</span
                 ><button id="retry" hidden>重新加载</button>
               </div>
+              <div class="dock" aria-hidden="true">
+                <i data-icon="grid"></i><img src="logo.svg" alt="" /><i data-icon="folder"></i
+                ><i data-icon="picture"></i><i data-icon="note"></i>
+              </div>
               <div class="chin" aria-hidden="true"></div>
             </div>
-            <div class="base" aria-hidden="true"></div>
+            <div class="base" aria-hidden="true">
+              <span class="console"
+                ><i data-icon="car"></i><i data-icon="grid"></i><i data-icon="map"></i
+                ><i data-icon="note"></i><i data-icon="fan"></i
+              ></span>
+            </div>
           </div>
         </div>
         <div class="settings">

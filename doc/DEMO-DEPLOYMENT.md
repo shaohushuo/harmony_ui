@@ -13,13 +13,27 @@
 
 在体验馆选择场景或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙 PC 查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
 
-设备预览使用 390 × 844、1280 × 800、1536 × 864、1280 × 640 四个逻辑视口，外层按可用空间缩放。可切换手机、鸿蒙 PC、智慧屏和车机外框，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
+手机、鸿蒙 PC、智慧屏和车机分别使用 390 × 844、1280 × 800、1536 × 864、1280 × 640 逻辑视口。折叠屏另提供七种开合状态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
 
 首页的[沉浸光感示例](https://harmonyui.shaohushuo.com/#light)参考华为[沉浸光感设计规范](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053)。可以拖动光源、切换五档材质和三档光感，也可聚焦卡片后按方向键和空格操作。模糊半径、色彩和按压效果由网页实现，仅作设计示意。设备环境图的制作方式见[美术资源说明](../assets/brand/ARTWORK.md)。
 
-| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
-| --- | --- | --- | --- |
-| ![手机](../site/media/shot-phone.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
+| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [折叠屏](https://harmonyui.shaohushuo.com/lab.html?device=fold) | [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
+| --- | --- | --- | --- | --- |
+| ![手机](../site/media/shot-phone.jpg) | ![折叠屏](../site/media/shot-fold.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
+
+## 折叠屏与设备参考
+
+在 [Mate XT 单屏](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=xt&posture=cover&item=settings)里打开「定时调整」，再点双屏、三屏。外框切换时会改变同一个 Flutter 视图的宽高，保留当前演示的状态。分享链接包含机型与开合状态。重置按钮会重建当前演示。
+
+| 预览 | 开合状态 | 参考分辨率，按展示方向列出宽 × 高 |
+| --- | --- | --- |
+| [Mate X6](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=x6) | 外屏、内屏 | [1080 × 2440、2240 × 2440](https://consumer.huawei.com/cn/phones/mate-x6/specs/) |
+| [Pura X Max](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=pura) | 外屏、横向内屏 | [1264 × 1848、2584 × 1828](https://consumer.huawei.com/cn/phones/pura-x-max/specs/) |
+| [Mate XT](https://harmonyui.shaohushuo.com/lab.html?device=fold&model=xt) | 单屏、双屏、三屏 | [1008 × 2232、2048 × 2232、3184 × 2232](https://consumer.huawei.com/cn/phones/mate-xt-ultimate-design/specs/) |
+
+[视口换算](../site/lab.js)将外屏宽统一为 360 个逻辑像素，同机型沿用相同的缩放系数，高度扣除模拟状态栏和手势区的 60 个逻辑像素。这里仅比较布局，未复现系统显示密度、铰链事件或原生折叠窗口管理。折痕只叠加在屏幕上，不拦截手势。
+
+机框用 CSS 绘制，造型参考[华为产品机框](https://developer.huawei.com/consumer/cn/design/resource/#f0093452-6f52-4b90-951d-636016b70008)和[手机产品页](https://consumer.huawei.com/cn/phones/)。窗口栏和任务栏参考[鸿蒙电脑](https://consumer.huawei.com/cn/harmonyos-computer/harmonyos-5/)，窄边框参考[智慧屏 MateTV 2](https://consumer.huawei.com/cn/visions/mate-tv-2/)，中控布局参考[鸿蒙座舱](https://auto.huawei.com/cn/harmonyspace/#cockpit-vision)与[问界 M7](https://aito.auto/model/m7-new/)。系统栏图标为场景装饰。
 
 ## 本地构建
 
@@ -40,6 +54,16 @@ python3 -m http.server 8080 --directory example/build/pages
 访问 [localhost:8080](http://localhost:8080/)。前端文件在 [site/](../site/)，修改样式或文案后可直接重新运行组装脚本。修改 Flutter 页面后需先重新编译。示例含动态选择的字体图标，保留 `--no-tree-shake-icons`。CanvasKit 由站点本地提供。
 
 [组装脚本](../tool/build_pages.py) 从 [组件目录](../doc/ai/catalog.json)、[评审映射](visual/review.json)、[交互案例](../example/lib/official/catalog.dart) 和[场景](../example/lib/scenes/scene_gallery.dart)生成参数表、代码节选与源码行号。场景间接使用的组件回退到独立案例代码。新增控件时同步修改脚本中的分类和源码映射，脚本会检查场景与全部案例的对应关系。修改组件契约后先运行 `python3 tool/gen_ai_catalog.py`。
+
+## 浏览器回归检查
+
+保持本地站点运行，在能加载 `playwright-core` 的环境里运行[检查脚本](../tool/check_pages.cjs)。将 `CHROMIUM` 设为本地 Chromium、Chrome 或 Edge 可执行文件的路径。
+
+```sh
+node tool/check_pages.cjs http://localhost:8080/
+```
+
+脚本检查首页布局、光感卡片、折叠状态直达、组件搜索、文档和参数联动，并对 11 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
 
 ## 部署与验收
 

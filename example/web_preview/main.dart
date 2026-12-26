@@ -1,7 +1,7 @@
 // Pages entry point. Native builds and the standalone gallery keep lib/main.dart.
 import 'dart:js_interop';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 import 'package:ohos_ui_example/main.dart' as gallery;
 import 'package:ohos_ui_example/official/case_frame.dart';
@@ -76,34 +76,28 @@ class _Preview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OhosThemeSwitcher(
-      controller: galleryTheme,
-      builder: (context, theme) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: theme.copyWith(
-          platform: pc ? TargetPlatform.windows : TargetPlatform.android,
-        ),
-        home: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (popped, _) {
-            if (!popped) notify('browse', '');
-          },
-          child: child,
-        ),
-        builder: (context, navigator) => Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: scene == null
-              ? null
-              : (event) {
-                  final slug = _componentAt(
-                    context,
-                    event.position,
-                    scene!.controls,
-                  );
-                  if (slug != null) notify('focus', slug);
-                },
-          child: navigator,
-        ),
+    return gallery.OhosUiGalleryApp(
+      platform: pc ? TargetPlatform.windows : TargetPlatform.android,
+      home: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) notify('browse', '');
+        },
+        child: child,
+      ),
+      builder: (context, navigator) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: scene == null
+            ? null
+            : (event) {
+                final slug = _componentAt(
+                  context,
+                  event.position,
+                  scene!.controls,
+                );
+                if (slug != null) notify('focus', slug);
+              },
+        child: navigator,
       ),
     );
   }

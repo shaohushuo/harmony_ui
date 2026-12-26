@@ -986,3 +986,14 @@ footer {
     display: none;
   }
 }
+
+@media (max-width: 760px) {
+  .deviceLinks a:last-child {
+    grid-column: 1/-1;
+    justify-self: center;
+    width: calc(50% - 6px);
+  }
+  .deviceLinks {
+    justify-items: stretch;
+  }
+}
