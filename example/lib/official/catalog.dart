@@ -46,7 +46,7 @@ final officialCases = <OfficialCase>[
     'component_actionbar',
     '核心操作栏',
     2,
-    '开始、暂停、复位秒表，右侧按钮查看当前用时。',
+    '开始、暂停、复位秒表，右侧按钮进入模拟录音，可标记和暂停。',
     (_) => const PlaybackCase(timer: true),
   ),
   OfficialCase('search', '搜索框', 2, '点右上角搜索图标，输入序号筛选。', searchCase),
@@ -58,7 +58,7 @@ final officialCases = <OfficialCase>[
     '长按正文选词，试用复制、全选或更多菜单。',
     selectionMenu,
   ),
-  OfficialCase('patternlock', '图案锁', 2, '连续划过至少四个点后松手，取消手势可重试。', lockCase),
+  OfficialCase('patternlock', '图案锁', 2, '用四个以上的点绘制并确认示例图案。请勿使用真实密码。', lockCase),
   OfficialCase('picker', '选择器', 3, '滚动日期列，勾选显示农历可查看对应日期。', dateCase),
   OfficialCase('color', '色彩选择器', 3, '切换页签，在色板、滑条或编辑器调整颜色。', colorCase),
   OfficialCase(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
 import 'case_frame.dart';
+import 'recording_panel.dart';
 
 Widget dataCase(BuildContext context) => SampleValue(
   75,
@@ -189,7 +190,20 @@ class _PlaybackCaseState extends State<PlaybackCase> {
       endButtons: [
         OhosActionBarButton(
           icon: Icon(timer ? Icons.timer_outlined : Icons.skip_next),
-          onPressed: timer ? () => showOhosToast(context, time) : () => skip(1),
+          tooltip: timer ? '模拟录音' : '下一首',
+          onPressed: timer
+              ? () {
+                  setState(pause);
+                  showOhosBottomSheet(
+                    context: context,
+                    title: '录音',
+                    lightMaterial: false,
+                    type: OhosSheetType.bottom,
+                    height: MediaQuery.sizeOf(context).height * .76,
+                    content: const RecordingPanel(),
+                  );
+                }
+              : () => skip(1),
         ),
       ],
     );

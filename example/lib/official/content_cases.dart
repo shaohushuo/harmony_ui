@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
@@ -420,32 +421,147 @@ Widget inputCase(BuildContext context) => ListView(
   ],
 );
 
-Widget lockCase(BuildContext context) => SampleValue(
-  0,
-  (length, set) => Exhibit(
-    Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Text('Setting the screen lock'),
-        const SizedBox(height: 22),
-        Text(
-          length >= 4 ? 'Pattern accepted' : 'Please connect at least 4 dots',
-        ),
-        const SizedBox(height: 24),
-        OhosPatternLock(
-          size: 216,
-          onCompleted: (sequence) => set(sequence.length),
-        ),
-        const SizedBox(height: 18),
-        if (length > 0 && length < 4)
-          Text(
-            'Please try again',
-            style: TextStyle(color: OhosTheme.of(context).dangerColor),
-          ),
-      ],
-    ),
-  ),
-);
+Widget lockCase(BuildContext context) => const _PatternDemo();
+
+class _PatternDemo extends StatefulWidget {
+  const _PatternDemo();
+
+  @override
+  State<_PatternDemo> createState() => _PatternDemoState();
+}
+
+class _PatternDemoState extends State<_PatternDemo> {
+  List<int>? pending;
+  bool error = false;
+  bool accepted = false;
+
+  void draw(List<int> sequence) => setState(() {
+    accepted = false;
+    if (pending == null) {
+      error = sequence.length < 4;
+      if (!error) pending = sequence;
+    } else {
+      error = !listEquals(pending, sequence);
+      if (!error) {
+        pending = null;
+        accepted = true;
+      }
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = OhosTheme.of(context);
+    final confirm = pending != null;
+    final darkPanel = confirm && !theme.usesOutlines;
+    final color = darkPanel ? Colors.white : theme.textPrimaryColor;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        gradient: !darkPanel
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xff505c71),
+                  Color(0xff35486a),
+                  Color(0xff142746),
+                ],
+              ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final short = box.maxHeight < 450;
+          final size = math.min(box.maxWidth, short ? 210.0 : 360.0);
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: box.maxHeight,
+                minWidth: box.maxWidth,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  if (!confirm)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        'Setting the screen lock',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 12,
+                    ),
+                    child: Text(
+                      confirm
+                          ? 'Please draw your pattern'
+                          : accepted
+                          ? 'Pattern accepted'
+                          : 'Please connect at least 4 dots',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: color),
+                    ),
+                  ),
+                  OhosPatternLock(
+                    key: ValueKey(confirm),
+                    size: size,
+                    circleColor: darkPanel ? Colors.white : null,
+                    activeCircleColor: darkPanel ? Colors.white54 : null,
+                    pathColor: darkPanel ? Colors.white38 : null,
+                    onCompleted: draw,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      error
+                          ? confirm
+                                ? 'Patterns do not match'
+                                : 'Please try again'
+                          : confirm
+                          ? 'Demo only'
+                          : 'Use a sample pattern, never your real password.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: darkPanel
+                            ? error
+                                  ? const Color(0xffffb5ac)
+                                  : Colors.white70
+                            : theme.dangerColor,
+                      ),
+                    ),
+                  ),
+                  if (confirm)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 16),
+                        child: TextButton(
+                          onPressed: () => setState(() {
+                            pending = null;
+                            error = false;
+                          }),
+                          child: Text('Back', style: TextStyle(color: color)),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
 
 Widget textCase(BuildContext context) => SampleValue(
   false,

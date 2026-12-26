@@ -168,7 +168,7 @@ void main() {
               );
             }
             if (_output.isNotEmpty) await _frame(tester, boundary, slug);
-            await _operate(tester, slug);
+            await _operate(tester, slug, boundary);
           }
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 7));
@@ -228,7 +228,11 @@ Finder _subject(String slug) => switch (slug) {
   _ => throw StateError(slug),
 };
 
-Future<void> _operate(WidgetTester tester, String slug) async {
+Future<void> _operate(
+  WidgetTester tester,
+  String slug,
+  GlobalKey boundary,
+) async {
   final subject = _subject(slug);
   switch (slug) {
     case 'radio':
@@ -262,6 +266,53 @@ Future<void> _operate(WidgetTester tester, String slug) async {
       expect(find.byIcon(Icons.pause), findsOneWidget);
       await tester.tap(find.byIcon(Icons.pause));
       await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.timer_outlined));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(find.text('录音'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.bookmark_outline));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('模拟录音 · 1 个标记'), findsOneWidget);
+      if (_output.isNotEmpty) await _frame(tester, boundary, 'recording');
+      await tester.tap(find.byIcon(Icons.pause));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.play_arrow), findsNWidgets(2));
+      await tester.tap(find.byIcon(Icons.play_arrow).last);
+      await tester.pump();
+      expect(find.byIcon(Icons.pause), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.stop_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('录音'), findsNothing);
+    case 'patternlock':
+      Future<void> draw(List<int> dots, {bool capture = false}) async {
+        final rect = tester.getRect(subject);
+        Offset at(int dot) =>
+            rect.topLeft +
+            Offset(
+              (1 + dot % 3) * rect.width / 4,
+              (1 + dot ~/ 3) * rect.height / 4,
+            );
+        final gesture = await tester.startGesture(at(dots.first));
+        for (final dot in dots.skip(1)) {
+          await gesture.moveTo(at(dot));
+        }
+        if (capture && _output.isNotEmpty) {
+          await gesture.moveTo(Offset.lerp(at(2), at(4), .62)!);
+          await tester.pump(const Duration(milliseconds: 180));
+          await _frame(tester, boundary, 'confirm');
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+      }
+      await draw([0, 1, 2]);
+      expect(find.text('Please try again'), findsOneWidget);
+      await draw([0, 1, 2, 4]);
+      expect(find.text('Please draw your pattern'), findsOneWidget);
+      await draw([0, 1, 2], capture: true);
+      expect(find.text('Patterns do not match'), findsOneWidget);
+      await draw([0, 1, 2, 4]);
+      expect(find.text('Pattern accepted'), findsOneWidget);
     case 'slider':
       await tester.drag(subject, const Offset(42, 0));
       await tester.pumpAndSettle();

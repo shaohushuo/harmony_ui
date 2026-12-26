@@ -27,6 +27,14 @@
 
 每个控件对应视觉对照页左栏的一张图。手机上并排示意的多个样式可改为上下排布。示意焦点、悬停和按下使用常驻预览并保留实际交互。示例中使用可替代素材、演示数据和本地状态，未连接系统通讯录、省电开关或翻译服务。柠檬图案为本地绘制，图片示例可点按切换选择框。[农历换算](https://pub.dev/packages/lunar) 只由 example 引入。
 
+### 同一张图里的第二个状态
+
+| 核心操作栏 · 图 02 右侧 | 图案锁 · 图 02 右侧 |
+| --- | --- |
+| ![录音标记、停止、暂停](official/recording.webp) | ![再次连线中的图案](official/confirm.webp) |
+
+这两张是 Flutter 渲染截图。秒表右侧按钮打开录音面板，可添加标记、暂停、继续和结束。波形按时间绘制，不调用麦克风。图案锁首次连线至少四个点，第二次按顺序确认，错误时可重试。仅临时保存演示图案，确认成功、返回设置或退出页面后清除。请勿输入真实密码。
+
 ### 验证与复拍
 
 测试核对 42 项名称、图号和标识，分别运行浅色 360 × 780、深色 320 × 640 放大字、墨屏 800 × 360 横屏、深纸墨屏 840 × 960 平板。每项检查实际目标，浅色另检查可见位置。页面渲染图与上方模拟器照片分别存放，截图不含系统输入法和状态栏。
@@ -41,4 +49,4 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
   --dart-define=SCENE_ICON_FONT="$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf"
 ```
 
-输出目录设置后只采集浅色 360vp 样本，2 倍像素比。核对 PNG 后等比压缩至 540 × 1170 WebP，更新 `official/controls`。维护差异时改 `review.json` 的 `caseNote` 字段，在仓库根目录执行 `python3 tool/visual_review.py` 和 `python3 tool/visual_review.py --check`。左列所需的官方资料按 [复审说明](README.md) 获取。
+输出目录设置后只采集浅色 360vp 样本，2 倍像素比。核对 PNG 后等比压缩至 540 × 1170 WebP，将 42 个初始状态放入 `official/controls`，将 `recording.webp` 和 `confirm.webp` 放入上一级 `official`。维护差异时改 `review.json` 的 `caseNote` 字段，在仓库根目录执行 `python3 tool/visual_review.py` 和 `python3 tool/visual_review.py --check`。左列所需的官方资料按 [复审说明](README.md) 获取。
