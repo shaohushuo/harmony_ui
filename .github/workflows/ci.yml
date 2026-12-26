@@ -74,4 +74,9 @@ jobs:
           --release
           --no-source-maps
           --no-tree-shake-icons
-          --base-href /harmony_ui/
+          --target web_preview/main.dart
+          --no-web-resources-cdn
+          --base-href /harmony_ui/demo/
+
+      - name: Verify Pages catalog and assets
+        run: python3 tool/build_pages.py

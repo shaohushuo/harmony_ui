@@ -1,133 +1,48 @@
-# GitHub Pages 在线演示方案
+# 产品站与多设备体验馆
 
-[在线画廊](https://harmonyui.shaohushuo.com/) 使用自定义域名。原 [GitHub Pages 项目地址](https://shaohushuo.github.io/harmony_ui/) 会跳转到这里。自定义域名下使用根路径，项目站点部署则使用仓库子路径。
+[产品首页](https://harmonyui.shaohushuo.com/) · [多设备体验馆](https://harmonyui.shaohushuo.com/lab.html) · [完整画廊](https://harmonyui.shaohushuo.com/demo/)
 
-## 目标
+## 页面分工
 
-- 把 `example/` 作为 `harmony_ui` 的公开 Web 演示站。
-- 演示站与 HAP、桌面端共用同一套示例源码，不维护第二份展示页面。
-- 构建产物不提交进主分支，也不进入 AtomGit 镜像。
-- GitHub 仓库名、fork、自定义域名变化时，无需手工修改资源路径。
-
-## 技术选型
-
-| 项目 | 选择 | 原因 |
+| 入口 | 内容 | 源码 |
 | --- | --- | --- |
-| 构建 SDK | 官方 Flutter stable（Dart ≥ 3.10.7） | 示例与组件库是纯 Dart/Flutter；Web 构建不需要 OHOS SDK |
-| 构建入口 | `example/` | 直接复用完整组件画廊，避免演示与真实用法漂移 |
-| 发布方式 | GitHub Actions Pages artifact | 原子发布，不需要维护 `gh-pages` 分支或提交生成文件 |
-| 资源路径 | `actions/configure-pages` 的 `base_path` | 自动适配 `/<repo>/` 项目站点和根路径自定义域名 |
-| 路由兜底 | 构建时复制 `index.html` 为 `404.html` | 直接访问子路径时仍能回到 Flutter 应用 |
+| `/` | 产品展示、场景入口、安装命令。首屏无需下载 Flutter 引擎 | [首页](../site/index.html) |
+| `/lab.html` | 设备外框、主题选择、交互预览与文档 | [体验馆](../site/lab.js) |
+| `/demo/` | 完整 Flutter 组件画廊 | [应用](../example/lib/main.dart) |
+| `/demo/?embed=1` | 供同源体验馆嵌入的 Flutter 视图 | [Web 入口](../example/web_preview/main.dart) |
 
-示例当前只使用 Navigator 页面栈，不依赖 URL 路由，因此不需要额外引入
-`go_router`；`404.html` 是后续启用深链时的轻量兜底。
+在体验馆选择场景或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙 PC 查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
 
-## 发布流程
+设备预览使用 390 × 844、1280 × 800、1536 × 864、1280 × 640 四个逻辑视口，外层按可用空间缩放。可切换手机、鸿蒙 PC、智慧屏和车机外框，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
 
-```text
-push main / manual dispatch
-          │
-          ▼
-official Flutter stable
-          │
-          ▼
-cd example && flutter pub get
-          │
-          ▼
-flutter build web --release
-  --base-href <Pages base path>
-  --no-tree-shake-icons
-          │
-          ▼
-build/web ──upload-pages-artifact──▶ GitHub Pages
+首页的[沉浸光感示例](https://harmonyui.shaohushuo.com/#light)参考华为[沉浸光感设计规范](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053)。可以拖动光源、切换五档材质和三档光感，也可聚焦卡片后按方向键和空格操作。模糊半径、色彩和按压效果由网页实现，仅作设计示意。设备环境图的制作方式见[美术资源说明](../assets/brand/ARTWORK.md)。
+
+| [手机](https://harmonyui.shaohushuo.com/lab.html?device=phone) | [鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc) | [智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv) | [车机](https://harmonyui.shaohushuo.com/lab.html?device=car) |
+| --- | --- | --- | --- |
+| ![手机](../site/media/shot-phone.jpg) | ![鸿蒙 PC](../site/media/shot-pc.jpg) | ![智慧屏](../site/media/shot-tv.jpg) | ![车机](../site/media/shot-car.jpg) |
+
+## 本地构建
+
+从仓库根目录运行。使用支持示例工程的上游 Flutter stable、Python 3.10 或更高版本。Web SDK 的内核与 Dart 版本需匹配。构建 HAP 的步骤见[示例说明](../example/README.md)。
+
+```sh
+(
+  cd example &&
+  flutter pub get &&
+  flutter build web --release --target web_preview/main.dart \
+    --no-web-resources-cdn --no-source-maps --no-tree-shake-icons \
+    --base-href /demo/
+) &&
+python3 tool/build_pages.py &&
+python3 -m http.server 8080 --directory example/build/pages
 ```
 
-工作流位于 `.github/workflows/pages.yml`：
+访问 [localhost:8080](http://localhost:8080/)。前端文件在 [site/](../site/)，修改样式或文案后可直接重新运行组装脚本。修改 Flutter 页面后需先重新编译。示例含动态选择的字体图标，保留 `--no-tree-shake-icons`。CanvasKit 由站点本地提供。
 
-- 推送 `main` 且命中 `lib/**`、`example/**`、`pubspec.yaml` 或工作流自身时触发；
-- 支持 `workflow_dispatch` 手工重发；
-- 使用 `pages: write` 与 `id-token: write`，不依赖长期 PAT；
-- deploy job 绑定 `github-pages` environment，发布记录可在 Actions 中审计。
+[组装脚本](../tool/build_pages.py) 从 [组件目录](../doc/ai/catalog.json)、[评审映射](visual/review.json)、[交互案例](../example/lib/official/catalog.dart) 和[场景](../example/lib/scenes/scene_gallery.dart)生成参数表、代码节选与源码行号。场景间接使用的组件回退到独立案例代码。新增控件时同步修改脚本中的分类和源码映射，脚本会检查场景与全部案例的对应关系。修改组件契约后先运行 `python3 tool/gen_ai_catalog.py`。
 
-## 为什么不用 `gh-pages` 分支
+## 部署与验收
 
-`gh-pages` 分支方式需要把 `build/web` 再提交一次，并推送到 GitHub。这个仓库还会
-镜像到 AtomGit，生成文件会带来三个问题：
+[Pages 工作流](../.github/workflows/pages.yml) 从 `main` 构建，也可以手动触发。仓库 Settings → Pages 的来源选择 GitHub Actions。工作流根据 `actions/configure-pages` 计算 Flutter 的 `base-href`，自定义域名下为 `/demo/`，项目站下为 `/<repo>/demo/`。上传内容为 `example/build/pages`，构建产物不提交到分支。
 
-1. 每次构建都制造一个与源码无关的提交；
-2. 双远端同步时容易把生成分支带到错误的地方；
-3. 构建产物占用仓库历史体积，回滚也不直观。
-
-Actions artifact 方式只在 Pages 的部署存储中保留当前版本，源码仓库保持干净。
-
-## 首次配置
-
-仓库管理员只需做一次：
-
-1. 打开 GitHub 仓库的 **Settings → Pages**；
-2. 将 **Build and deployment → Source** 设为 **GitHub Actions**；
-3. 推送 `main`，或在 **Actions → Deploy web demo to GitHub Pages** 中执行
-   **Run workflow**；
-4. 在 Actions 的 deploy job 或 Pages 设置页确认站点 URL。
-
-无需配置 `gh-pages` 分支、自定义域名或额外 Secret。
-
-## 本地验证
-
-```bash
-cd example
-flutter pub get
-flutter build web \
-  --release \
-  --no-source-maps \
-  --no-tree-shake-icons \
-  --base-href /harmony_ui/
-```
-
-用与服务端相同的子路径启动：
-
-```bash
-tmpdir="$(mktemp -d)"
-ln -s "$PWD/build/web" "$tmpdir/harmony_ui"
-python3 -m http.server 8080 --directory "$tmpdir"
-# 打开 http://127.0.0.1:8080/harmony_ui/
-```
-
-只做开发热重载时可直接运行：
-
-```bash
-flutter run -d chrome
-```
-
-## 已知约束
-
-### `harmony_icons` 与图标 tree-shaking
-
-`harmony_icons` 的 `OhosIconMeta.icon` 是非 const `IconData` getter，Flutter Web
-的 icon tree shaker 会在 release 构建中拒绝它。因此 Pages 构建显式使用：
-
-```bash
---no-tree-shake-icons
-```
-
-这不影响页面功能。代价是 Material Icons 字体不裁剪，镜像中约多出 1.5 MB。
-如果后续上游图标包把动态 getter 改成可静态分析的 const 数据，可以移除此参数。
-
-### 网络资源
-
-示例「展示类」中有一张 `picsum.photos` 网络图片；离线或该站点不可达时只影响该
-示例，不会阻塞其他页面。演示站本身不依赖后端服务或平台通道。
-
-### 体积
-
-Flutter Web release 产物约 30–35 MB，主要来自 CanvasKit/Skwasm 多套渲染引擎，
-不是组件库体积。GitHub Pages 的项目站点限制远超这个量级，当前无需拆分。
-
-## 发布验收清单
-
-- 首页、8 个分类页均可打开；
-- 顶栏主题按钮可循环切换浅色、深色、墨水屏；
-- 浏览器控制台无 404 资源错误；
-- `/harmony_ui/` 下的 `main.dart.js`、字体、CanvasKit 均从同一 base path 加载；
-- 手机窄屏和桌面宽屏都能正常滚动、返回上一页；
-- 构建日志中没有 tree-shaking 失败。
+部署后检查首页、直达分享链接及独立画廊。用「阅读显示」里的开关验证右侧切换到 `OhosSwitch`，再切换外框、切换主题、复制片段并重置示例。检查窄屏下设备和文档是否上下排列。

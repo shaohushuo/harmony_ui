@@ -2,7 +2,7 @@
 
 # harmony_ui for OpenHarmony
 
-[Home](README.md) · [简体中文](README.OpenHarmony_CN.md) · [Live gallery](https://harmonyui.shaohushuo.com/) · [pub.dev](https://pub.dev/packages/harmony_ui) · [API index](doc/ai/API-INDEX.md)
+[Home](README.md) · [简体中文](README.OpenHarmony_CN.md) · [Live gallery](https://harmonyui.shaohushuo.com/demo/) · [pub.dev](https://pub.dev/packages/harmony_ui) · [API index](doc/ai/API-INDEX.md)
 
 ## Introduction
 

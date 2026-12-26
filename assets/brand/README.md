@@ -13,3 +13,5 @@
 使用内置 ImageGen 探索标志造型，再用 SVG 重绘几何轮廓和渐变。以下是概念图提示词。
 
 > A single original symbol for harmony_ui, a Flutter component library. A geometric lowercase h monogram built from a tall upright rounded capsule and a thick arch flowing across it and down to a rounded foot. Create an unmistakable lowercase h silhouette. A subtle overlapping fold where the arch passes over the upright, suggesting stacked UI layers. Deep electric cobalt blue to azure on the arch, bright turquoise to cyan top of stem. Modern Swiss identity design, bold constant strokes, simple flat vector-like smooth gradients. No lettering beyond the h, no dot, no tile, no border, no shadows, no 3D, no surrounding graphics. Centered on transparent background, square composition, symbol fills 85% of frame. Legible at 24px.
+
+[产品首页背景与场景素材说明](ARTWORK.md)

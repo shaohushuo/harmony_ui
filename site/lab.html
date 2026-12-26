@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>多设备体验馆 · harmony_ui</title>
+    <meta
+      name="description"
+      content="在手机、鸿蒙 PC、智慧屏和车机视口里操作 Flutter 组件，查看对应的 Dart 示例和参数。"
+    />
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="lab.css" />
+    <script defer src="site.js"></script>
+    <script defer src="lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"><img alt="" src="logo.svg" />harmony_ui</a>
+        <button id="browse" class="choose"><i data-icon="grid"></i>场景与组件<span>⌄</span></button>
+        <span id="breadcrumb"></span>
+        <a class="standalone" href="demo/" target="_blank" rel="noopener">完整画廊 ↗</a>
+        <button id="share" aria-label="复制当前预览链接" title="复制当前预览链接">
+          <i data-icon="share"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="studio" data-device="phone" aria-label="设备预览">
+        <div class="tools">
+          <div class="deviceswitch" role="group" aria-label="设备类型">
+            <button data-mode="phone"><i data-icon="phone"></i>手机</button>
+            <button data-mode="pc"><i data-icon="pc"></i>鸿蒙 PC</button>
+            <button data-mode="tv"><i data-icon="tv"></i>智慧屏</button>
+            <button data-mode="car"><i data-icon="car"></i>车机</button>
+          </div>
+          <div class="actions">
+            <button id="reset" aria-label="重置演示" title="重置演示"><i data-icon="reset"></i></button>
+            <button id="expand" aria-label="沉浸预览" title="沉浸预览">
+              <i data-icon="resize"></i>
+            </button>
+          </div>
+        </div>
+        <div id="viewport">
+          <div id="frame">
+            <div class="screen">
+              <div class="bar" aria-hidden="true"><span>09:41</span><i></i><span>5G ▰</span></div>
+              <iframe id="preview" title="Flutter 交互预览"></iframe>
+              <div id="loading" role="status">
+                <img src="logo.svg" alt="" /><span>正在启动 Flutter…</span
+                ><button id="retry" hidden>重新加载</button>
+              </div>
+              <div class="chin" aria-hidden="true"></div>
+            </div>
+            <div class="base" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="settings">
+          <label
+            >外观
+            <select id="theme">
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+              <option value="ink">墨水屏</option>
+              <option value="ink_dark">深色墨水屏</option>
+              <option value="system">跟随系统</option>
+            </select></label
+          >
+          <span id="size"></span>
+        </div>
+      </section>
+      <aside id="docs" aria-label="组件说明">
+        <div id="summary">
+          <div class="eyebrow"><span id="category"></span><button id="next">下一个 →</button></div>
+          <h1 id="title">载入体验馆</h1>
+          <p id="hint"></p>
+          <div id="related" aria-label="选择场景中的组件"></div>
+        </div>
+        <div class="technical">
+          <div class="ref"><strong id="symbol"></strong><a id="openCase" href="#">单独体验 ↗</a></div>
+          <p id="action"></p>
+          <div class="tabs" role="group" aria-label="文档视图">
+            <button data-tab="code">示例代码</button><button data-tab="api">参数说明</button
+            ><button data-tab="about">设计与源码</button>
+          </div>
+          <div id="code">
+            <div class="editor">
+              <div class="filename"><span id="filename"></span><button data-copy>复制</button></div>
+              <pre tabindex="0"><code id="sample"></code></pre>
+            </div>
+            <div class="source">
+              <span>节选自画廊，依赖所在页面的状态</span
+              ><a id="file" target="_blank" rel="noopener">完整源码 ↗</a>
+            </div>
+          </div>
+          <div id="api" hidden></div>
+          <div id="about" hidden>
+            <p id="description"></p>
+            <a id="definition" target="_blank" rel="noopener">组件定义 ↗</a>
+            <a id="design" target="_blank" rel="noopener">HarmonyOS 设计规范 ↗</a>
+            <a
+              href="https://github.com/shaohushuo/harmony_ui/blob/main/doc/GUIDE.md"
+              target="_blank"
+              rel="noopener"
+              >使用指南 ↗</a
+            >
+            <a id="sceneFile" target="_blank" rel="noopener">场景源码 ↗</a>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="catalog" aria-labelledby="catalogTitle">
+      <div class="dialogTop">
+        <h2 id="catalogTitle">选择演示</h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <input
+        id="query"
+        placeholder="搜索场景、组件或 API"
+        aria-label="搜索场景、组件或 API"
+        type="search"
+        autocomplete="off"
+      />
+      <div id="choices"></div>
+    </dialog>
+  </body>
+</html>

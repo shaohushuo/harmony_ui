@@ -1,6 +1,6 @@
 # 画廊截图
 
-[返回首页](../../README.md) · [在线体验](https://harmonyui.shaohushuo.com/) · [八个场景](../visual/SCENES.md) · [交互截图索引](../GUIDE.md#截图)
+[返回首页](../../README.md) · [在线体验](https://harmonyui.shaohushuo.com/lab.html) · [八个场景](../visual/SCENES.md) · [交互截图索引](../GUIDE.md#截图)
 
 这里展示 Flutter Widget 测试渲染的页面。手机视口为 390 × 844 逻辑像素，按两倍分辨率采集。截图使用 Hiragino Sans GB，设备字体、系统栏和电子纸实际刷新效果会有差异。此前的模拟器弹层、滚动和手势截图保留在使用指南内。
 

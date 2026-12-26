@@ -2,7 +2,7 @@
 
 # harmony_ui · OpenHarmony 接入指南
 
-[首页](README.md) · [English](README.OpenHarmony.md) · [在线体验](https://harmonyui.shaohushuo.com/) · [pub.dev](https://pub.dev/packages/harmony_ui) · [API 索引](doc/ai/API-INDEX.md)
+[首页](README.md) · [English](README.OpenHarmony.md) · [在线体验](https://harmonyui.shaohushuo.com/lab.html) · [pub.dev](https://pub.dev/packages/harmony_ui) · [API 索引](doc/ai/API-INDEX.md)
 
 ## 简介
 

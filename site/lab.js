@@ -1,0 +1,310 @@
+const $ = (id) => document.getElementById(id);
+const all = (selector) => [...document.querySelectorAll(selector)];
+const param = new URLSearchParams(location.search);
+const devices = { phone: [390, 844], pc: [1280, 800], tv: [1536, 864], car: [1280, 640] };
+const github = 'https://github.com/shaohushuo/harmony_ui/blob/main/';
+const iframe = $('preview');
+let current,
+  focusId,
+  tab = 'code',
+  device = Object.hasOwn(devices, param.get('device')) ? param.get('device') : 'phone';
+let scenes,
+  controls,
+  ready = false,
+  revision = 0,
+  timer;
+const theme = $('theme');
+if ([...theme.options].some((o) => o.value === param.get('theme'))) theme.value = param.get('theme');
+
+function make(tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+function choice(label, callback, active) {
+  const b = make('button', label);
+  b.onclick = callback;
+  b.setAttribute('aria-pressed', String(active));
+  return b;
+}
+function save() {
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({ item: current, device, theme: theme.value, focus: focusId, tab });
+  history.replaceState(null, '', url);
+}
+function syncTheme() {
+  document.body.classList.toggle('ink', theme.value.startsWith('ink'));
+  $('studio').classList.toggle(
+    'dark',
+    ['ink_dark', 'dark'].includes(theme.value) ||
+      (theme.value === 'system' && matchMedia('(prefers-color-scheme: dark)').matches),
+  );
+}
+function configure() {
+  syncTheme();
+  save();
+  if (!ready) return;
+  iframe.contentWindow.postMessage(
+    {
+      channel: 'harmony-ui',
+      type: 'configure',
+      item: scenes[current]?.name || current,
+      theme: theme.value,
+      device,
+      revision,
+    },
+    location.origin,
+  );
+}
+window.addEventListener('message', (event) => {
+  const data = event.data;
+  if (
+    event.origin !== location.origin ||
+    event.source !== iframe.contentWindow ||
+    data?.channel !== 'harmony-ui'
+  )
+    return;
+  switch (data.type) {
+    case 'ready':
+      ready = true;
+      configure();
+      break;
+    case 'rendered':
+      clearTimeout(timer);
+      $('loading').hidden = true;
+      iframe.dataset.rendered = data.value;
+      break;
+    case 'focus':
+      if (scenes[current]?.controls.includes(data.value)) showDocs(data.value);
+      break;
+    case 'browse':
+      browse();
+      break;
+    case 'escape':
+      if (document.body.classList.contains('full')) fullscreen();
+      break;
+    case 'theme':
+      if ([...theme.options].some((o) => o.value === data.value)) {
+        theme.value = data.value;
+        syncTheme();
+        save();
+      }
+  }
+});
+function loadFrame() {
+  ready = false;
+  $('loading').hidden = false;
+  $('loading').querySelector('span').textContent = '正在启动 Flutter…';
+  $('retry').hidden = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    $('loading').querySelector('span').textContent = '加载较慢，可重试或打开完整画廊';
+    $('retry').hidden = false;
+  }, 20000);
+  iframe.src = 'demo/?embed=1';
+}
+function fit() {
+  const box = $('viewport'),
+    frame = $('frame');
+  const scale = Math.min(
+    box.clientWidth / frame.offsetWidth,
+    box.clientHeight / frame.offsetHeight,
+    device === 'phone' ? 1.08 : 1.6,
+  );
+  frame.style.setProperty('--zoom', scale);
+}
+function resize(id) {
+  device = id;
+  const [w, h] = devices[device];
+  $('studio').dataset.device = id;
+  iframe.width = w;
+  iframe.height = h;
+  $('size').textContent = w + ' × ' + h + ' · 模拟视口';
+  all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === id)));
+  fit();
+  configure();
+}
+function fullscreen() {
+  const expanded = document.body.classList.toggle('full');
+  $('expand').setAttribute('aria-pressed', String(expanded));
+  $('expand').title = expanded ? '退出沉浸预览 (Esc)' : '沉浸预览';
+  $('expand').setAttribute('aria-label', $('expand').title);
+  fit();
+}
+function colorize(source) {
+  const code = $('sample');
+  code.replaceChildren();
+  const tokens = source.split(
+    /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\b(?:Ohos\w+|showOhos\w+|[A-Z]\w*|const|true|false|null|final|if|for|return|\w+(?=:))\b)/g,
+  );
+  tokens.forEach((word, i) => {
+    if (i % 2 === 0) code.append(word);
+    else
+      code.append(
+        make(
+          'span',
+          word,
+          /^['"]/.test(word)
+            ? 'string'
+            : /^([A-Z]|showOhos)/.test(word)
+              ? 'type'
+              : /^(true|false|const|null|final|for|if|return)$/.test(word)
+                ? 'keyword'
+                : 'arg',
+        ),
+      );
+  });
+  code.parentNode.scrollTo(0, 0);
+}
+function showTab(id) {
+  tab = id;
+  for (const b of all('[data-tab]')) {
+    const on = b.dataset.tab === id;
+    b.setAttribute('aria-pressed', String(on));
+    $(b.dataset.tab).hidden = !on;
+  }
+  save();
+}
+function showDocs(id) {
+  focusId = id;
+  const scene = scenes[current],
+    data = controls[id];
+  const snippet = scene?.samples[id] || data;
+  $('symbol').textContent = data.symbol;
+  $('related').replaceChildren(
+    ...(scene?.controls || []).map((slug) =>
+      choice(controls[slug].name, () => showDocs(slug), slug === id),
+    ),
+  );
+  $('action').textContent = scene ? data.hint : '';
+  const companion = Object.keys(scenes).find((key) => scenes[key].controls.includes(id));
+  const other = scene ? id : companion;
+  $('openCase').textContent = scene ? '单独体验 ↗' : '查看场景 ↗';
+  $('openCase').href =
+    'lab.html?' + new URLSearchParams({ item: other, device, theme: theme.value, focus: id });
+  $('openCase').onclick = (event) => {
+    if (!event.metaKey && !event.ctrlKey) {
+      event.preventDefault();
+      select(other, id);
+    }
+  };
+  $('filename').textContent = snippet.source.split('/').pop().split('#')[0];
+  $('file').href = github + snippet.source;
+  colorize(snippet.code);
+  $('api').replaceChildren(
+    ...data.params.map((p) => {
+      const article = make('article', '');
+      article.append(
+        make('code', p.name),
+        make(
+          'small',
+          [p.type, p.required ? '必填' : '可选', p.default != null ? '默认 ' + p.default : null]
+            .filter(Boolean)
+            .join(' · '),
+        ),
+      );
+      if (p.doc) article.append(make('p', p.doc));
+      return article;
+    }),
+  );
+  $('definition').href = github + data.definition;
+  $('design').href = 'https://developer.huawei.com/consumer/cn/doc/design-guides/' + data.design;
+  $('sceneFile').href = github + scenes[companion].source;
+  $('description').textContent =
+    '在「' +
+    scenes[companion].name +
+    '」中查看' +
+    data.name +
+    '的用法。设备外框与逻辑尺寸用于比较布局，智慧屏和车机不模拟原生系统、遥控器或车辆接口。';
+  showTab(tab);
+}
+function select(id, focus) {
+  current = id;
+  const scene = scenes[id],
+    entry = scene || controls[id];
+  const group = Object.keys(scene ? scenes : controls);
+  $('title').textContent = $('breadcrumb').textContent = entry.name;
+  document.title = entry.name + ' · harmony_ui 体验馆';
+  $('category').textContent =
+    (scene ? '应用场景' : entry.group + '组件') +
+    '　' +
+    String(group.indexOf(id) + 1).padStart(2, '0') +
+    ' / ' +
+    group.length;
+  $('next').onclick = () => select(group[(group.indexOf(id) + 1) % group.length]);
+  $('hint').textContent = entry.hint + (scene ? '。点选下方组件，查看对应代码。' : '');
+  showDocs(scene ? (scene.controls.includes(focus) ? focus : scene.focus) : id);
+  $('docs').scrollTo(0, 0);
+  $('catalog').close();
+  configure();
+  if (matchMedia('(max-width:940px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function matches() {
+  const filter = $('query').value.trim().toLowerCase();
+  const groups = new Map();
+  for (const [id, item] of Object.entries({ ...scenes, ...controls })) {
+    if (![id, item.name, item.symbol, item.group].join(' ').toLowerCase().includes(filter)) continue;
+    const name = item.group || '应用场景';
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(id);
+  }
+  const container = $('choices');
+  container.replaceChildren();
+  for (const [name, ids] of groups) {
+    container.append(make('h3', name));
+    const section = make('section', '');
+    for (const id of ids) {
+      const item = scenes[id] || controls[id];
+      const b = choice(item.name, () => select(id), id === current);
+      b.setAttribute('aria-current', String(current === id));
+      b.title = item.symbol || item.hint;
+      section.append(b);
+    }
+    container.append(section);
+  }
+  if (!groups.size) container.append(make('p', '没有匹配的示例，请换个关键词。'));
+  container.scrollTop = 0;
+}
+function browse() {
+  $('query').value = '';
+  matches();
+  $('catalog').showModal();
+}
+async function start() {
+  const response = await fetch('catalog.json');
+  if (!response.ok) throw Error('目录加载失败');
+  ({ controls, scenes } = await response.json());
+  $('query').oninput = matches;
+  $('browse').onclick = browse;
+  $('close').onclick = () => $('catalog').close();
+  $('share').onclick = () => copyText($('share'), location.href);
+  $('expand').onclick = fullscreen;
+  $('reset').onclick = () => {
+    revision++;
+    configure();
+  };
+  $('retry').onclick = loadFrame;
+  theme.onchange = configure;
+  all('[data-tab]').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+  all('[data-mode]').forEach((b) => (b.onclick = () => resize(b.dataset.mode)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('catalog').open && document.body.classList.contains('full'))
+      fullscreen();
+  });
+  new ResizeObserver(fit).observe($('viewport'));
+  if (['api', 'about'].includes(param.get('tab'))) tab = param.get('tab');
+  const item = param.get('item');
+  select(
+    Object.hasOwn(scenes, item) || Object.hasOwn(controls, item) ? item : 'discover',
+    param.get('focus'),
+  );
+  resize(device);
+  loadFrame();
+  if (param.get('browse')) browse();
+}
+start().catch((error) => {
+  $('title').textContent = '暂时无法打开目录';
+  $('loading').textContent = '请刷新页面重试';
+  console.error(error);
+});

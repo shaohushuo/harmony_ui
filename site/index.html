@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>harmony_ui · Flutter 的鸿蒙设计组件库</title>
+    <meta
+      name="description"
+      content="在 Flutter 中体验鸿蒙设计。探索 42 个控件、8 个完整场景和四种主题，切换手机、鸿蒙 PC、智慧屏和车机预览。"
+    />
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="preload" as="image" href="media/tide.jpg" />
+    <script defer src="site.js"></script>
+  </head>
+  <body class="home">
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"><img src="logo.svg" alt="" />harmony_ui</a>
+        <div class="links">
+          <a href="#light">沉浸光感</a><a href="#scenes">应用场景</a
+          ><a href="lab.html?item=button">组件文档</a><a href="#start">快速开始</a>
+        </div>
+        <a class="repo" href="https://github.com/shaohushuo/harmony_ui">GitHub ↗</a>
+        <a class="pill compact" href="lab.html">在线体验 <span>→</span></a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap stage">
+          <div class="pitch">
+            <a class="release" href="https://pub.dev/packages/harmony_ui"
+              ><i></i> harmony_ui {{version}} <span>↗</span></a
+            >
+            <h1>harmony<span>_ui</span></h1>
+            <h2>为 Flutter 带来鸿蒙设计体验</h2>
+            <p>
+              以 HarmonyOS 7 的空间美学为灵感，用 42 个控件<br />构建 8 个可交互场景，从手机延伸到大屏。
+            </p>
+            <div class="buttons">
+              <a class="pill" href="lab.html">进入体验馆 <span>→</span></a
+              ><a class="pill glass" href="#start">快速开始</a>
+            </div>
+          </div>
+          <div class="art">
+            <a class="handset" href="lab.html" aria-label="体验岛屿散步"
+              ><img alt="岛屿散步应用界面" src="media/discover.jpg" fetchpriority="high"
+            /></a>
+            <a class="float toggle" href="lab.html?item=toggleswitch" aria-label="体验开关"
+              ><svg viewBox="0 0 24 24">
+                <path d="M3 9Q12 1 21 9M6.5 12.5Q12 7.5 17.5 12.5M10 16Q12 14 14 16M12 19h.01" /></svg
+              ><b></b
+            ></a>
+            <a class="float player" href="lab.html?item=player"
+              ><img src="media/player.jpg" alt="" /><span>灯塔来信<small>岸边唱片</small></span
+              ><svg viewBox="0 0 24 24"><path fill="currentColor" d="m9 6 9 6-9 6Z" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="light">
+        <div class="lightIntro">
+          <small>HarmonyOS 7 · 沉浸光感</small>
+          <h2>指尖所至，光影随行</h2>
+          <p>
+            在海面上的卡片轻按、滑动，观察光沿边缘移动。切换材质厚度，看看背景如何从清晰的风景变成柔和的色块。
+          </p>
+          <fieldset id="levels">
+            <legend>材质厚度</legend>
+            <div>
+              <button data-level="ultraThin">超薄</button><button data-level="thin">薄</button>
+              <button data-level="regular" aria-pressed="true">常规</button
+              ><button data-level="thick">厚</button><button data-level="ultraThick">超厚</button>
+            </div>
+          </fieldset>
+          <p id="purpose" aria-live="polite">常规材质适合独立控件，在内容与背景之间留出层次。</p>
+          <label class="intensity"
+            >页面光感<select id="intensity">
+              <option value="quiet">弱</option>
+              <option selected value="balanced">均衡</option>
+              <option value="strong">强</option>
+            </select></label
+          >
+          <a class="more" href="lab.html?item=bottomtab">体验 Flutter 悬浮页签 ↗</a>
+        </div>
+        <div class="seascape">
+          <div
+            id="lightCard"
+            tabindex="0"
+            role="group"
+            aria-label="光感材质示意，按方向键移动高光，按空格切换厚度"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path
+                d="M5 20h22M9 20a7 7 0 1 1 14 0M9 25h14M13 29h6M16 4v4M6 9l3 3m17-3-3 3M2 16h3m22 0h3"
+              />
+            </svg>
+            <div><strong>日落海崖</strong><span>岛屿散步 · 西岸</span></div>
+            <code id="materialName">regular</code>
+          </div>
+          <div class="materialFoot">
+            <span>Web 材质示意</span
+            ><a
+              href="https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053"
+              >设计规范 ↗</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="scenes">
+        <div class="sectionhead">
+          <div>
+            <small>场景演示</small>
+            <h2>从一个完整的界面开始</h2>
+          </div>
+          <a class="more" href="lab.html?browse=scenes">全部 8 个场景 ↗</a>
+        </div>
+        <div class="cards">
+          <a href="lab.html?item=discover"
+            ><h3>岛屿散步 <span>↗</span></h3>
+            <p>悬浮导航 · 轮播 · 收藏</p>
+            <img loading="lazy" src="media/discover.jpg" alt="岛屿散步"
+          /></a>
+          <a href="lab.html?item=player"
+            ><h3>岸边唱片 <span>↗</span></h3>
+            <p>操作栏 · 播放进度模拟</p>
+            <img loading="lazy" src="media/player.jpg" alt="岸边唱片"
+          /></a>
+          <a href="lab.html?item=booking"
+            ><h3>海湾船票 <span>↗</span></h3>
+            <p>日期选择 · 人数 · 评分</p>
+            <img loading="lazy" src="media/booking.jpg" alt="海湾船票"
+          /></a>
+        </div>
+      </section>
+      <section class="devices">
+        <div class="wrap block">
+          <small>多设备预览</small>
+          <h2>同一个场景，四种屏幕</h2>
+          <p>在不同的窗口尺寸下操作同一组控件，右侧同步查看参数与 Dart 代码。</p>
+          <div class="deviceLinks">
+            <a href="lab.html?device=phone"
+              ><img src="media/shot-phone.jpg" loading="lazy" alt="" /><span
+                ><i data-icon="phone"></i>手机</span
+              ></a
+            >
+            <a href="lab.html?device=pc"
+              ><img src="media/shot-pc.jpg" loading="lazy" alt="" /><span
+                ><i data-icon="pc"></i>鸿蒙 PC</span
+              ></a
+            >
+            <a href="lab.html?device=tv"
+              ><img src="media/shot-tv.jpg" loading="lazy" alt="" /><span
+                ><i data-icon="tv"></i>智慧屏</span
+              ></a
+            >
+            <a href="lab.html?device=car"
+              ><img src="media/shot-car.jpg" loading="lazy" alt="" /><span
+                ><i data-icon="car"></i>车机</span
+              ></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="wrap block">
+        <div class="sectionhead">
+          <div>
+            <small>视觉策略</small>
+            <h2>从光感到纸感</h2>
+          </div>
+          <a class="more" href="lab.html?item=settings&theme=ink">切换主题 ↗</a>
+        </div>
+        <p>彩屏用光影传达层次，墨水屏用描边和留白标出边界。下面是同一份阅读设置。</p>
+        <a href="lab.html?item=settings"
+          ><img
+            class="themes"
+            loading="lazy"
+            src="media/themes.jpg"
+            alt="浅色、深色、墨水屏、深色墨水屏"
+        /></a>
+      </section>
+      <section id="start" class="wrap block">
+        <div>
+          <small>快速开始</small>
+          <h2>把它用进项目里</h2>
+          <p>在 Flutter 项目中安装依赖，再导入组件库。</p>
+          <a class="more" href="https://github.com/shaohushuo/harmony_ui/blob/main/doc/GUIDE.md"
+            >阅读完整指南 ↗</a
+          >
+        </div>
+        <div class="install">
+          <div><code>flutter pub add harmony_ui</code><button data-copy>复制</button></div>
+          <div>
+            <code>import 'package:harmony_ui/harmony_ui.dart';</code><button data-copy>复制</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="./"><img src="logo.svg" alt="" />harmony_ui</a><a href="demo/">完整画廊</a
+      ><a href="https://pub.dev/packages/harmony_ui">pub.dev</a
+      ><a href="https://atomgit.com/oh-flutter/harmony_ui">AtomGit</a
+      ><a href="https://github.com/shaohushuo/harmony_ui">GitHub</a><span>MIT</span>
+    </footer>
+  </body>
+</html>

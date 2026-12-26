@@ -1,6 +1,6 @@
 [![harmony_ui · HarmonyOS design for Flutter，岛屿散步与岸边唱片示例](assets/brand/cover.jpg)](https://harmonyui.shaohushuo.com/)
 
-**[在线体验](https://harmonyui.shaohushuo.com/)** · [指南](doc/GUIDE.md) · [API](doc/ai/API-INDEX.md) · [pub.dev](https://pub.dev/packages/harmony_ui) · [English](README.OpenHarmony.md)
+[产品首页](https://harmonyui.shaohushuo.com/) · **[在线体验](https://harmonyui.shaohushuo.com/lab.html)** · [指南](doc/GUIDE.md) · [API](doc/ai/API-INDEX.md) · [pub.dev](https://pub.dev/packages/harmony_ui) · [English](README.OpenHarmony.md)
 
 # harmony_ui
 
@@ -10,7 +10,9 @@
 
 ## 场景体验
 
-打开[组件画廊](https://harmonyui.shaohushuo.com/)的「场景演示」，在[岛屿散步](example/lib/scenes/discover_scene.dart)里收藏一座灯塔，在[沿岸相册](example/lib/scenes/album_scene.dart)里恢复刚移除的照片，或在[海湾船票](example/lib/scenes/booking_scene.dart)里选择出发日期。
+在[多设备体验馆](https://harmonyui.shaohushuo.com/lab.html)切换[手机](https://harmonyui.shaohushuo.com/lab.html?device=phone)、[鸿蒙 PC](https://harmonyui.shaohushuo.com/lab.html?device=pc)、[智慧屏](https://harmonyui.shaohushuo.com/lab.html?device=tv)或[车机](https://harmonyui.shaohushuo.com/lab.html?device=car)视口。选择组件即可联动查看示例代码与参数。
+
+打开[组件画廊](https://harmonyui.shaohushuo.com/demo/)的「场景演示」，在[岛屿散步](example/lib/scenes/discover_scene.dart)里收藏一座灯塔，在[沿岸相册](example/lib/scenes/album_scene.dart)里恢复刚移除的照片，或在[海湾船票](example/lib/scenes/booking_scene.dart)里选择出发日期。
 
 在「阅读显示」里点右上角切换主题，长按可选深色墨水屏。留意下图中卡片的边界和开关的选中态。
 
@@ -19,6 +21,8 @@
 [全部场景](doc/visual/SCENES.md) · [主题截图](doc/screenshots/README.md) · [案例 · bige-editor](doc/GUIDE.md#应用案例)
 
 ## 设计理念
+
+[体验沉浸光感](https://harmonyui.shaohushuo.com/#light)，在日落海崖上移动光源，比较五档材质如何改变背景的清晰度。
 
 - **让状态看得清。** 彩屏用色彩和光影区分层次。墨水屏用实线、留白和形状表达同样的状态，关掉模糊和波纹。
 - **让反馈跟着手指。** 在「官方案例」里滑动探索页，搜索框随滚动收起。按住分类按钮，观察高光如何跟随触点。[查看交互对照](doc/visual/OFFICIAL.md)

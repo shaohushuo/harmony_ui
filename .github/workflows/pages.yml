@@ -6,6 +6,11 @@ on:
     paths:
       - ".github/workflows/pages.yml"
       - "example/**"
+      - "site/**"
+      - "assets/brand/**"
+      - "tool/build_pages.py"
+      - "doc/ai/catalog.json"
+      - "doc/visual/review.json"
       - "lib/**"
       - "pubspec.yaml"
   workflow_dispatch:
@@ -45,18 +50,22 @@ jobs:
           # 项目站点通常位于 /<repo>/，自定义域名下 configure-pages 会返回空 base path。
           # 统一补成以 / 结尾，避免 fork 后写死仓库名导致所有资源 404。
           base_href="${{ steps.pages.outputs.base_path }}"
-          base_href="${base_href%/}/"
+          base_href="${base_href%/}/demo/"
           flutter build web \
             --release \
+            --target web_preview/main.dart \
+            --no-web-resources-cdn \
             --no-source-maps \
             --no-tree-shake-icons \
             --base-href "$base_href"
-          cp build/web/index.html build/web/404.html
+
+      - name: Assemble product pages and component documentation
+        run: python3 tool/build_pages.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: example/build/web
+          path: example/build/pages
 
   deploy:
     name: Deploy web demo

@@ -2,9 +2,13 @@
 
 展示 `harmony_ui` 全部组件的画廊应用，可在 HarmonyOS 模拟器 / 真机、桌面和 Web 上运行。
 
-[在线体验](https://harmonyui.shaohushuo.com/) · [组件库首页](../README.md) · [使用指南](../doc/GUIDE.md) · [截图与复拍](../doc/screenshots/README.md)
+[在线体验](https://harmonyui.shaohushuo.com/lab.html) · [组件库首页](../README.md) · [使用指南](../doc/GUIDE.md) · [截图与复拍](../doc/screenshots/README.md)
 
 ![harmony_ui 八个可交互场景](../doc/visual/scenes-preview.jpg)
+
+## 多设备体验馆
+
+[打开体验馆](https://harmonyui.shaohushuo.com/lab.html)后，点「场景与组件」查找示例。在左侧画面中操作开关、滑动条等控件，右侧切换到对应的代码与参数。用「单独体验」查看该组件的独立示例。小屏时文档位于设备下方。
 
 ## 场景演示
 

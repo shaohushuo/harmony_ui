@@ -1,6 +1,6 @@
 # harmony_ui 使用指南
 
-[首页](../README.md) · [在线画廊](https://harmonyui.shaohushuo.com/) · [API 索引](ai/API-INDEX.md) · [截图](screenshots/README.md)
+[首页](../README.md) · [在线画廊](https://harmonyui.shaohushuo.com/demo/) · [API 索引](ai/API-INDEX.md) · [截图](screenshots/README.md)
 
 [安装](#安装) · [升级](#升级) · [快速开始](#快速开始) · [主题切换](#主题切换) · [应用案例](#应用案例) · [控件覆盖](#控件覆盖) · [设计语言](#设计语言实现) · [增强组件](#增强组件) · [使用示例](#使用示例) · [常见问题](#常见问题)
 
@@ -1025,7 +1025,7 @@ OhosQrCode(data: 'https://github.com/shaohushuo/harmony_ui'); // 二维码
 
 ## 在线演示与本地运行
 
-[在线组件画廊](https://harmonyui.shaohushuo.com/) 与 [example](../example/README.md) 共用代码。示例工程包含场景演示、官方案例、六类控件、布局和动效、图标库等入口。构建 HAP 请在 example 目录使用该目录的 Flutter 版本，Web 发布步骤见[部署说明](DEMO-DEPLOYMENT.md)。
+[在线组件画廊](https://harmonyui.shaohushuo.com/demo/) 与 [example](../example/README.md) 共用代码。示例工程包含场景演示、官方案例、六类控件、布局和动效、图标库等入口。构建 HAP 请在 example 目录使用该目录的 Flutter 版本，Web 发布步骤见[部署说明](DEMO-DEPLOYMENT.md)。
 
 ## 截图
 
