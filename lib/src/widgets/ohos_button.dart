@@ -329,7 +329,10 @@ class OhosButton extends StatelessWidget {
             // Flexible 收缩，窄容器不会再报 overflow。
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            child: child ?? const SizedBox.shrink(),
+            child: IconTheme.merge(
+              data: IconThemeData(color: foreground),
+              child: child ?? const SizedBox.shrink(),
+            ),
           );
 
     final Widget content = Row(
@@ -362,6 +365,10 @@ class OhosButton extends StatelessWidget {
     // 按钮的按压反馈是整块底板换一档色，不是 Material 那种从触点扩散、再淡出
     // 的圆形高光。官方的按钮按下态就是 `bg_color_clicked_blend` 压在整块底上，
     // 形状与按钮自身一致 —— 涟漪那圈圆斑在 448vp 宽的药丸上尤其明显。
+    final useShadow =
+        interactive &&
+        theme.policy.allowsGlow &&
+        pressShadow != OhosPressShadowType.none;
     final button = Container(
       decoration: BoxDecoration(
         color: background,
@@ -400,7 +407,9 @@ class OhosButton extends StatelessWidget {
         },
         // 实心按钮的底是品牌色，官方按下态是**压亮**而不是压暗（`blend_white`
         // 一档），所以这里用白而不是默认的 `interactive_click` 黑。
-        pressedColor: style == OhosButtonStyle.filled
+        pressedColor: useShadow
+            ? Colors.transparent
+            : style == OhosButtonStyle.filled
             ? Colors.white.withValues(alpha: 0.20)
             : null,
         // `maxWidth` 是**上限**，不是必然值，也压不过父级的紧约束：
@@ -435,9 +444,7 @@ class OhosButton extends StatelessWidget {
         ),
       ),
     );
-    if (!interactive ||
-        !theme.policy.allowsGlow ||
-        pressShadow == OhosPressShadowType.none) {
+    if (!useShadow) {
       return button;
     }
     return OhosPressShadow(

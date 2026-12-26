@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 
 /// Immersive-light blur levels, mirroring the official `BlurStyle`
@@ -199,7 +200,7 @@ const Map<OhosLightMaterialLevel, _OhosLightLevelSpec> _kLevelSpecs =
     <OhosLightMaterialLevel, _OhosLightLevelSpec>{
       OhosLightMaterialLevel.ultraThin: _OhosLightLevelSpec(
         blurSigma: OhosGeometry.lightBlurUltraThin,
-        fillOpacity: 0.55,
+        fillOpacity: 0.46,
         glowOpacity: 0.12,
         shadowOpacity: 0.10,
         specularOpacity: 0.30,
@@ -208,7 +209,7 @@ const Map<OhosLightMaterialLevel, _OhosLightLevelSpec> _kLevelSpecs =
       ),
       OhosLightMaterialLevel.thin: _OhosLightLevelSpec(
         blurSigma: OhosGeometry.lightBlurThin,
-        fillOpacity: 0.45,
+        fillOpacity: 0.58,
         glowOpacity: 0.18,
         shadowOpacity: 0.13,
         specularOpacity: 0.36,
@@ -217,7 +218,7 @@ const Map<OhosLightMaterialLevel, _OhosLightLevelSpec> _kLevelSpecs =
       ),
       OhosLightMaterialLevel.regular: _OhosLightLevelSpec(
         blurSigma: OhosGeometry.lightBlurRegular,
-        fillOpacity: 0.38,
+        fillOpacity: 0.66,
         glowOpacity: 0.22,
         shadowOpacity: 0.16,
         specularOpacity: 0.42,
@@ -226,7 +227,7 @@ const Map<OhosLightMaterialLevel, _OhosLightLevelSpec> _kLevelSpecs =
       ),
       OhosLightMaterialLevel.thick: _OhosLightLevelSpec(
         blurSigma: OhosGeometry.lightBlurThick,
-        fillOpacity: 0.32,
+        fillOpacity: 0.76,
         glowOpacity: 0.26,
         shadowOpacity: 0.20,
         specularOpacity: 0.48,
@@ -235,7 +236,7 @@ const Map<OhosLightMaterialLevel, _OhosLightLevelSpec> _kLevelSpecs =
       ),
       OhosLightMaterialLevel.ultraThick: _OhosLightLevelSpec(
         blurSigma: OhosGeometry.lightBlurUltraThick,
-        fillOpacity: 0.26,
+        fillOpacity: 0.84,
         glowOpacity: 0.30,
         shadowOpacity: 0.24,
         specularOpacity: 0.55,
@@ -332,44 +333,105 @@ class OhosLightMaterial extends StatelessWidget {
         palette.surfaceTint ?? (theme.isDark ? Colors.black : Colors.white);
     final double fillOpacity =
         (tintOpacity ?? spec.fillOpacity * tuning.surfaceScale).clamp(0.0, 1.0);
-    final double glowOpacity = (spec.glowOpacity * tuning.glowScale).clamp(
-      0.0,
-      1.0,
-    );
+    final double glowOpacity =
+        (spec.glowOpacity * tuning.glowScale * (theme.isDark ? .52 : .72))
+            .clamp(0.0, 1.0);
     final double shadowOpacity = (spec.shadowOpacity * tuning.shadowScale)
         .clamp(0.0, 1.0);
-    final double specularOpacity = (spec.specularOpacity * tuning.specularScale)
-        .clamp(0.0, 1.0);
+    final double specularOpacity =
+        (spec.specularOpacity *
+                tuning.specularScale *
+                (theme.isDark ? .22 : .42))
+            .clamp(0.0, 1.0);
     final double scatterIntensity = (spec.scatterOpacity * tuning.scatterScale)
         .clamp(0.0, 2.0);
     final double blurSigma = spec.blurSigma * tuning.blurScale;
     final BorderRadius border = borderRadius ?? BorderRadius.zero;
 
     if (!theme.policy.allowsBlur || !theme.policy.allowsGlow) {
-      // 不做模糊的主题（墨水屏）：`BackdropFilter` 是每帧全屏合成，投影像
-      // 拖尾 —— 直接退化成一块纯色，边界交给调用方自己的实线。
-      //
-      // 不允许光晕的主题走同一条路：边缘光 / 高光 / 散射都是纯明度叠加，
-      // 在灰阶屏上只会把正文糊成一片。两者分开判断是因为能力独立 ——
-      // 将来可能出现「能模糊但不能叠光」的屏，那时这里自然就对了。
+      // 用前景实线标识圆角浮层，不占用子项尺寸，也不挡住手势。
       return ClipRRect(
         borderRadius: border,
-        child: ColoredBox(
-          color: palette.surfaceTint ?? theme.cardColor,
+        child: Container(
+          color: theme.policy.quantize(palette.surfaceTint ?? theme.cardColor),
+          foregroundDecoration:
+              theme.usesOutlines && border != BorderRadius.zero
+              ? BoxDecoration(
+                  borderRadius: border,
+                  border: Border.fromBorderSide(
+                    ohosBorderSide(
+                      context,
+                      theme.dividerColor,
+                      width: theme.outlineWidth,
+                    ),
+                  ),
+                )
+              : null,
           child: child,
         ),
       );
     }
 
-    final Widget backplate = DecoratedBox(
+    // 渐变只作用于材质。子项决定尺寸并最后绘制，标题和按钮不经 ShaderMask。
+    Widget layers = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (blurSigma > 0)
+          BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+            child: const SizedBox.expand(),
+          ),
+        if (scatterIntensity > 0)
+          _OhosBackdropScatter(
+            borderRadius: border,
+            intensity: scatterIntensity,
+            blurSigma: blurSigma,
+            glowAlignment: glowAlignment,
+          ),
+        CustomPaint(
+          painter: _OhosGlowMaterialPainter(
+            borderRadius: border,
+            fillOpacity: fillOpacity,
+            glowOpacity: glowOpacity,
+            specularOpacity: specularOpacity,
+            rimWidth: ohosStrokeWidth(context),
+            rimStrength: (tuning.specularScale * (theme.isDark ? .38 : .78))
+                .clamp(0.0, 1.0),
+            tint: tint,
+            palette: palette,
+            glowAlignment: glowAlignment,
+            animationValue: animationValue,
+          ),
+        ),
+      ],
+    );
+    if (gradientFade != OhosLightFade.none && gradientExtent > 0) {
+      final top = gradientFade == OhosLightFade.top;
+      layers = ShaderMask(
+        shaderCallback: (bounds) => LinearGradient(
+          begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+          end: top ? Alignment.bottomCenter : Alignment.topCenter,
+          colors: const [Colors.transparent, Colors.white],
+          stops: [
+            0,
+            bounds.height <= 0
+                ? 1
+                : math.min(1, gradientExtent / bounds.height),
+          ],
+        ).createShader(bounds),
+        blendMode: BlendMode.dstIn,
+        child: layers,
+      );
+    }
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: border,
-        boxShadow: showShadow && shadowOpacity > 0
-            ? <BoxShadow>[
+        boxShadow: showShadow && theme.policy.allowsShadow && shadowOpacity > 0
+            ? [
                 BoxShadow(
                   color: palette.edgeShadow.withValues(alpha: shadowOpacity),
                   blurRadius: spec.shadowBlur * tuning.shadowScale,
-                  offset: const Offset(0, 10),
+                  offset: const Offset(0, 6),
                 ),
               ]
             : null,
@@ -378,64 +440,12 @@ class OhosLightMaterial extends StatelessWidget {
         borderRadius: border,
         child: Stack(
           fit: StackFit.passthrough,
-          children: <Widget>[
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: blurSigma,
-                  sigmaY: blurSigma,
-                ),
-                child: const SizedBox.expand(),
-              ),
-            ),
-            if (scatterIntensity > 0)
-              Positioned.fill(
-                child: _OhosBackdropScatter(
-                  borderRadius: border,
-                  intensity: scatterIntensity,
-                  blurSigma: blurSigma,
-                  glowAlignment: glowAlignment,
-                ),
-              ),
-            CustomPaint(
-              painter: _OhosGlowMaterialPainter(
-                borderRadius: border,
-                fillOpacity: fillOpacity,
-                glowOpacity: glowOpacity,
-                specularOpacity: specularOpacity,
-                tint: tint,
-                palette: palette,
-                glowAlignment: glowAlignment,
-                animationValue: animationValue,
-              ),
-              child: Material(type: MaterialType.transparency, child: child),
-            ),
+          children: [
+            Positioned.fill(child: IgnorePointer(child: layers)),
+            Material(type: MaterialType.transparency, child: child),
           ],
         ),
       ),
-    );
-    if (gradientFade == OhosLightFade.none || gradientExtent <= 0) {
-      return backplate;
-    }
-    final Alignment begin = gradientFade == OhosLightFade.top
-        ? Alignment.topCenter
-        : Alignment.bottomCenter;
-    final Alignment end = gradientFade == OhosLightFade.top
-        ? Alignment.bottomCenter
-        : Alignment.topCenter;
-    return ShaderMask(
-      shaderCallback: (Rect bounds) {
-        final double fadeEnd = bounds.height.clamp(0.0, gradientExtent);
-        final Gradient gradient = LinearGradient(
-          begin: begin,
-          end: end,
-          colors: const <Color>[Colors.transparent, Colors.white],
-          stops: <double>[0, fadeEnd / bounds.height],
-        );
-        return gradient.createShader(bounds);
-      },
-      blendMode: BlendMode.dstIn,
-      child: backplate,
     );
   }
 }
@@ -555,6 +565,8 @@ class _OhosGlowMaterialPainter extends CustomPainter {
     required this.fillOpacity,
     required this.glowOpacity,
     required this.specularOpacity,
+    required this.rimWidth,
+    required this.rimStrength,
     required this.tint,
     required this.palette,
     required this.glowAlignment,
@@ -565,6 +577,8 @@ class _OhosGlowMaterialPainter extends CustomPainter {
   final double fillOpacity;
   final double glowOpacity;
   final double specularOpacity;
+  final double rimWidth;
+  final double rimStrength;
   final Color tint;
   final OhosLightPalette palette;
   final Alignment glowAlignment;
@@ -572,6 +586,7 @@ class _OhosGlowMaterialPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final Rect rect = Offset.zero & size;
     final RRect rrect = borderRadius.toRRect(rect);
     final List<Color> colors = palette.glowColors.isEmpty
@@ -640,39 +655,26 @@ class _OhosGlowMaterialPainter extends CustomPainter {
 
     // Rim highlight: bright on the upper edge, deepening into a soft shadow
     // at the lower edge.
+    if (rimStrength == 0 || borderRadius == BorderRadius.zero) return;
     final Paint edgePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
+      ..strokeWidth = rimWidth
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: <Color>[
-          palette.edgeHighlight.withValues(alpha: .9),
-          palette.edgeHighlight.withValues(alpha: .2),
-          palette.edgeShadow.withValues(alpha: .26),
+          palette.edgeHighlight.withValues(
+            alpha: palette.edgeHighlight.a * rimStrength,
+          ),
+          palette.edgeHighlight.withValues(
+            alpha: palette.edgeHighlight.a * .28 * rimStrength,
+          ),
+          palette.edgeShadow.withValues(
+            alpha: palette.edgeShadow.a * rimStrength,
+          ),
         ],
       ).createShader(rect);
-    canvas.drawRRect(rrect.deflate(.6), edgePaint);
-
-    // Top-edge accent. On a capsule the ends are arcs, so the line may only
-    // span the flat segment — drawing it towards the bounds would leave it
-    // running into the curve, where the parent clip cuts it off and the
-    // highlight looks pasted on instead of following the shape.
-    final double topInset = math.max(rrect.tlRadiusX, rrect.trRadiusX);
-    final double lineLeft = rrect.left + math.max(topInset, 12);
-    final double lineRight = rrect.right - math.max(topInset, 12);
-    if (lineRight > lineLeft) {
-      final Rect lineRect = Rect.fromLTWH(lineLeft, 0, lineRight - lineLeft, 1);
-      final Paint topLine = Paint()
-        ..shader = LinearGradient(
-          colors: <Color>[
-            Colors.transparent,
-            palette.edgeHighlight.withValues(alpha: .7),
-            Colors.transparent,
-          ],
-        ).createShader(lineRect);
-      canvas.drawLine(Offset(lineLeft, 1), Offset(lineRight, 1), topLine);
-    }
+    canvas.drawRRect(rrect.scaleRadii().deflate(rimWidth / 2), edgePaint);
   }
 
   @override
@@ -681,6 +683,8 @@ class _OhosGlowMaterialPainter extends CustomPainter {
         oldDelegate.fillOpacity != fillOpacity ||
         oldDelegate.glowOpacity != glowOpacity ||
         oldDelegate.specularOpacity != specularOpacity ||
+        oldDelegate.rimWidth != rimWidth ||
+        oldDelegate.rimStrength != rimStrength ||
         oldDelegate.tint != tint ||
         oldDelegate.palette != palette ||
         oldDelegate.glowAlignment != glowAlignment ||

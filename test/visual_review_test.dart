@@ -331,11 +331,17 @@ void main() {
     'light': OhosThemeData.light(fontFamily: _family),
     'dark': OhosThemeData.dark(fontFamily: _family),
     'ink': OhosThemeData.ink(fontFamily: _family),
+    'ink-dark': OhosThemeData.ink(
+      fontFamily: _family,
+      brightness: Brightness.dark,
+    ),
   };
   for (final (mode, width, scale) in [
-    for (final name in themes.keys) (name, 360.0, 1.0),
-    ('light', 320.0, 1.3),
-    ('light', 840.0, 1.0),
+    for (final name in themes.keys) ...[
+      (name, 360.0, 1.0),
+      (name, 320.0, 1.3),
+      (name, 840.0, 1.0),
+    ],
   ]) {
     testWidgets('官方控件逐项渲染 · $mode · $width × $scale', (tester) async {
       final previousShadows = debugDisableShadows;

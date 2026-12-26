@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/ohos_geometry.dart';
-import '../theme/ohos_theme.dart';
+import 'press_light.dart';
 
 /// 按压阴影类型 of [OhosPressShadow], mirroring
 /// `hdsEffect.PressShadowType`:
@@ -50,102 +49,36 @@ class OhosPressShadow extends StatefulWidget {
   State<OhosPressShadow> createState() => _OhosPressShadowState();
 }
 
-class _OhosPressShadowState extends State<OhosPressShadow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  Offset _pointer = Offset.zero;
-  bool _down = false;
-
+class _OhosPressShadowState extends State<OhosPressShadow> {
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: OhosGeometry.durationPress,
-      reverseDuration: OhosGeometry.durationShort,
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onDown(PointerDownEvent event) {
-    if (widget.type == OhosPressShadowType.none) {
-      return;
-    }
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) {
-      return;
-    }
-    setState(() {
-      _down = true;
-      _pointer = box.globalToLocal(event.position);
-    });
-    _controller.forward(from: 0);
-  }
-
-  void _onMove(PointerMoveEvent event) {
-    if (!_down) {
-      return;
-    }
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) {
-      return;
-    }
-    setState(() => _pointer = box.globalToLocal(event.position));
-  }
-
-  void _onUp() {
-    if (!_down) {
-      return;
-    }
-    setState(() => _down = false);
-    _controller.reverse();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // 灰阶屏没有「背光」这回事：白色高光叠上去只是一块不该出现的浅灰，
-    // 压在正文上会糊掉。策略说了不画就整层不挂，Listener 仍然保留 ——
-    // 按压反馈的语义（哪怕看不见）不该由这里决定。
-    final bool glow = OhosTheme.of(context).policy.allowsGlow;
-    return Listener(
-      onPointerDown: _onDown,
-      onPointerMove: _onMove,
-      onPointerUp: (_) => _onUp(),
-      onPointerCancel: (_) => _onUp(),
-      child: ClipRRect(
-        borderRadius: widget.borderRadius,
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: <Widget>[
-            widget.child,
-            if (glow && widget.type != OhosPressShadowType.none)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (BuildContext context, Widget? child) {
-                      return CustomPaint(
-                        painter: _PressShadowPainter(
-                          type: widget.type,
-                          progress: Curves.easeOut.transform(_controller.value),
-                          pointer: _pointer,
-                          opacity: widget.blendOpacity,
-                        ),
-                      );
-                    },
+  Widget build(BuildContext context) => PressLight(
+    enabled: widget.type != OhosPressShadowType.none && widget.blendOpacity > 0,
+    child: widget.child,
+    builder: (point, strength, child) => Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        if (strength > 0)
+          Positioned.fill(
+            child: IgnorePointer(
+              // 仅裁剪按压色层。按钮自己的阴影和焦点环应在圆角外仍可见。
+              child: ClipRRect(
+                borderRadius: widget.borderRadius,
+                child: CustomPaint(
+                  painter: _PressShadowPainter(
+                    type: widget.type,
+                    progress: strength,
+                    pointer: point,
+                    opacity: widget.blendOpacity.clamp(0.0, 1.0),
                   ),
                 ),
               ),
-          ],
-        ),
-      ),
-    );
-  }
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 class _PressShadowPainter extends CustomPainter {

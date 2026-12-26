@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
+import 'press_light.dart';
 import '../theme/ohos_theme.dart';
 import '../theme/ohos_stroke.dart';
 import 'ohos_light_material.dart';
@@ -85,7 +87,7 @@ enum OhosNavigationBarType {
 ///   图标与文字转成品牌蓝。早先画了一块 `borderRadius: 22` 的高亮块、还按
 ///   选中与否改水平内边距（14 / 10），既偏离官方，又让选中项的内容宽度随
 ///   状态变化 —— 这正是「背景色和边框连在一起」的直接来源。
-/// - In 悬浮式 + [lightMaterial] mode the bar uses the immersive-light
+/// - In 悬浮式 mode the bar uses the immersive-light
 ///   backplate; with [glow] enabled the light pools travel to the selected
 ///   destination and a bright lens follows the finger while pressing —
 ///   the 「光感交互」 behavior from the bottom-tab guideline.
@@ -127,7 +129,7 @@ class OhosNavigationBar extends StatefulWidget {
   /// 平铺式 or 悬浮式 presentation.
   final OhosNavigationBarType type;
 
-  /// Whether the bar is backed by the immersive light material.
+  /// Enables light material on tiled bars. Floating bars always use it.
   final bool lightMaterial;
 
   /// Immersive-light level when [lightMaterial] is true.
@@ -136,7 +138,7 @@ class OhosNavigationBar extends StatefulWidget {
   /// Icon size of a destination (official default 24x24vp).
   final double iconSize;
 
-  /// When true (悬浮式 + [lightMaterial]) the material light pools follow the
+  /// When true (悬浮式) the material light pools follow the
   /// selected destination and the bar paints a bright press lens + caustics
   /// at the touch point while the finger is down.
   final bool glow;
@@ -195,114 +197,38 @@ class OhosNavigationBar extends StatefulWidget {
   State<OhosNavigationBar> createState() => _OhosNavigationBarState();
 }
 
-class _OhosNavigationBarState extends State<OhosNavigationBar>
-    with TickerProviderStateMixin {
-  final GlobalKey _barKey = GlobalKey();
-  late final AnimationController _selectionController;
-  late final AnimationController _pressController;
-  late Animation<double> _indexAnimation;
-  late double _selectedIndex;
-  Offset? _pointerLocal;
-  bool _pointerDown = false;
-
+class _OhosNavigationBarState extends State<OhosNavigationBar> {
   double get _defaultHeight =>
       widget.type == OhosNavigationBarType.float ? 56 : 48;
 
   double get _effectiveHeight => widget.height ?? _defaultHeight;
 
-  @override
-  void initState() {
-    super.initState();
-    _selectedIndex = widget.currentIndex.toDouble();
-    _selectionController = AnimationController(
-      vsync: this,
-      duration: OhosGeometry.durationMedium,
-    )..value = 1;
-    _pressController = AnimationController(
-      vsync: this,
-      duration: OhosGeometry.durationShort,
-    );
-    _indexAnimation = AlwaysStoppedAnimation<double>(_selectedIndex);
+  // 《底部页签》图 19、21、22 的居中布局。HdsTabs 的 barWidth
+  // 默认算法另见 OhosFloatingTabBar，此处使用设计稿的 80/88vp 档位。
+  double _floatWidth(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return switch (widget.destinations.length) {
+      2 || 3 => widget.destinations.length * (wide ? 88.0 : 80.0) + 8,
+      5 => 360,
+      _ => 328,
+    };
   }
 
-  @override
-  void didUpdateWidget(covariant OhosNavigationBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.currentIndex != widget.currentIndex) {
-      final double begin = _indexAnimation.value.clamp(
-        0.0,
-        (widget.destinations.length - 1).toDouble(),
-      );
-      _indexAnimation =
-          Tween<double>(
-            begin: begin,
-            end: widget.currentIndex.toDouble(),
-          ).animate(
-            CurvedAnimation(
-              parent: _selectionController,
-              curve: OhosGeometry.easeOut,
-            ),
-          );
-      _selectedIndex = widget.currentIndex.toDouble();
-      _selectionController.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _selectionController.dispose();
-    _pressController.dispose();
-    super.dispose();
-  }
-
-  void _beginInteraction(PointerDownEvent event) {
-    if (!widget.glow || !widget.enablePressGlow) {
-      return;
-    }
-    final RenderBox? box =
-        _barKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) {
-      return;
-    }
-    setState(() {
-      _pointerDown = true;
-      _pointerLocal = box.globalToLocal(event.position);
-    });
-    _pressController.forward(from: 0);
-  }
-
-  void _updateInteraction(PointerMoveEvent event) {
-    if (!_pointerDown) {
-      return;
-    }
-    final RenderBox? box =
-        _barKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) {
-      return;
-    }
-    setState(() => _pointerLocal = box.globalToLocal(event.position));
-  }
-
-  void _endInteraction() {
-    if (!_pointerDown) {
-      return;
-    }
-    setState(() => _pointerDown = false);
-    _pressController.reverse();
-  }
-
-  double _glowX() {
-    final int count = widget.destinations.length;
-    if (count <= 1) {
-      return 0;
-    }
-    final double visual = _indexAnimation.value
-        .clamp(0.0, (count - 1).toDouble())
-        .toDouble();
-    return (visual / (count - 1)) * 2 - 1;
+  double _glowX(BuildContext context) {
+    if (widget.destinations.isEmpty) return 0;
+    final center = (widget.currentIndex + .5) / widget.destinations.length;
+    final x = (center * 2 - 1).clamp(-1.0, 1.0);
+    return Directionality.of(context) == TextDirection.rtl ? -x : x;
   }
 
   Widget _buildBar(BuildContext context) {
+    final theme = OhosTheme.of(context);
+    final lit =
+        widget.type == OhosNavigationBarType.float &&
+        widget.glow &&
+        widget.enablePressGlow &&
+        theme.policy.allowsBlur &&
+        theme.policy.allowsGlow;
     // 页签内容层。**它和背板是两层**：背板要按胶囊裁剪（模糊、高光、亮线都
     // 只在圆角内有效），而运营位的内容要能画到栏体之外（官方「出血 4vp」）。
     // 早先两者是同一层 —— 材质内部的 `ClipRRect` 会把出血连根削平，看起来就是
@@ -321,6 +247,7 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
                   selected: i == widget.currentIndex,
                   onTap: () => widget.onDestinationSelected(i),
                   inline: widget.type == OhosNavigationBarType.float,
+                  lit: lit,
                   barHeight: _effectiveHeight,
                   iconSize: widget.iconSize,
                   maxTextScaleFactor: widget.maxTextScaleFactor,
@@ -330,7 +257,6 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
         ),
       ),
     );
-    final OhosThemeData theme = OhosTheme.of(context);
     final Color background =
         widget.backgroundColor ??
         (theme.compBackgroundPrimaryColor ?? theme.cardColor);
@@ -348,65 +274,56 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: AnimatedBuilder(
-            animation: Listenable.merge(<Listenable>[
-              _selectionController,
-              _pressController,
-            ]),
-            builder: (BuildContext context, Widget? child) {
-              final double press = _pressController.value;
-              final Alignment glowAlignment = widget.glow
-                  ? Alignment(_glowX(), .1)
-                  : Alignment.center;
-              final Widget backplate = OhosLightMaterial(
-                level: widget.lightLevel,
-                // 胶囊半径必须交给材质：内部模糊背板、漫射层、边缘高光与
-                // 顶部亮线都按 `borderRadius` 算形状，漏传就退化成直角矩形，
-                // 高光会在圆角处被硬切。
-                borderRadius: BorderRadius.circular(_effectiveHeight / 2),
-                gradientFade: OhosLightFade.bottom,
-                gradientExtent: 24,
-                glowAlignment: glowAlignment,
-                animationValue: .5 + press * .5,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    if (widget.glow &&
-                        widget.enablePressGlow &&
-                        _pointerDown &&
-                        _pointerLocal != null)
-                      CustomPaint(
-                        painter: _OhosNavGlowPainter(
-                          pointer: _pointerLocal!,
-                          progress: press,
-                          glowColors: const <Color>[
-                            Color(0xFF5EA9FF),
-                            Color(0xFF7C8DF7),
-                            Color(0xFF62E0C9),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              );
-              return Listener(
-                onPointerDown: _beginInteraction,
-                onPointerMove: _updateInteraction,
-                onPointerUp: (_) => _endInteraction(),
-                onPointerCancel: (_) => _endInteraction(),
-                child: SizedBox(
-                  key: _barKey,
-                  height: _effectiveHeight,
-                  // `Clip.none` 是运营位出血能画出去的唯一前提 —— 见
-                  // [OhosNavigationDestination.bleedIcon] 的说明。
-                  child: Stack(
+          heightFactor: 1,
+          child: SizedBox(
+            width: _floatWidth(context),
+            height: _effectiveHeight,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: widget.glow ? _glowX(context) : 0),
+              duration: ohosMotion(context, OhosGeometry.durationMedium),
+              curve: OhosGeometry.easeOut,
+              child: content,
+              builder: (context, x, child) => PressLight(
+                enabled: lit,
+                child: child!,
+                builder: (point, strength, tabs) {
+                  final radius = BorderRadius.circular(_effectiveHeight / 2);
+                  return Stack(
                     fit: StackFit.expand,
                     clipBehavior: Clip.none,
-                    children: <Widget>[backplate, content],
-                  ),
-                ),
-              );
-            },
+                    children: [
+                      // 轻微形变仅作用于背板，图标、出血位和点击热区保持原位。
+                      Transform.scale(
+                        scale: 1 - .018 * strength,
+                        alignment: Alignment.topLeft,
+                        origin: point,
+                        child: OhosLightMaterial(
+                          level: widget.lightLevel,
+                          borderRadius: radius,
+                          glowAlignment: Alignment(x, 0),
+                          animationValue: .5 + strength * .15,
+                          child: strength == 0
+                              ? const SizedBox.expand()
+                              : CustomPaint(
+                                  painter: _OhosNavGlowPainter(
+                                    pointer: point,
+                                    progress: strength,
+                                    rimWidth: ohosStrokeWidth(context),
+                                    glowColors: const [
+                                      Color(0xFF5EA9FF),
+                                      Color(0xFF7C8DF7),
+                                      Color(0xFF62E0C9),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ),
+                      tabs,
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
         ),
       );
@@ -414,8 +331,6 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
     if (widget.lightMaterial) {
       return OhosLightMaterial(
         level: widget.lightLevel,
-        gradientFade: OhosLightFade.bottom,
-        gradientExtent: 24,
         child: Material(color: Colors.transparent, child: content),
       );
     }
@@ -426,10 +341,43 @@ class _OhosNavigationBarState extends State<OhosNavigationBar>
   Widget build(BuildContext context) {
     final child = _buildBar(context);
     // 图 02 中 48/56 为栏体本身，不含手势安全区。
-    if (widget.type == OhosNavigationBarType.float) {
-      return SafeArea(top: false, left: false, right: false, child: child);
-    }
     final theme = OhosTheme.of(context);
+    if (widget.type == OhosNavigationBarType.float) {
+      final bar = SafeArea(top: false, left: false, right: false, child: child);
+      if (!theme.policy.allowsBlur || !theme.policy.allowsGlow) return bar;
+      // 图 10 的 16vp 是栏体上方的背景渐变，不能把胶囊底边或标签一起淡出。
+      final color = widget.backgroundColor ?? theme.backgroundColor;
+      return Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: [
+          Positioned(
+            height:
+                _effectiveHeight + 16 + MediaQuery.paddingOf(context).bottom,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, .68, 1],
+                    colors: [
+                      color.withValues(alpha: 0),
+                      color.withValues(alpha: .55),
+                      color.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          bar,
+        ],
+      );
+    }
     final scroller = widget.scrollController;
     final body = ColoredBox(
       color: widget.lightMaterial
@@ -475,17 +423,40 @@ class _OhosNavGlowPainter extends CustomPainter {
     required this.pointer,
     required this.progress,
     required this.glowColors,
+    required this.rimWidth,
   });
 
   final Offset pointer;
   final double progress;
   final List<Color> glowColors;
+  final double rimWidth;
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
     if (progress <= 0) {
       return;
     }
+    final light = Rect.fromCircle(
+      center: pointer,
+      radius: canvasSize.height * 1.6,
+    );
+    final capsule = RRect.fromRectAndRadius(
+      Offset.zero & canvasSize,
+      Radius.circular(canvasSize.height / 2),
+    );
+    // 反射边随触点移动，离触点越远衰减越强。
+    canvas.drawRRect(
+      capsule.deflate(rimWidth / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = rimWidth
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: .95 * progress),
+            Colors.transparent,
+          ],
+        ).createShader(light),
+    );
     // Colored caustics around the pointer.
     for (int i = 0; i < glowColors.length; i++) {
       final Offset offset = Offset((i - 1) * 14, (i.isEven ? -1 : 1) * 8);
@@ -530,7 +501,8 @@ class _OhosNavGlowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _OhosNavGlowPainter oldDelegate) {
-    return oldDelegate.pointer != pointer ||
+    return oldDelegate.rimWidth != rimWidth ||
+        oldDelegate.pointer != pointer ||
         oldDelegate.progress != progress ||
         oldDelegate.glowColors != glowColors;
   }
@@ -542,6 +514,7 @@ class _OhosNavItem extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.inline,
+    required this.lit,
     required this.barHeight,
     required this.iconSize,
     required this.maxTextScaleFactor,
@@ -554,6 +527,7 @@ class _OhosNavItem extends StatelessWidget {
   /// 是否为悬浮式。**只影响字号与间距，不影响排布方向** —— 两种形态都是
   /// 「图标在上、文字在下」，见 [OhosNavigationBar] 的类注释。
   final bool inline;
+  final bool lit;
 
   /// 栏体的实际高度（含调用方自定义的 [OhosNavigationBar.height]）。
   ///
@@ -654,6 +628,7 @@ class _OhosNavItem extends StatelessWidget {
     const double inset = 4;
     Widget tapTarget = OhosPressFeedback(
       onTap: onTap,
+      pressedColor: lit ? Colors.transparent : null,
       borderRadius: BorderRadius.circular(radius),
       child: Center(child: content),
     );
@@ -739,6 +714,7 @@ class _OhosNavItem extends StatelessWidget {
     );
     return OhosPressFeedback(
       onTap: onTap,
+      pressedColor: lit ? Colors.transparent : null,
       semanticLabel: destination.label,
       // 热区仍是整个页签格（和普通页签一致），只是里面的内容小一圈。
       borderRadius: BorderRadius.circular(extent / 2),

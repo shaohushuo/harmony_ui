@@ -250,7 +250,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 底部页签 · bottomtab · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789) · [图 02](../reference/design/img/bottomtab_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs) · [示例 L1252](../reference/api/hds-hdstabs.md#L1252) · [`OhosNavigationBar`](../../lib/src/widgets/ohos_navigation_bar.dart#L94)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/bottomtab-0000001956787789) · [图 02](../reference/design/img/bottomtab_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ui-design-hdstabs) · [示例 L1252](../reference/api/hds-hdstabs.md#L1252) · [`OhosNavigationBar`](../../lib/src/widgets/ohos_navigation_bar.dart#L96)
 
 - **对照**　图 02 同时展示悬浮与平铺。当前取平铺，底部安全区与悬浮材质需单评。
 - **本轮**　保留平铺，悬浮条已有独立实现。 P2 · 按图 02、HdsTabs 示例单独保留手势区，平铺式可绑定滚动源渐显分隔线，悬浮与平铺共用受控选中项。
@@ -430,7 +430,7 @@ P1 至 P3 表示原计划批次。每项已做首轮修改，待办和验收目�
 
 ### 即时反馈 · toast · 视觉
 
-[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648) · [图 02](../reference/design/img/toast_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction) · [示例 L346](../reference/api/hds-arkts-apis-uicontext-promptaction.md#L346) · [`showOhosToast`](../../lib/src/widgets/ohos_toast.dart#L85)
+[设计](https://developer.huawei.com/consumer/cn/doc/design-guides/toast-0000001929656648) · [图 02](../reference/design/img/toast_02.png) · [开发文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/arkts-apis-uicontext-promptaction) · [示例 L346](../reference/api/hds-arkts-apis-uicontext-promptaction.md#L346) · [`showOhosToast`](../../lib/src/widgets/ohos_toast.dart#L86)
 
 - **对照**　图 02 浅色悬浮提示，样本为深色短提示，底部留白可见。
 - **本轮**　保留现有纯色与灰阶表面。 P2 · 对照图 02 和 showToast systemMaterial 示例增加可选材质，进退场在指定时长内完成，同一 Overlay 只保留最新提示，关闭时回收定时器。

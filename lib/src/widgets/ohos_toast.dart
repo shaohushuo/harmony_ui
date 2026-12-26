@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_theme.dart';
+import '../theme/ohos_stroke.dart';
 import '../theme/ohos_geometry.dart';
 import 'ohos_light_material.dart';
 
@@ -232,7 +233,13 @@ class _ToastSurface extends StatelessWidget {
         borderRadius: BorderRadius.circular(OhosToastMetrics.radius),
         border: floats || lightMaterial
             ? null
-            : Border.all(color: theme.dividerColor),
+            : Border.fromBorderSide(
+                ohosBorderSide(
+                  context,
+                  theme.dividerColor,
+                  width: theme.outlineWidth,
+                ),
+              ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -312,6 +319,7 @@ class OhosToast extends StatelessWidget {
       ),
       child: light
           ? OhosLightMaterial(
+              level: OhosLightMaterialLevel.thick,
               borderRadius: BorderRadius.circular(OhosToastMetrics.radius),
               showShadow: theme.policy.allowsShadow,
               child: surface,

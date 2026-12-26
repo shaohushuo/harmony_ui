@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_focus_ring.dart';
@@ -156,6 +157,7 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
   /// 鼠标是否停在热区内。由 [FocusableActionDetector] 的
   /// `onShowHoverHighlight` 维护；没有指针时一直是 false。
   bool _hovered = false;
+  bool _allowsRipple = false;
 
   /// 是否应显示键盘聚焦光圈。只有传统（键鼠）高亮模式会把它置 true，
   /// 触屏点按不会留下光圈。
@@ -172,18 +174,51 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = ohosMotion(context, OhosGeometry.durationPress);
+    _controller.reverseDuration = ohosMotion(
+      context,
+      OhosGeometry.durationShort,
+    );
+    _allowsRipple = OhosTheme.of(context).policy.allowsRipple;
+    if (!_allowsRipple) {
+      _controller.reset();
+    } else if (_controller.duration == Duration.zero &&
+        _controller.isAnimating) {
+      _controller.value = _controller.status == AnimationStatus.forward ? 1 : 0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(OhosPressFeedback oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.isInteractive) {
+      _controller.reset();
+      _hovered = false;
+      _focused = false;
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
-  void _setPressed(bool value) {
-    if (!mounted) {
+  void _setPressed(bool value, {bool activated = false}) {
+    if (!mounted ||
+        !widget.isInteractive ||
+        !_allowsRipple ||
+        widget.pressedColor?.a == 0) {
       return;
     }
     if (value) {
       _controller.forward();
     } else {
+      // 轻点时 TapDown 与 TapUp 可能在同一帧。保留短促的明度反馈；
+      // 滚动抢走手势时不补亮，避免列表滑过时闪烁。
+      if (activated && _controller.value < .55) _controller.value = .55;
       _controller.reverse();
     }
   }
@@ -206,6 +241,7 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
   /// 注册；`WidgetsApp` 已把 Enter / Space 映射成 `ActivateIntent`。
   void _activate() {
     if (widget.isInteractive) {
+      _setPressed(false, activated: true);
       widget.onTap?.call();
     }
   }
@@ -222,7 +258,7 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
     final Color overlay = theme.policy.allowsRipple
         ? theme.policy.tint(pressed, pressed.a)
         : Colors.transparent;
-    final bool showOverlay = overlay.a > 0;
+    final bool showOverlay = widget.isInteractive && overlay.a > 0;
 
     // PC / 2in1 的悬停底色与键盘聚焦光圈。两者都先过 `policy.tint`：
     // 墨水屏会把 5% 的浅底判成透明，聚焦色也由主题设为透明，不会出现
@@ -284,7 +320,7 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
                   }
                 : null,
             onTapUp: widget.isInteractive
-                ? (TapUpDetails _) => _setPressed(false)
+                ? (TapUpDetails _) => _setPressed(false, activated: true)
                 : null,
             onTapCancel: widget.isInteractive ? () => _setPressed(false) : null,
             onTap: widget.isInteractive ? widget.onTap : null,
@@ -320,7 +356,10 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
                     child: IgnorePointer(
                       child: AnimatedOpacity(
                         opacity: _hovered ? 1 : 0,
-                        duration: OhosGeometry.durationPress,
+                        duration: ohosMotion(
+                          context,
+                          OhosGeometry.durationPress,
+                        ),
                         curve: OhosGeometry.easeOut,
                         child: CustomPaint(
                           painter: _PressOverlayPainter(
@@ -333,7 +372,7 @@ class _OhosPressFeedbackState extends State<OhosPressFeedback>
                       ),
                     ),
                   ),
-                if (focus.a > 0 && _focused)
+                if (widget.isInteractive && focus.a > 0 && _focused)
                   Positioned.fill(
                     child: IgnorePointer(
                       child: CustomPaint(
