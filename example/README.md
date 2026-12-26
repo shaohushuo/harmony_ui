@@ -2,7 +2,9 @@
 
 展示 `harmony_ui` 全部组件的画廊应用，可在 HarmonyOS 模拟器 / 真机、桌面和 Web 上运行。
 
-在线演示：<https://shaohushuo.github.io/harmony_ui/>
+[在线体验](https://harmonyui.shaohushuo.com/) · [组件库首页](../README.md) · [使用指南](../doc/GUIDE.md) · [截图与复拍](../doc/screenshots/README.md)
+
+![harmony_ui 八个可交互场景](../doc/visual/scenes-preview.jpg)
 
 ## 场景演示
 
@@ -10,13 +12,25 @@
 
 [场景预览、操作路径和官方配图对应表](../doc/visual/SCENES.md) · [42 项场景改前和改后对照](../doc/visual/scene-review.html)
 
-## 截图
+## 官方案例
 
-| 主页 | 导航类 | 布局与动效 | 输入类 |
+从「官方案例」可按图号打开 42 项控件示例，或进入「探索」「游戏」观察滚动收起、分类吸顶和光感反馈。[查看交互与模拟器实拍](../doc/visual/OFFICIAL.md)
+
+## 手机与电脑
+
+打开「手机与电脑」，点右上角切换设备类型，再拖动窗口边缘改变宽度。试着选中文件、重命名、缩窄窗口，看看列表与详情如何切换。这个开发示例使用内存数据，预览图来自开发分支。
+
+![手机的资料列表和电脑的分类、列表、详情三栏](../assets/brand/workspace.jpg)
+
+## 控件画廊
+
+| 首页 | 导航 | 布局与动效 | 输入 |
 | --- | --- | --- | --- |
-| <img src="https://cdn.jsdelivr.net/gh/shaohushuo/harmony_ui@main/doc/screenshots/gallery_home.png" width="150"/> | <img src="https://cdn.jsdelivr.net/gh/shaohushuo/harmony_ui@main/doc/screenshots/gallery_navigation.png" width="150"/> | <img src="https://cdn.jsdelivr.net/gh/shaohushuo/harmony_ui@main/doc/screenshots/gallery_layout_light.png" width="150"/> | <img src="https://cdn.jsdelivr.net/gh/shaohushuo/harmony_ui@main/doc/screenshots/gallery_input.png" width="150"/> |
+| ![首页](../doc/screenshots/gallery_home.png) | ![导航](../doc/screenshots/gallery_navigation.png) | ![栅格与断点](../doc/screenshots/gallery_layout_grid.png) | ![输入](../doc/screenshots/gallery_input.png) |
 
 ## 运行（HarmonyOS）
+
+以下命令在 `example/` 目录下执行。
 
 需要鸿蒙社区 Flutter 分叉（CPF-Flutter `oh-3.47.5-release`，推荐用 fvm 管理），
 以及 DevEco Studio 的 node / ohpm / hvigor 工具链。
@@ -30,7 +44,7 @@ export JAVA_HOME=/Applications/DevEco-Studio.app/Contents/jbr/Contents/Home
 export PATH=/Applications/DevEco-Studio.app/Contents/tools/node/bin:/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin:/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin:$PATH
 
 fvm flutter pub get
-fvm flutter build hap --debug --no-codesign
+env -u NODE_OPTIONS fvm flutter build hap --debug --no-codesign
 hdc install -r build/ohos/hap/entry-default-unsigned.hap
 hdc shell aa start -a EntryAbility -b com.example.ohos_ui_example
 ```

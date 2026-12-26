@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
-"""校验 README 的「控件覆盖」表与 doc/CONTROL-MATRIX.md 不漂移。
+"""校验 doc/GUIDE.md 的控件覆盖表与 doc/CONTROL-MATRIX.md。
 
-为什么需要这个脚本：README 的覆盖表原本只写类名，看不出「一个类覆盖官方几个
-形态、做了几个」。改成逐项勾选后，**两份文件就成了同一事实的两个副本** ——
-矩阵改了（某个形态从 ○ 转完整），README 如果没跟着改，读者看到的是一份过期
-的覆盖率，而这种错不会让任何测试变红。
-
-校验两件事：
-1. 每个控件在 README 里打 `✓` 的项数，不得超过矩阵里该控件的完整行数
-   （允许多个矩阵控件合并成一行，靠 MAP 显式声明，不靠子串猜 —— 猜的话
-   「文本」会命中「文本框」，见本脚本的初版教训）；
-2. README 顶部引用的矩阵统计（行数 / 完整数）与实际一致。
-
-用法：
-    python3 tool/check_readme_matrix.py          # 只校验
-    python3 tool/check_readme_matrix.py --fix    # 同步 README 顶部的统计数字
+逐行检查已完成标记的数量，并核对总行数和完整行数。
+保留原脚本名，以兼容已有命令 python3 tool/check_readme_matrix.py。
 """
 
 from __future__ import annotations
@@ -24,10 +12,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-README = ROOT / "README.md"
+GUIDE = ROOT / "doc" / "GUIDE.md"
 MATRIX = ROOT / "doc" / "CONTROL-MATRIX.md"
 
-# README 行名 → 矩阵里的控件名（可多个）。**显式声明**，不靠子串匹配：
+# 指南行名 → 矩阵里的控件名（可多个）。**显式声明**，不靠子串匹配：
 # 「文本」子串会命中「文本框」，那会让校验把两个不相干的控件混成一个。
 MAP: dict[str, list[str]] = {
     "标题栏": ["标题栏"],
@@ -105,13 +93,13 @@ def parse_matrix() -> tuple[dict[str, tuple[int, int]], int, int]:
     return {k: (v[0], v[1]) for k, v in per.items()}, len(rows), total_full
 
 
-def readme_blocks() -> list[tuple[str, str, str]]:
+def guide_blocks() -> list[tuple[str, str, str]]:
     """切出覆盖表里的 (行名, 形态列, 实现列)。"""
-    text = README.read_text(encoding="utf-8")
+    text = GUIDE.read_text(encoding="utf-8")
     start = text.find("## 控件覆盖")
     end = text.find("## 设计语言实现")
     if start < 0 or end < 0:
-        raise SystemExit("找不到 README 的覆盖表或其后的小节标题")
+        raise SystemExit("找不到指南的覆盖表或其后的小节标题")
     out: list[tuple[str, str, str]] = []
     for line in text[start:end].splitlines():
         if not line.startswith("| ") or "官方形态" in line or "---" in line:
@@ -120,6 +108,8 @@ def readme_blocks() -> list[tuple[str, str, str]]:
         if len(parts) < 5:
             continue
         out.append((parts[1], parts[2], parts[3]))
+    if not out:
+        raise SystemExit("指南里的控件覆盖表为空")
     return out
 
 
@@ -127,7 +117,7 @@ def main() -> int:
     per, rows, full = parse_matrix()
     problems: list[str] = []
 
-    for name, forms, _impl in readme_blocks():
+    for name, forms, _impl in guide_blocks():
         keys = MAP.get(name)
         if keys is None:
             problems.append(f"未在 MAP 里登记的行名「{name}」—— 新增控件请同时补 MAP，"
@@ -143,15 +133,15 @@ def main() -> int:
             problems.append(f"「{name}」打了 {ticks} 个 ✓，但矩阵里对应的完整行只有 {cap} 个"
                             f"（{detail}）")
 
-    text = README.read_text(encoding="utf-8")
+    text = GUIDE.read_text(encoding="utf-8")
     m = re.search(r"当前 \*\*(\d+) 行 / 完整 (\d+)\*\*", text)
     if not m:
-        problems.append("README 顶部找不到「当前 N 行 / 完整 M」这句统计引用")
+        problems.append("指南覆盖表中找不到「当前 N 行 / 完整 M」这句统计引用")
     else:
         claimed_rows, claimed_full = int(m.group(1)), int(m.group(2))
         if claimed_rows != rows or claimed_full != full:
             problems.append(
-                f"README 顶部引用 {claimed_rows} 行 / 完整 {claimed_full}，"
+                f"指南覆盖表中引用 {claimed_rows} 行 / 完整 {claimed_full}，"
                 f"实际是 {rows} 行 / 完整 {full}"
             )
 
@@ -159,7 +149,7 @@ def main() -> int:
         for p in problems:
             print(f"❌ {p}")
         return 1
-    print(f"✅ README 覆盖表与矩阵一致（{rows} 行 / 完整 {full}）")
+    print(f"✅ 指南覆盖表与矩阵一致（{rows} 行 / 完整 {full}）")
     return 0
 
 

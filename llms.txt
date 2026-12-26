@@ -4,6 +4,7 @@
 
 ## Start here (small, safe to load)
 
+- [README](README.md): overview, live gallery and quick start.
 - [AGENTS.md](AGENTS.md): rules for AI coding agents -- import boundary, forbidden patterns, verification commands.
 - [AI API index](doc/ai/API-INDEX.md): one compact line per public symbol with constructor defaults and source anchors.
 - [Machine-readable catalog](doc/ai/catalog.json): full API index, official shape matrix, breaking changes, cross references.
@@ -19,7 +20,7 @@
 
 ## Optional (large; do not load wholesale)
 
-- [README](README.md): overview, install, coverage table, 27 Dart snippets.
+- [Usage guide](doc/GUIDE.md): installation, themes, coverage table and Dart examples.
 - [CHANGELOG](CHANGELOG.md): full history.
 - [Roadmap](doc/ROADMAP-0.6.md): historical planning document.
 

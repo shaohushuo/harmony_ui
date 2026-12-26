@@ -38,7 +38,7 @@ python3 tool/ai_lookup.py OhosButton --json # 给程序消费的原始记录
 3. **`showOhosDialog` 的内容必须显式包 `DefaultTextStyle`。** `showDialog` 挂在 Navigator Overlay，没有 `Material` 祖先，会吃到 `DefaultTextStyle.fallback` 的 `#FFFF00` 双下划线警报色。`showOhosMenu` / `showOhosBottomSheet` / Toast / Popup 自带 `Material`，不需要。单测也测不出来（测试默认样式同样是黄的），只有真机截图能抓到。
 4. **「最大宽度」是上限，不是必然宽度**：还要与「可用宽度 − 边距」取小。`RenderFlex` 挤出屏幕不会报错。这一条已经在 328vp 列表卡片和 400vp 弹窗上各翻车一次。
 5. **固定宽度容器里的文案**用 `Expanded` + `maxLines: 1` + `TextOverflow.ellipsis`。菜单固定 224vp，裸 `Text` 只溢出几像素，肉眼几乎看不出。
-6. **官方规格按设备形态分节**（手机 / 电脑 / 智能穿戴 / 大屏）。本库范围只有手机、平板、大屏；标注配图里大部分数值来自穿戴章节，**别把穿戴值用到手机布局**。
+6. **官方规格按设备形态分节**（手机 / 电脑 / 智能穿戴 / 大屏）。手机与鸿蒙 PC 通过 `OhosDeviceScope` 逐窗启用新规则，未配置时保留原有手机、平板与大屏默认行为。窗口宽度只用于布局，不推断设备。折叠姿态、智慧屏和座舱专项见 [五端计划](doc/harmony-design/README.md)，按设备单独验证。**别把穿戴值用到手机布局**。
 7. **查数值的优先级**：`pattern.json` → `float_sys.json` → `float.json` → `source/*.ets` → 标注配图。设计稿建议值不等于组件令牌。资源表里没有的项（如半模态 8vp 顶距、按钮 448vp 上限、菜单 12vp 左右留白）写成带出处的常量就是对的，**不要编造 `sys.float.*` 名字**。查令牌用 `tool/token_lookup.py`。
 8. **不要手改 `doc/reference/`**（官方镜像）。刷新只用 `./tool/upstream.sh`，直接跑 `fetch_*.sh` 不写 manifest。
 
@@ -50,13 +50,13 @@ python3 tool/ai_lookup.py OhosButton --json # 给程序消费的原始记录
 - **3 处完全不报错**：#7 `OhosChipGroup` 默认选中第 0 颗、#10 `OhosCheckbox` 默认形状改圆形、#12 `OhosSelect` 默认不再画勾；
 - 另有 6 处（#1/#3/#4/#5/#8/#11）即使修好编译错误，观感仍会变。
 
-> ⚠️ `README.md` 的「升级」段仍写「7 处」「三处不报错」，是主体轮次的旧口径；**以 `doc/MIGRATION-0.6.md` 和 `catalog.json.breakingChanges` 为准**。旧笔记里的「2 处静默」只统计了审计轮（第 8–12 条），不是全 12 条的口径——这类数字一律用 `python3 tool/ai_lookup.py --breaking` 现算。同理，`doc/CONTROL-MATRIX.md` 同一文件里既写「本版 444 条用例」又写「仓库有 365 条用例」，统计数字**不要引用文档里的写死值**。
+> 首页与 [使用指南](doc/GUIDE.md) 的升级摘要已同步。**以 `doc/MIGRATION-0.6.md` 和 `catalog.json.breakingChanges` 为准**。旧笔记里的「2 处静默」只统计了审计轮（第 8–12 条），不是全 12 条的口径——这类数字一律用 `python3 tool/ai_lookup.py --breaking` 现算。同理，`doc/CONTROL-MATRIX.md` 同一文件里既写「本版 444 条用例」又写「仓库有 365 条用例」，统计数字**不要引用文档里的写死值**。
 
 `flutter analyze` 通过不等于升级正确：先跑 `python3 tool/ai_lookup.py --breaking`，再对照 `doc/MIGRATION-0.6.md`。顶层 `showOhos*` 函数只新增了可选参数，没有删参数。
 
 ## 不要加载、不要轻信
 
-`README.md`(63 KB) / `CHANGELOG.md`(166 KB) / `doc/CONTROL-MATRIX.md`(102 KB) / `doc/ROADMAP-0.6.md`(127 KB) 合计约 460 KB，加 655 张配图。它们是给人读的历史与规格资料，**不要整体加载**；检索到片段时先确认它的适用范围（设备形态）和时效（版本）。仓库里 7 个 JSON 此前全是上游配图索引与 OHOS 资源表，描述本库 API 的只有 `doc/ai/catalog.json`。
+`doc/GUIDE.md` / `CHANGELOG.md`(166 KB) / `doc/CONTROL-MATRIX.md`(102 KB) / `doc/ROADMAP-0.6.md`(127 KB) 合计约 460 KB，加 655 张配图。它们是给人读的历史与规格资料，**不要整体加载**；检索到片段时先确认它的适用范围（设备形态）和时效（版本）。仓库里 7 个 JSON 此前全是上游配图索引与 OHOS 资源表，描述本库 API 的只有 `doc/ai/catalog.json`。
 
 ## 验证
 

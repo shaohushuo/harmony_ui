@@ -1,9 +1,6 @@
 # GitHub Pages 在线演示方案
 
-在线画廊：<https://shaohushuo.github.io/harmony_ui/>
-
-> 上面的正式地址使用 `shaohushuo.github.io`；部署成功后，仓库首页的 Pages
-> 入口也会显示同一个站点的 URL。
+[在线画廊](https://harmonyui.shaohushuo.com/) 使用自定义域名。原 [GitHub Pages 项目地址](https://shaohushuo.github.io/harmony_ui/) 会跳转到这里。自定义域名下使用根路径，项目站点部署则使用仓库子路径。
 
 ## 目标
 

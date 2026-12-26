@@ -9,7 +9,7 @@ Usage (run from anywhere):
 
 Why this exists
 ---------------
-The repository already has very good human prose (README 63 KB, a 102 KB
+The repository already has very good human prose (a detailed guide, a 102 KB
 shape matrix, a 20 KB migration guide, ~460 KB in total). An AI assistant
 cannot load that wholesale, so it retrieves fragments -- and a stale fragment
 is worse than no documentation at all. This script turns the *existing*
@@ -46,7 +46,6 @@ LLMS = ROOT / "llms.txt"
 CONTRACT = AI_DIR / "contract.json"
 MIGRATION = ROOT / "doc" / "MIGRATION-0.6.md"
 MATRIX = ROOT / "doc" / "CONTROL-MATRIX.md"
-README = ROOT / "README.md"
 
 SCHEMA_VERSION = 1
 
@@ -502,7 +501,7 @@ def parse_matrix() -> dict[str, list[dict]]:
 
 
 def collect_refs(symbols: list[dict]) -> None:
-    readme = read_lines("README.md")
+    guide = read_lines("doc/GUIDE.md")
     migration_lines = read_lines("doc/MIGRATION-0.6.md")
     example_files = sorted((ROOT / "example" / "lib").rglob("*.dart"))
     test_files = sorted((ROOT / "test").rglob("*.dart")) + sorted(
@@ -517,10 +516,10 @@ def collect_refs(symbols: list[dict]) -> None:
     for rec in symbols:
         name = rec["name"]
         refs: dict = {}
-        rl = [i + 1 for i, l in enumerate(readme) if name in l]
+        rl = [i + 1 for i, l in enumerate(guide) if name in l]
         ml = [i + 1 for i, l in enumerate(migration_lines) if name in l]
         if rl:
-            refs["readmeLines"] = rl[:12]
+            refs["guideLines"] = rl[:12]
         if ml:
             refs["migrationLines"] = ml[:12]
         pattern = re.compile(r"\b" + re.escape(name) + r"\b")
@@ -617,7 +616,7 @@ def build() -> tuple[dict, dict[str, str]]:
     def slim_symbol(rec: dict) -> dict:
         """Index-sized record. Full doc text is deliberately NOT copied here:
         duplicating 81 files of prose would make the catalog heavier than the
-        README it replaces. Read the prose from `file:line` on demand instead.
+        usage guide it replaces. Read the prose from `file:line` on demand instead.
         """
         keys = (
             "name", "kind", "file", "line", "extends", "returns", "values",
@@ -731,6 +730,7 @@ def build() -> tuple[dict, dict[str, str]]:
         "",
         "## Start here (small, safe to load)",
         "",
+        "- [README](README.md): overview, live gallery and quick start.",
         "- [AGENTS.md](AGENTS.md): rules for AI coding agents -- import boundary, forbidden patterns, verification commands.",
         "- [AI API index](doc/ai/API-INDEX.md): one compact line per public symbol with constructor defaults and source anchors.",
         "- [Machine-readable catalog](doc/ai/catalog.json): full API index, official shape matrix, breaking changes, cross references.",
@@ -746,7 +746,7 @@ def build() -> tuple[dict, dict[str, str]]:
         "",
         "## Optional (large; do not load wholesale)",
         "",
-        "- [README](README.md): overview, install, coverage table, 27 Dart snippets.",
+        "- [Usage guide](doc/GUIDE.md): installation, themes, coverage table and Dart examples.",
         "- [CHANGELOG](CHANGELOG.md): full history.",
         "- [Roadmap](doc/ROADMAP-0.6.md): historical planning document.",
         "",
