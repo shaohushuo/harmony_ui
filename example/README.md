@@ -10,6 +10,21 @@
 
 [打开体验馆](https://harmonyui.shaohushuo.com/lab.html)后，点「场景与组件」查找示例。在左侧画面中操作开关、滑动条等控件，右侧切换到对应的代码与参数。用「单独体验」查看该组件的独立示例。小屏时文档位于设备下方。
 
+### 示例画廊
+
+打开[示例画廊](https://harmonyui.shaohushuo.com/lab.html?browse=demos)，或在设备内的「选择演示」菜单点「示例画廊」。搜索「点光源」「安全区」或 `OhosSideBar` 可以找到对应页面。右侧下拉菜单可切换本页用到的组件，查看实际调用、参数和源码。
+
+| 分组 | 可直接打开的页面 |
+| --- | --- |
+| 沉浸光感 | [探索](https://harmonyui.shaohushuo.com/lab.html?item=gallery-explore)、[游戏](https://harmonyui.shaohushuo.com/lab.html?item=gallery-game) |
+| 专题演示 | [布局与动效](https://harmonyui.shaohushuo.com/lab.html?item=gallery-layout)、[UI Design Kit](https://harmonyui.shaohushuo.com/lab.html?item=gallery-kit)、[标题栏展示](https://harmonyui.shaohushuo.com/lab.html?item=gallery-app-bar-title)、[安全区对照](https://harmonyui.shaohushuo.com/lab.html?item=gallery-safe-area)、[图标库](https://harmonyui.shaohushuo.com/lab.html?item=gallery-icons) |
+| 分类演示 | [导航](https://harmonyui.shaohushuo.com/lab.html?item=gallery-navigation)、[展示](https://harmonyui.shaohushuo.com/lab.html?item=gallery-display)、[操作](https://harmonyui.shaohushuo.com/lab.html?item=gallery-action)、[输入](https://harmonyui.shaohushuo.com/lab.html?item=gallery-input)、[选择](https://harmonyui.shaohushuo.com/lab.html?item=gallery-selection)、[容器](https://harmonyui.shaohushuo.com/lab.html?item=gallery-container) |
+| 经典示例 | [经典组件](https://harmonyui.shaohushuo.com/lab.html?item=gallery-classic-widgets)、[经典表单](https://harmonyui.shaohushuo.com/lab.html?item=gallery-classic-form)、[经典反馈](https://harmonyui.shaohushuo.com/lab.html?item=gallery-classic-feedback)、[关于与色板](https://harmonyui.shaohushuo.com/lab.html?item=gallery-classic-about) |
+
+经典示例沿用早期画廊的四个主题，按当前 API 重写。试试拖动进度滑块、输入邮箱查看校验提示，或在「关于与色板」里切换主题对比颜色值。
+
+![体验馆内的 UI Design Kit 和点光源调用](../doc/screenshots/gallery-kit-web.jpg)
+
 ## 场景演示
 
 首页的「场景演示」独立于原有组件分类页。8 个页面把 42 个控件放进路线、设置、通讯录、相册、播放、手记、船票和存储管理中。选择、搜索、滑动、展开和撤销均可操作，演示数据随页面重新进入而重置。

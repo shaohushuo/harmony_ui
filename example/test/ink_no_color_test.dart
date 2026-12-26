@@ -9,6 +9,7 @@ import 'package:harmony_ui/harmony_ui.dart';
 import 'package:ohos_ui_example/ink_color_data.dart';
 import 'package:ohos_ui_example/pages/action_page.dart';
 import 'package:ohos_ui_example/pages/app_bar_title_page.dart';
+import 'package:ohos_ui_example/pages/classic_pages.dart';
 import 'package:ohos_ui_example/pages/container_page.dart';
 import 'package:ohos_ui_example/pages/display_page.dart';
 import 'package:ohos_ui_example/pages/input_page.dart';
@@ -69,6 +70,10 @@ void main() {
   final Map<String, Widget> pages = <String, Widget>{
     'action': const ActionPage(),
     'app-bar-title': const AppBarTitlePage(),
+    'classic-widgets': const ClassicWidgetsPage(),
+    'classic-form': const ClassicFormPage(),
+    'classic-feedback': const ClassicFeedbackPage(),
+    'classic-about': const ClassicAboutPage(),
     'container': const ContainerPage(),
     'display': const DisplayPage(),
     'input': const InputPage(),

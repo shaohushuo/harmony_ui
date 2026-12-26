@@ -6,7 +6,7 @@
 
 用 Flutter 构建鸿蒙风格的界面。从手机上的悬浮页签到电子纸上的阅读设置，同一套组件适应不同的窗口和屏幕。
 
-对照 HarmonyOS「控件概览」的 **6 类 42 个控件**，提供 8 个可交互的示例页面。纯 Dart / Flutter 实现，无需平台通道。
+对照 HarmonyOS「控件概览」的 **6 类 42 个控件**，提供 8 个应用场景和[示例画廊](https://harmonyui.shaohushuo.com/lab.html?browse=demos)。纯 Dart / Flutter 实现，无需平台通道。
 
 ## 场景体验
 
@@ -18,7 +18,7 @@
 
 [![阅读显示从左至右依次为浅色、深色、墨水屏、深色墨水屏](assets/brand/themes.jpg)](doc/screenshots/README.md)
 
-[全部场景](doc/visual/SCENES.md) · [主题截图](doc/screenshots/README.md) · [案例 · bige-editor](doc/GUIDE.md#应用案例)
+[布局与动效](https://harmonyui.shaohushuo.com/lab.html?item=gallery-layout) · [UI Design Kit](https://harmonyui.shaohushuo.com/lab.html?item=gallery-kit) · [图标库](https://harmonyui.shaohushuo.com/lab.html?item=gallery-icons) · [全部场景](doc/visual/SCENES.md) · [主题截图](doc/screenshots/README.md) · [案例 · bige-editor](doc/GUIDE.md#应用案例)
 
 ## 设计理念
 

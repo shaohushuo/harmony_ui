@@ -5,6 +5,7 @@ import 'package:harmony_ui/harmony_ui.dart';
 import 'official/official_gallery.dart';
 import 'pages/action_page.dart';
 import 'pages/app_bar_title_page.dart';
+import 'pages/classic_pages.dart';
 import 'pages/container_page.dart';
 import 'pages/display_page.dart';
 import 'pages/icons_page.dart';
@@ -151,6 +152,30 @@ class HomePage extends StatelessWidget {
       subtitle: 'harmony_icons + hm_symbol · 官方 / 全量图标',
       icon: OhosIcons.square_grid_2x2,
       builder: (BuildContext context) => IconsPage(),
+    ),
+    GalleryCategory(
+      title: '经典组件',
+      subtitle: '按钮 · 图标按钮 · 选项卡 · 列表 · 卡片 · 标签',
+      icon: Icons.widgets_outlined,
+      builder: (context) => const ClassicWidgetsPage(),
+    ),
+    GalleryCategory(
+      title: '经典表单',
+      subtitle: '搜索 · 输入校验 · 无线连接 · 复选与单选',
+      icon: Icons.edit_note,
+      builder: (context) => const ClassicFormPage(),
+    ),
+    GalleryCategory(
+      title: '经典反馈',
+      subtitle: '下载进度 · 角标 · 分割线 · 对话框',
+      icon: Icons.notifications_outlined,
+      builder: (context) => const ClassicFeedbackPage(),
+    ),
+    GalleryCategory(
+      title: '关于与色板',
+      subtitle: '主题色板 · HarmonyOS Symbol 图标与码点',
+      icon: Icons.palette_outlined,
+      builder: (context) => const ClassicAboutPage(),
     ),
   ];
 

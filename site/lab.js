@@ -68,6 +68,7 @@ let current,
   tab = 'code',
   device = Object.hasOwn(devices, param.get('device')) ? param.get('device') : 'phone';
 let scenes,
+  demos,
   controls,
   ready = false,
   revision = 0,
@@ -108,7 +109,7 @@ function configure() {
     {
       channel: 'harmony-ui',
       type: 'configure',
-      item: scenes[current]?.name || current,
+      item: scenes[current]?.name || demos[current]?.name || current,
       theme: theme.value,
       device: device === 'foldpc' ? 'pc' : device,
       revision,
@@ -134,9 +135,12 @@ window.addEventListener('message', (event) => {
       $('loading').hidden = true;
       iframe.dataset.rendered = data.value;
       break;
-    case 'focus':
-      if (scenes[current]?.controls.includes(data.value)) showDocs(data.value);
+    case 'focus': {
+      const symbol = controls[data.value]?.symbol || data.value;
+      if (demos[current]?.samples[symbol]) showDocs(symbol);
+      else if (scenes[current]?.controls.includes(data.value)) showDocs(data.value);
       break;
+    }
     case 'browse':
       browse();
       break;
@@ -336,7 +340,8 @@ function showTab(id) {
 function showDocs(id) {
   focusId = id;
   const scene = scenes[current],
-    data = controls[id];
+    demo = demos[current];
+  const data = demo ? demo.samples[id] : controls[id];
   const snippet = scene?.samples[id] || data;
   $('symbol').textContent = data.symbol;
   $('related').replaceChildren(
@@ -344,11 +349,14 @@ function showDocs(id) {
       choice(controls[slug].name, () => showDocs(slug), slug === id),
     ),
   );
+  if (demo) $('samplePicker').value = id;
   $('action').textContent = scene ? data.hint : '';
-  const companion = Object.keys(scenes).find((key) => scenes[key].controls.includes(id));
-  const other = scene ? id : companion;
-  $('openCase').textContent = scene ? '单独体验 ↗' : '查看场景 ↗';
-  $('openCase').dataset.item = other;
+  const control = demo ? Object.keys(controls).find((key) => controls[key].symbol === id) : id;
+  const companion = Object.keys(scenes).find((key) => scenes[key].controls.includes(control));
+  const other = scene || demo ? control : companion;
+  $('openCase').hidden = !other;
+  $('openCase').textContent = scene || demo ? '单独体验 ↗' : '查看场景 ↗';
+  $('openCase').dataset.item = other || '';
   $('openCase').onclick = (event) => {
     if (!event.metaKey && !event.ctrlKey) {
       event.preventDefault();
@@ -375,13 +383,18 @@ function showDocs(id) {
     }),
   );
   $('definition').href = github + data.definition;
-  $('design').href = 'https://developer.huawei.com/consumer/cn/doc/design-guides/' + data.design;
-  $('sceneFile').href = github + scenes[companion].source;
+  $('design').hidden = !control;
+  if (control)
+    $('design').href =
+      'https://developer.huawei.com/consumer/cn/doc/design-guides/' + controls[control].design;
+  const origin = demo || scenes[companion];
+  $('sceneFile').textContent = demo ? '画廊页面源码 ↗' : '场景源码 ↗';
+  $('sceneFile').href = github + origin.source;
   $('description').textContent =
     '在「' +
-    scenes[companion].name +
+    origin.name +
     '」中查看' +
-    data.name +
+    (demo ? id : data.name) +
     '的用法。设备外框与逻辑尺寸用于比较布局，智慧屏和车机不模拟原生系统、遥控器或车辆接口。';
   showTab(tab);
 }
@@ -391,19 +404,29 @@ function select(id, focus) {
   for (const tile of all('#sceneTiles button'))
     tile.setAttribute('aria-pressed', String(tile.dataset.scene === id));
   const scene = scenes[id],
-    entry = scene || controls[id];
-  const group = Object.keys(scene ? scenes : controls);
+    demo = demos[id];
+  const collection = scene ? scenes : demo ? demos : controls;
+  const entry = collection[id];
+  const group = Object.keys(collection);
   $('title').textContent = $('breadcrumb').textContent = entry.name;
   document.title = entry.name + ' · harmony_ui 体验馆';
   $('category').textContent =
-    (scene ? '应用场景' : entry.group + '组件') +
+    (scene ? '应用场景' : demo ? demo.group : entry.group + '组件') +
     '　' +
     String(group.indexOf(id) + 1).padStart(2, '0') +
     ' / ' +
     group.length;
   $('next').onclick = () => select(group[(group.indexOf(id) + 1) % group.length]);
   $('hint').textContent = entry.hint + (scene ? '。点选下方组件，查看对应代码。' : '');
-  showDocs(scene ? (scene.controls.includes(focus) ? focus : scene.focus) : id);
+  $('samplePicker').hidden = !demo;
+  $('symbol').hidden = Boolean(demo);
+  if (demo) {
+    const symbols = Object.keys(demo.samples);
+    $('samplePicker').replaceChildren(...symbols.map((name) => new Option(name, name)));
+    showDocs(symbols.includes(focus) ? focus : demo.focus);
+  } else {
+    showDocs(scene ? (scene.controls.includes(focus) ? focus : scene.focus) : id);
+  }
   $('docs').scrollTo(0, 0);
   closeCatalog();
   configure();
@@ -412,11 +435,13 @@ function select(id, focus) {
 function matches() {
   const filter = $('query').value.trim().toLowerCase();
   const groups = new Map();
-  const items = $('catalog').hasAttribute('data-components-first')
-    ? { ...controls, ...scenes }
-    : { ...scenes, ...controls };
+  const items =
+    { scenes, demos, controls }[catalogKind] ||
+    (filter ? { ...controls, ...scenes, ...demos } : { ...scenes, ...demos, ...controls });
   for (const [id, item] of Object.entries(items)) {
-    if (![id, item.name, item.symbol, item.group].join(' ').toLowerCase().includes(filter)) continue;
+    const fields = [id, item.name, item.symbol, item.group];
+    if (demos[id]) fields.push(item.hint, ...item.titles, ...Object.keys(item.samples));
+    if (!fields.join(' ').toLowerCase().includes(filter)) continue;
     const name = item.group || '应用场景';
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(id);
@@ -427,8 +452,13 @@ function matches() {
     container.append(make('h3', name));
     const section = make('section', '');
     for (const id of ids) {
-      const item = scenes[id] || controls[id];
-      const b = choice(item.name, () => select(id), id === current);
+      const item = items[id];
+      const focus =
+        filter && demos[id]
+          ? Object.keys(item.samples).find((key) => key.toLowerCase() === filter)
+          : undefined;
+      const b = choice(item.name, () => select(id, focus), id === current);
+      b.dataset.item = id;
       b.setAttribute('aria-current', String(current === id));
       b.title = item.symbol || item.hint;
       section.append(b);
@@ -437,6 +467,13 @@ function matches() {
   }
   if (!groups.size) container.append(make('p', '没有匹配的示例，请换个关键词。'));
   container.scrollTop = 0;
+}
+let catalogKind = 'all';
+function filterCatalog(kind) {
+  catalogKind = kind;
+  for (const button of all('[data-kind]'))
+    button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
+  matches();
 }
 // A modeless dialog stays in the device's coordinate space, including its perspective.
 function browse(event) {
@@ -447,12 +484,9 @@ function browse(event) {
   const minimized = studio.dataset.window === 'minimized';
   const host = fromLower ? '.lowerScreen' : minimized ? '.display' : '.appWindow';
   studio.querySelector(host).append($('picker'));
-  $('catalog').toggleAttribute(
-    'data-components-first',
-    trigger === $('panelBrowse') || trigger?.dataset.app === 'store',
-  );
   $('query').value = '';
-  matches();
+  const components = trigger === $('panelBrowse') || trigger?.dataset.app === 'store';
+  filterCatalog(components ? 'controls' : 'all');
   iframe.inert = !fromLower;
   $('scenePanel').inert = Boolean(fromLower);
   $('picker').hidden = false;
@@ -472,7 +506,10 @@ function escapePreview() {
 async function start() {
   const response = await fetch('catalog.json');
   if (!response.ok) throw Error('目录加载失败');
-  ({ controls, scenes } = await response.json());
+  ({ controls, scenes, demos } = await response.json());
+  $('samplePicker').onchange = (event) => showDocs(event.target.value);
+  for (const button of all('[data-kind]')) button.onclick = () => filterCatalog(button.dataset.kind);
+  $('browseFull').onclick = browse;
   initDesktop();
   $('query').oninput = matches;
   $('browse').onclick = browse;
@@ -529,12 +566,18 @@ async function start() {
   if (['api', 'about'].includes(param.get('tab'))) tab = param.get('tab');
   const item = param.get('item');
   select(
-    Object.hasOwn(scenes, item) || Object.hasOwn(controls, item) ? item : 'discover',
+    Object.hasOwn(scenes, item) || Object.hasOwn(controls, item) || Object.hasOwn(demos, item)
+      ? item
+      : 'discover',
     param.get('focus'),
   );
   resize(device);
   loadFrame();
-  if (param.get('browse')) browse();
+  if (param.get('browse')) {
+    browse();
+    if (['scenes', 'controls', 'demos'].includes(param.get('browse')))
+      filterCatalog(param.get('browse'));
+  }
 }
 start().catch((error) => {
   $('title').textContent = '暂时无法打开目录';

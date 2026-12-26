@@ -43,6 +43,9 @@
             <button data-mode="car"><i data-icon="car"></i>车机</button>
           </div>
           <div class="actions">
+            <button id="browseFull" aria-label="选择演示" title="选择演示">
+              <i data-icon="grid"></i>
+            </button>
             <button id="reset" aria-label="重置演示" title="重置演示"><i data-icon="reset"></i></button>
             <button id="expand" aria-label="沉浸预览" title="沉浸预览">
               <i data-icon="resize"></i>
@@ -92,11 +95,17 @@
                       </div>
                       <input
                         id="query"
-                        placeholder="搜索场景、组件或 API"
-                        aria-label="搜索场景、组件或 API"
+                        placeholder="搜索场景、画廊或 API"
+                        aria-label="搜索场景、画廊或 API"
                         type="search"
                         autocomplete="off"
                       />
+                      <div id="kinds" role="group" aria-label="演示类型">
+                        <button data-kind="all">全部</button>
+                        <button data-kind="scenes">场景</button>
+                        <button data-kind="demos">示例画廊</button>
+                        <button data-kind="controls">组件</button>
+                      </div>
                       <div id="choices"></div>
                     </dialog>
                   </div>
@@ -188,7 +197,10 @@
           <div id="related" aria-label="选择场景中的组件"></div>
         </div>
         <div class="technical">
-          <div class="ref"><strong id="symbol"></strong><a id="openCase" href="#">单独体验 ↗</a></div>
+          <div class="ref">
+            <select id="samplePicker" hidden aria-label="查看本页组件代码"></select
+            ><strong id="symbol"></strong><a id="openCase" href="#">单独体验 ↗</a>
+          </div>
           <p id="action"></p>
           <div class="tabs" role="group" aria-label="文档视图">
             <button data-tab="code">示例代码</button><button data-tab="api">参数说明</button

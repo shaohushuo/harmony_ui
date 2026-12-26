@@ -147,10 +147,49 @@ async function check(page, base) {
   await page.click('#choices button');
   assert((await page.textContent('#sample')).includes('OhosButton('));
   const items = await page.evaluate(async () => {
-    const { controls, scenes } = await (await fetch('catalog.json')).json();
-    return [...Object.values(scenes).map((s) => s.name), ...Object.keys(controls)];
+    const { controls, scenes, demos } = await (await fetch('catalog.json')).json();
+    return Object.entries({ ...scenes, ...demos, ...controls }).map(([slug, entry]) => [
+      slug,
+      controls[slug] ? slug : entry.name,
+    ]);
   });
-  assert.equal(items.length, 50);
+  assert.equal(items.filter(([slug]) => !slug.startsWith('gallery-')).length, 50);
+  const gallery = items.filter(([slug]) => slug.startsWith('gallery-'));
+  for (const key of [
+    'explore',
+    'game',
+    'safe-area',
+    'icons',
+    'layout',
+    'app-bar-title',
+    'kit',
+    'navigation',
+    'action',
+    'input',
+    'display',
+    'selection',
+    'container',
+    'classic-widgets',
+    'classic-feedback',
+    'classic-about',
+    'classic-form',
+  ])
+    assert(
+      gallery.some(([slug]) => slug === 'gallery-' + key),
+      key,
+    );
+  await page.click('#browse');
+  await page.click('[data-kind=demos]');
+  assert.equal(await page.locator('#choices button').count(), gallery.length);
+  await page.fill('#query', '点光源');
+  await page.click('#choices [data-item=gallery-kit]');
+  await page.waitForSelector('#preview[data-rendered="UI Design Kit"]');
+  await page.selectOption('#samplePicker', 'OhosSideBar');
+  assert.match(await page.innerText('#sample'), /OhosSideBar/);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#preview[data-rendered="UI Design Kit"]', { timeout: 60000 });
+  assert.equal(await page.inputValue('#samplePicker'), 'OhosSideBar');
+  assert.equal(await page.innerText('#filename'), 'kit_page.dart');
   // Keep the gallery running. A display change must not reload the Flutter document.
   const frame = page.frames().find((f) => f.parentFrame());
   const initial = await frame.evaluate(() => performance.timeOrigin);
@@ -247,19 +286,19 @@ async function check(page, base) {
     await checkCatalog(page);
     await page.click('#close');
     assert.equal(await frame.evaluate(() => performance.timeOrigin), initial);
-    for (let i = 0; i < items.length; i++) {
+    for (const [slug, rendered] of items) {
       // Exercise the actual catalog buttons without scrolling a modal for each case.
-      await page.evaluate((index) => {
+      await page.evaluate((slug) => {
         document.getElementById('browse').click();
-        document.querySelectorAll('#choices button')[index].click();
-      }, i);
+        document.querySelector('#choices button[data-item="' + slug + '"]').click();
+      }, slug);
       await page.waitForFunction(
         (id) => document.getElementById('preview').dataset.rendered === id,
-        items[i],
+        rendered,
         { timeout: 7000 },
       );
-      assert((await page.textContent('#sample')).trim().length > 5, items[i]);
-      assert(await page.locator('#api article').count(), items[i]);
+      assert((await page.textContent('#sample')).trim().length > 5, rendered);
+      assert(await page.locator('#api article').count(), rendered);
     }
     console.log(mode, items.length, 'rendered');
   }

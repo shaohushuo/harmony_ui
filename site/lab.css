@@ -75,7 +75,7 @@ main {
   display: flex;
   isolation: isolate;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
   min-height: 0;
   padding: 22px;
   --shade: #122f52;
@@ -439,6 +439,21 @@ aside p {
   font-size: 14px;
   line-height: 1.7;
 }
+body:not(.full) #browseFull {
+  display: none;
+}
+#samplePicker {
+  flex: 1;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, monospace;
+  min-width: 0;
+  height: 40px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
 #related {
   margin-top: 16px;
   display: flex;
@@ -629,6 +644,31 @@ dialog[open] {
   margin: 0.75em 0 0.3em;
   background: var(--hover);
 }
+#kinds {
+  display: flex;
+  border-radius: 2em;
+  padding: 0.16em;
+  background: var(--hover);
+  margin-top: 0.45em;
+  font-size: 0.88em;
+}
+#kinds button {
+  flex: 1;
+  min-width: max-content;
+  padding: 0.32em;
+  border-radius: inherit;
+  white-space: nowrap;
+}
+#kinds [aria-pressed='true'] {
+  background: var(--accent);
+  color: white;
+}
+.ink #kinds {
+  border: 1px solid var(--print);
+}
+.ink #kinds [aria-pressed='true'] {
+  color: var(--paper);
+}
 #choices {
   flex: 1;
   overflow: auto;
@@ -662,7 +702,7 @@ dialog[open] {
   dialog[open] {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     column-gap: 0.8em;
     padding: 0.9em;
   }
@@ -680,6 +720,7 @@ dialog[open] {
     margin: 0;
     min-width: 0;
   }
+  #kinds,
   #choices {
     grid-column: 1 / -1;
   }

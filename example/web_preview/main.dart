@@ -6,6 +6,9 @@ import 'package:harmony_ui/harmony_ui.dart';
 import 'package:ohos_ui_example/main.dart' as gallery;
 import 'package:ohos_ui_example/official/case_frame.dart';
 import 'package:ohos_ui_example/official/catalog.dart';
+import 'package:ohos_ui_example/official/immersive_sample.dart';
+import 'package:ohos_ui_example/pages/demo_scaffold.dart';
+import 'package:ohos_ui_example/pages/safe_area_page.dart';
 import 'package:ohos_ui_example/scenes/scene_gallery.dart';
 import 'package:ohos_ui_example/theme_switch.dart';
 
@@ -31,6 +34,14 @@ void main() {
   _connect(_configure.toJS);
 }
 
+// Keep the original gallery builders. Nested examples also have direct links.
+final _pages = <String, WidgetBuilder>{
+  for (final page in gallery.HomePage.categories) page.title: page.builder,
+  '安全区对照': (_) => const SafeAreaPage(),
+  '探索 · 滚动收起搜索框': (_) => const ImmersiveSample(),
+  '游戏 · 分类移入标题栏': (_) => const ImmersiveSample(game: true),
+};
+
 void _configure(
   JSString item,
   JSString device,
@@ -51,13 +62,17 @@ void _configure(
   final id = item.toDart;
   final scene = SceneGallery.scenes.where((s) => s.title == id).firstOrNull;
   final sample = officialCases.where((c) => c.slug == id).firstOrNull;
-  if (sample == null && scene == null) return;
+  final page = _pages[id];
+  if (sample == null && scene == null && page == null) return;
   runApp(
     _Preview(
       key: ValueKey((id, revision.toDartInt)),
       pc: device.toDart == 'pc',
       scene: scene,
-      child: scene?.body ?? OfficialDetail(sample!),
+      standalone: sample != null,
+      child: page != null
+          ? Builder(builder: page)
+          : scene?.body ?? OfficialDetail(sample!),
     ),
   );
   WidgetsBinding.instance.addPostFrameCallback((_) => notify('rendered', id));
@@ -68,9 +83,11 @@ class _Preview extends StatelessWidget {
     super.key,
     required this.pc,
     required this.scene,
+    required this.standalone,
     required this.child,
   });
   final bool pc;
+  final bool standalone;
   final GalleryScene? scene;
   final Widget child;
 
@@ -87,13 +104,13 @@ class _Preview extends StatelessWidget {
       ),
       builder: (context, navigator) => Listener(
         behavior: HitTestBehavior.translucent,
-        onPointerDown: scene == null
+        onPointerDown: standalone
             ? null
             : (event) {
                 final slug = _componentAt(
                   context,
                   event.position,
-                  scene!.controls,
+                  scene?.controls,
                 );
                 if (slug != null) notify('focus', slug);
               },
@@ -105,7 +122,7 @@ class _Preview extends StatelessWidget {
 
 // Inspect the bounds of public widgets without claiming their gestures.
 // Use type checks instead of runtimeType strings, which are minified on web.
-String? _componentAt(BuildContext root, Offset point, List<String> controls) {
+String? _componentAt(BuildContext root, Offset point, List<String>? controls) {
   String? found;
   void visit(Element element) {
     if (element.widget case Offstage(offstage: true)) return;
@@ -116,6 +133,9 @@ String? _componentAt(BuildContext root, Offset point, List<String> controls) {
           !box.size.contains(box.globalToLocal(point))) {
         return;
       }
+    }
+    if (element.widget case DemoSection(:final title) when controls == null) {
+      found = RegExp(r'(?:show)?Ohos\w+').firstMatch(title)?.group(0);
     }
     final id = switch (element.widget) {
       OhosNavigationBar() => 'bottomtab',
@@ -151,7 +171,7 @@ String? _componentAt(BuildContext root, Offset point, List<String> controls) {
       OhosProgressIndicator() => 'progress',
       _ => null,
     };
-    if (id != null && controls.contains(id)) found = id;
+    if (id != null && (controls == null || controls.contains(id))) found = id;
     element.visitChildren(visit);
   }
 

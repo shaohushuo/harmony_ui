@@ -11,7 +11,7 @@
 | `/demo/` | 完整 Flutter 组件画廊 | [应用](../example/lib/main.dart) |
 | `/demo/?embed=1` | 供同源体验馆嵌入的 Flutter 视图 | [Web 入口](../example/web_preview/main.dart) |
 
-在体验馆选择场景或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙电脑 查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
+在体验馆选择场景、画廊页面或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙电脑查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
 
 手机、鸿蒙电脑、智慧屏和车机分别使用 390 × 844、1320 × 800、1536 × 864、1280 × 640 逻辑视口。折叠手机另提供七种开合状态，平板支持横竖屏，折叠电脑提供四种形态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
 
@@ -23,11 +23,13 @@
 
 ## 在设备内选择演示
 
-点「场景与组件」或在示例首页点返回，即可在设备屏幕内打开「选择演示」。手机上从底部展开，电脑上随应用窗口缩放。搜索场景名、组件名或 API 后选中一项，右侧文档和代码会同步切换。点关闭按钮或菜单外的暗色区域可回到当前示例。沉浸预览中按一次 Esc 关闭菜单，再按一次退出沉浸预览。
+点「场景与组件」或在示例首页点返回，即可在设备屏幕内打开「选择演示」。手机上从底部展开，电脑上随应用窗口缩放。搜索场景、画廊章节、组件名或 API 后选中一项，右侧文档和代码会同步切换。点关闭按钮或菜单外的暗色区域可回到当前示例。沉浸预览中按一次 Esc 关闭菜单，再按一次退出沉浸预览。
 
-| [手机底部菜单](https://harmonyui.shaohushuo.com/lab.html?device=phone&browse=scenes) | [折叠电脑下屏菜单](https://harmonyui.shaohushuo.com/lab.html?device=foldpc) |
+| [手机上的示例画廊](https://harmonyui.shaohushuo.com/lab.html?device=phone&browse=demos) | [折叠电脑下屏菜单](https://harmonyui.shaohushuo.com/lab.html?device=foldpc) |
 | --- | --- |
 | ![选择演示在手机屏幕底部展开，右侧示例代码保持可见](screenshots/catalog-phone.jpg) | ![下屏显示可搜索的组件列表，上屏继续展示岛屿散步](screenshots/catalog-foldpc.jpg) |
+
+在「选择演示」中切到[示例画廊](https://harmonyui.shaohushuo.com/lab.html?browse=demos)，可以直接打开原有分类、专题、沉浸光感和经典示例。[页面索引](../example/README.md#示例画廊)列出各页直达链接。选中页面后，通过代码上方的下拉菜单查看不同组件的调用和参数，例如 [UI Design Kit 中的侧边栏](https://harmonyui.shaohushuo.com/lab.html?item=gallery-kit&focus=OhosSideBar)。沉浸预览时，工具栏的网格按钮也能打开目录。
 
 ## 网站主题
 
@@ -97,6 +99,8 @@ python3 -m http.server 8080 --directory example/build/pages
 
 [组装脚本](../tool/build_pages.py) 从 [组件目录](../doc/ai/catalog.json)、[评审映射](visual/review.json)、[交互案例](../example/lib/official/catalog.dart) 和[场景](../example/lib/scenes/scene_gallery.dart)生成参数表、代码节选与源码行号。场景间接使用的组件回退到独立案例代码。新增控件时同步修改脚本中的分类和源码映射，脚本会检查场景与全部案例的对应关系。修改组件契约后先运行 `python3 tool/gen_ai_catalog.py`。
 
+画廊入口读取 [HomePage.categories](../example/lib/main.dart) 中的页面构造器。新增分类时，使用直接返回页面的 builder，并在 `pages/` 下提供对应的页面类。探索、游戏和安全区对照属于嵌套页面，另在 [Web 入口](../example/web_preview/main.dart) 与组装脚本中登记。场景和官方控件已有独立目录。
+
 ## 浏览器回归检查
 
 保持本地站点运行，在能加载 `playwright-core` 的环境里运行[检查脚本](../tool/check_pages.cjs)。将 `CHROMIUM` 设为本地 Chromium、Chrome 或 Edge 可执行文件的路径。
@@ -105,7 +109,7 @@ python3 -m http.server 8080 --directory example/build/pages
 node tool/check_pages.cjs http://localhost:8080/
 ```
 
-脚本检查首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、中轴避让、下屏场景切换、菜单边界与滚动、组件搜索、文档和参数联动，并对 17 种视口逐一加载 8 个场景与 42 个组件。渲染完成检查不覆盖每一种手势或像素级视觉对比。
+脚本检查首页布局、光感卡片、电脑类型切换、Dock 对齐与图标引用、折叠状态直达、中轴避让、下屏场景切换、菜单边界与滚动、组件搜索、文档和参数联动，并对 17 种视口逐一加载 8 个场景、42 个组件和画廊目录中的全部页面。渲染完成检查不覆盖每一种手势或像素级视觉对比。
 
 ## 部署与验收
 

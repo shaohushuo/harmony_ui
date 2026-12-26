@@ -57,12 +57,12 @@ class NavigationPage extends StatelessWidget {
         const DemoSection(
           title: '子页签 OhosTabBar（下划线样式）',
           description: '指示条 24x3vp，激活项品牌色，底部背景色填充与页面一致。',
-          child: _TabBarDemo(type: OhosTabBarType.underline),
+          child: GalleryTabBarDemo(type: OhosTabBarType.underline),
         ),
         const DemoSection(
           title: '子页签 OhosTabBar（胶囊样式）',
           description: '激活项品牌色填充，未激活项灰色背景 comp_background_gray，间距 8vp。',
-          child: _TabBarDemo(type: OhosTabBarType.capsule),
+          child: GalleryTabBarDemo(type: OhosTabBarType.capsule),
         ),
         const DemoSection(
           title: '胶囊子页签 OhosChipGroup（多选）',
@@ -731,8 +731,8 @@ class _MiniBarDemoState extends State<_MiniBarDemo> {
   }
 }
 
-class _TabBarDemo extends StatelessWidget {
-  const _TabBarDemo({required this.type});
+class GalleryTabBarDemo extends StatelessWidget {
+  const GalleryTabBarDemo({super.key, required this.type});
 
   final OhosTabBarType type;
 

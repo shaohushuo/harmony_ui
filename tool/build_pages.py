@@ -59,6 +59,82 @@ def extract_call(path, symbol, start=0):
     raise ValueError(f"Unclosed call to {symbol}")
 
 
+def gallery_pages(symbols):
+    """Read the original category builders, including pages outside the 42 official cases."""
+    main = (LIB / 'main.dart').read_text()
+    sources = {}
+    for filename in re.findall(r"import '(pages/\w+\.dart)';", main):
+        path = LIB / filename
+        text = path.read_text()
+        for match in re.finditer(r'^class (\w+Page) extends ', text, re.M):
+            sources[match[1]] = (path, match.start())
+
+    pages = {}
+    # These child routes are reachable inside the gallery but not listed on its home.
+    nested = [
+        ('explore', '探索 · 滚动收起搜索框', '向上滚动，让搜索框收起。向下滚动可重新展开。'),
+        ('game', '游戏 · 分类移入标题栏', '向上滚动让分类栏吸顶，再横向切换游戏分类。'),
+        ('safe-area', '安全区对照', '切换模拟安全区，比较两栏内容的上下边缘。'),
+    ]
+    for slug, name, hint in nested:
+        if slug == 'safe-area':
+            path = LIB / 'pages/safe_area_page.dart'
+            group = '专题演示'
+        else:
+            path = LIB / 'official/immersive_sample.dart'
+            group = '沉浸光感'
+        pages[slug] = (name, hint, group, path, 0)
+
+    entries = re.findall(r"GalleryCategory\(\s*title: '([^']+)',\s*subtitle: '([^']+)',"
+                         r"\s*icon: [^,]+,\s*builder: \([^)]+\) => (?:const )?(\w+)\(\),", main)
+    if len(entries) != main.count('GalleryCategory(') - 1:
+        raise ValueError('Cannot read every HomePage category builder')
+    for name, hint, widget in entries:
+        if widget in ('SceneGallery', 'OfficialGallery'):
+            continue  # Their individual scenes, cases and immersive examples have direct entries.
+        path, start = sources[widget]
+        slug = re.sub(r'(?<!^)([A-Z])', r'-\1', widget[:-4]).lower()
+        group = '经典示例' if slug.startswith('classic-') else '分类演示' if name.endswith('类') else '专题演示'
+        pages[slug] = (name, hint, group, path, start)
+    primary = {
+        'explore': 'OhosSearchBar', 'game': 'OhosChipGroup', 'navigation': 'OhosAppBar',
+        'app-bar-title': 'OhosAppBar', 'input': 'OhosTextField', 'icons': 'OhosSegmentedButton',
+        'kit': 'OhosLightSource', 'classic-feedback': 'OhosProgressIndicator',
+    }
+    demos = {}
+    for slug, (name, hint, group, path, start) in pages.items():
+        text = path.read_text()
+        end = min((offset for file, offset in sources.values() if file == path and offset > start),
+                  default=len(text))
+        body = text[start:end]
+        titles = re.findall(r"DemoSection\(\s*title: '([^']+)'", body)
+        samples = {}
+        for call in re.finditer(r'\b((?:show)?Ohos\w+)(?:<[^>()]+>)?(\.\w+)?\(', body):
+            symbol = call[1]
+            if symbol in samples or symbol not in symbols:
+                continue
+            rec = symbols[symbol]
+            constructor = symbol + (call[2] or '')
+            signature = rec if 'params' in rec else next(
+                (c for c in rec.get('constructors', []) if c['name'] == constructor), None)
+            if not signature or not signature['params']:
+                continue
+            params = [p for p in signature['params'] if p['name'] != 'key']
+            if not params:
+                continue
+            samples[symbol] = dict(symbol=symbol, params=params,
+                                   definition=f"{rec['file']}#L{signature['line']}",
+                                   **extract_call(path, symbol, start + call.start()))
+        if not samples:
+            raise ValueError(f'No public example calls found for {name}')
+        focus = primary.get(slug, next(iter(samples)))
+        if focus not in samples:
+            raise ValueError(f'Missing {focus} in {name}')
+        demos['gallery-' + slug] = dict(name=name, hint=hint, group=group, samples=samples,
+                                        titles=titles, focus=focus, source=str(path.relative_to(ROOT)))
+    return demos
+
+
 def catalog():
     api = json.loads((ROOT / 'doc/ai/catalog.json').read_text())
     symbols = {x['name']: x for x in api['symbols']}
@@ -107,7 +183,7 @@ def catalog():
                             source=str(path.relative_to(ROOT)), samples=samples)
     if sorted(k for s in scenes.values() for k in s['controls']) != sorted(controls):
         raise ValueError('Every control must have a scene')
-    return dict(version=api['version'], controls=controls, scenes=scenes)
+    return dict(version=api['version'], controls=controls, scenes=scenes, demos=gallery_pages(symbols))
 
 
 def palette():
@@ -161,7 +237,7 @@ def build():
         html = html.replace('<!-- desktop-symbols -->', sprite)
         # Avoid pairing cached layout rules with updated markup on Pages.
         page.write_text(re.sub(r'"([a-z]+\.(?:css|js))"', asset_url, html))
-    print(f"Built {OUT} with {len(data['controls'])} controls and {len(data['scenes'])} scenes")
+    print(f"Built {OUT} with {len(data['controls'])} controls, {len(data['scenes'])} scenes and {len(data['demos'])} gallery pages")
 
 
 if __name__ == '__main__':
