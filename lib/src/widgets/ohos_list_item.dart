@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -116,12 +117,29 @@ class _OhosListItemState extends State<OhosListItem>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = ohosMotion(context, OhosGeometry.durationShort);
+    _controller.duration = motion;
+    _controller.reverseDuration = motion;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
+  bool _dragging = false;
+
+  void _cancelDrag() {
+    if (!_dragging) return;
+    _dragging = false;
+    _controller.animateTo(_dragStart.roundToDouble());
+  }
+
   void _onDragStart(DragStartDetails details) {
+    _dragging = true;
     _dragStart = _controller.value;
     _dragTotal = 0;
     _controller.stop();
@@ -137,6 +155,8 @@ class _OhosListItemState extends State<OhosListItem>
   }
 
   void _onHorizontalDragEnd(DragEndDetails details) {
+    if (!_dragging) return;
+    _dragging = false;
     final double velocity = details.primaryVelocity ?? 0;
     final double revealed = _revealed;
     if (widget.fullDelete &&
@@ -149,7 +169,9 @@ class _OhosListItemState extends State<OhosListItem>
       });
       return;
     }
-    final bool open = velocity > 300 || revealed > _actionsWidth / 2;
+    final bool open = velocity.abs() > 300
+        ? velocity < 0
+        : revealed > _actionsWidth / 2;
     _controller.animateTo(open ? 1 : 0);
   }
 
@@ -190,29 +212,35 @@ class _OhosListItemState extends State<OhosListItem>
                 child: child,
               );
             },
-            child: GestureDetector(
-              onHorizontalDragStart: hasActions ? _onDragStart : null,
-              onHorizontalDragUpdate: hasActions
-                  ? _onHorizontalDragUpdate
-                  : null,
-              onHorizontalDragEnd: hasActions ? _onHorizontalDragEnd : null,
-              behavior: HitTestBehavior.opaque,
-              child: DecoratedBox(
-                // 选中背板：强调色 10%（item_selected_alpha）。
-                // 墨屏 tint 对 alpha ≤ 20% 直接返回透明，浅底托不住形体 ——
-                // 此时改画 1px 实色描边，选中态不会整块消失。
-                decoration: BoxDecoration(
-                  color: widget.isSelected && selectedFill.a > 0
-                      ? selectedFill
-                      : null,
-                  border: widget.isSelected && selectedFill.a == 0
-                      ? Border.fromBorderSide(
-                          ohosBorderSide(context, policy.line(highlight, 1)),
-                        )
-                      : null,
-                  borderRadius: widget.borderRadius,
+            child: Listener(
+              onPointerCancel: (_) => _cancelDrag(),
+              child: GestureDetector(
+                onHorizontalDragCancel: hasActions ? _cancelDrag : null,
+                onHorizontalDragStart: hasActions ? _onDragStart : null,
+                onHorizontalDragUpdate: hasActions
+                    ? _onHorizontalDragUpdate
+                    : null,
+                onHorizontalDragEnd: hasActions ? _onHorizontalDragEnd : null,
+                behavior: HitTestBehavior.opaque,
+                child: DecoratedBox(
+                  // 选中层须盖住不透明行底，尤其是墨屏的实线边界。
+                  position: DecorationPosition.foreground,
+                  // 选中背板：强调色 10%（item_selected_alpha）。
+                  // 墨屏 tint 对 alpha ≤ 20% 直接返回透明，浅底托不住形体 ——
+                  // 此时改画 1px 实色描边，选中态不会整块消失。
+                  decoration: BoxDecoration(
+                    color: widget.isSelected && selectedFill.a > 0
+                        ? selectedFill
+                        : null,
+                    border: widget.isSelected && selectedFill.a == 0
+                        ? Border.fromBorderSide(
+                            ohosBorderSide(context, policy.line(highlight, 1)),
+                          )
+                        : null,
+                    borderRadius: widget.borderRadius,
+                  ),
+                  child: widget.child,
                 ),
-                child: widget.child,
               ),
             ),
           ),
@@ -228,7 +256,7 @@ class _OhosListItemState extends State<OhosListItem>
   ) {
     final Color color = action.foregroundColor ?? defaultFg;
     return ColoredBox(
-      color: action.backgroundColor,
+      color: theme.policy.quantize(action.backgroundColor),
       child: OhosPressFeedback(
         onTap: () {
           _controller.reverse();

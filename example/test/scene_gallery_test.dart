@@ -47,6 +47,11 @@ void main() {
         (const Size(320, 680), OhosThemeData.light(), 1.3),
         (const Size(800, 360), OhosThemeData.dark(), 1.15),
         (const Size(840, 960), OhosThemeData.ink(), 1.3),
+        (
+          const Size(360, 780),
+          OhosThemeData.ink(brightness: Brightness.dark),
+          1.15,
+        ),
       ]) {
         tester.view.physicalSize = size;
         await tester.pumpWidget(_host(scene.body, theme, scale: scale));

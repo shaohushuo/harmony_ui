@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_button.dart';
@@ -237,8 +238,9 @@ class OhosSelect<T> extends StatelessWidget {
           return last;
         },
         popUpAnimationStyle: AnimationStyle(
-          duration: policy.scaleMotion(const Duration(milliseconds: 200)),
-          reverseDuration: policy.scaleMotion(
+          duration: ohosMotion(context, const Duration(milliseconds: 200)),
+          reverseDuration: ohosMotion(
+            context,
             const Duration(milliseconds: 150),
           ),
         ),

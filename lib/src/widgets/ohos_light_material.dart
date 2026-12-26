@@ -144,7 +144,7 @@ class OhosLightPalette {
   });
 
   /// The translucent base color of the material sheet; defaults to the theme
-  /// surface tint (white in light mode, black in dark mode).
+  /// card surface so a dark floating panel remains visible over black.
   final Color? surfaceTint;
 
   /// Light stroke painted on the upper and outer edges.
@@ -329,8 +329,7 @@ class OhosLightMaterial extends StatelessWidget {
     final OhosThemeData theme = OhosTheme.of(context);
     final _OhosLightLevelSpec spec = _kLevelSpecs[level]!;
     final OhosLightEffectTuning tuning = effectTuning;
-    final Color tint =
-        palette.surfaceTint ?? (theme.isDark ? Colors.black : Colors.white);
+    final Color tint = palette.surfaceTint ?? theme.cardColor;
     final double fillOpacity =
         (tintOpacity ?? spec.fillOpacity * tuning.surfaceScale).clamp(0.0, 1.0);
     final double glowOpacity =

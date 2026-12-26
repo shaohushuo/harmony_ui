@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_arc.dart';
 
@@ -273,13 +274,13 @@ class OhosDataPanel extends StatelessWidget {
             theme.policy.quantize(c.endColor!),
           ),
     ];
-    final Color track =
-        trackBackgroundColor ?? theme.policy.quantize(defaultTrackColor);
+    final Color track = theme.policy.quantize(
+      trackBackgroundColor ?? defaultTrackColor,
+    );
     final bool animate =
         !closeEffect &&
         theme.policy.allowsShadow &&
-        theme.policy.scaleMotion(const Duration(milliseconds: 400)) >
-            Duration.zero;
+        ohosMotion(context, const Duration(milliseconds: 400)) > Duration.zero;
 
     final Widget chart = CustomPaint(
       painter: _OhosDataPanelPainter(
@@ -311,7 +312,7 @@ class OhosDataPanel extends StatelessWidget {
     // remove the motion, and that the end state is identical either way.
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: theme.policy.scaleMotion(const Duration(milliseconds: 400)),
+      duration: ohosMotion(context, const Duration(milliseconds: 400)),
       curve: Curves.easeOutCubic,
       builder: (BuildContext context, double t, Widget? child) {
         return Transform.rotate(angle: (1 - t) * -math.pi / 2, child: child);

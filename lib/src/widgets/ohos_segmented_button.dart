@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_button.dart';
@@ -68,18 +69,16 @@ class OhosSegment<T> {
 /// | 圆角 | 单选每段与容器都是胶囊；多选只有首末段外侧圆 | `calculateBorderRadius()` |
 /// | 描边 | **0** | `segment_button_border_width` |
 ///
-/// 三处**有意偏离**：
+/// 单选用同一块选中底板跟随手指和受控值移动。参考 segmentbutton.ets
+/// 的 getSelectedChangeCurve，采用接近临界阻尼的过渡。多选各段独立变色。
 ///
-/// 1. **选中态是逐段淡入淡出，不是浮层滑动。** 官方单选模式用一个独立的
-///    `SelectItem` 浮层跟着 `selectedIndexes[0]` 平移（spring 动画）。改成逐段
-///    上色后，「A 变亮 / B 变暗」的信息量一样，但少了「从哪滑到哪」的方向感。
-///    在多选（官方同样是逐段上色）与单选之间统一实现，是为了让两套语义的
-///    视觉规则一致 —— 否则同一控件在 `multiply` 一开一关时换了一套动画。
-/// 2. **tab 型不渲染图标。** 官方类型上就没有这个字段，给了也画不出来；这里
+/// 两处实现说明
+///
+/// 1. **tab 型不渲染图标。** 官方类型上就没有这个字段，给了也画不出来；这里
 ///    忽略而非 assert，理由与 `OhosChip` 的前缀图标回落相同 —— 一个字段在
 ///    两种形态下都能传，只在其中一种生效，比拒绝调用更符合「形态是参数组合
 ///    的结果」这个事实。
-/// 3. **[height] 默认 `null`（自适应，最小 28）**，旧版写死 40。40 是自拟值，
+/// 2. **[height] 默认 `null`（自适应，最小 28）**，旧版写死 40。40 是自拟值，
 ///    官方只给 `minHeight`，内容撑多高就多高。要固定高度仍可显式传。
 class OhosSegmentedButton<T> extends StatelessWidget {
   // 不能是 const：`assert` 要读 `segments.length`，而隐式 const 上下文里
@@ -237,6 +236,9 @@ class OhosSegmentedButton<T> extends StatelessWidget {
           ? row(null)
           : _SlidingRow(
               count: segments.length,
+              selectedIndex: segments.indexWhere(
+                (item) => selection.contains(item.value),
+              ),
               color: _fillColor(theme: theme, isSelected: true),
               onCommit: (i) => _handleTap(segments[i].value),
               builder: row,
@@ -302,9 +304,9 @@ class OhosSegmentedButton<T> extends StatelessWidget {
         : segment.icon;
 
     return AnimatedContainer(
-      duration: sliding
+      duration: sliding || (!isMultiple && onSelected != null)
           ? Duration.zero
-          : policy.scaleMotion(OhosGeometry.durationShort),
+          : ohosMotion(context, OhosGeometry.durationShort),
       curve: OhosGeometry.easeOut,
       alignment: height == null ? null : Alignment.center,
       padding: EdgeInsets.symmetric(
@@ -436,11 +438,13 @@ class _SegmentTapTarget extends StatelessWidget {
 class _SlidingRow extends StatefulWidget {
   const _SlidingRow({
     required this.count,
+    required this.selectedIndex,
     required this.color,
     required this.onCommit,
     required this.builder,
   });
   final int count;
+  final int selectedIndex;
   final Color color;
   final ValueChanged<int> onCommit;
   final Widget Function(double?) builder;
@@ -457,10 +461,9 @@ class _SlidingRowState extends State<_SlidingRow> {
         ? 1 - x / width
         : x / width;
     final next = (unit * widget.count - .5).clamp(0.0, widget.count - 1.0);
-    final policy = OhosTheme.of(context).policy;
     setState(
       () => position =
-          policy.scaleMotion(OhosGeometry.durationShort) == Duration.zero
+          ohosMotion(context, OhosGeometry.durationShort) == Duration.zero
           ? next.roundToDouble()
           : next,
     );
@@ -478,7 +481,6 @@ class _SlidingRowState extends State<_SlidingRow> {
 
   @override
   Widget build(BuildContext context) {
-    final pos = position;
     final theme = OhosTheme.of(context);
     return Listener(
       onPointerCancel: (_) => cancel(),
@@ -492,37 +494,64 @@ class _SlidingRowState extends State<_SlidingRow> {
           cancel();
           if (index != null) widget.onCommit(index);
         },
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            if (pos != null)
-              Positioned.fill(
-                child: FractionallySizedBox(
-                  widthFactor: 1 / widget.count,
-                  alignment: AlignmentDirectional(
-                    pos * 2 / (widget.count - 1) - 1,
-                    0,
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: widget.color,
-                      borderRadius: BorderRadius.circular(
-                        OhosGeometry.radiusCapsule,
-                      ),
-                      border: theme.usesOutlines
-                          ? Border.fromBorderSide(
-                              ohosBorderSide(context, theme.dividerColor),
-                            )
-                          : null,
+        child: TweenAnimationBuilder<double>(
+          // segmentbutton.ets 的 springMotion(0.347, 0.99) 是响应参数。
+          // 此处用近临界阻尼的三次曲线近似。拖动期间不再叠加插值。
+          duration: position != null || widget.selectedIndex < 0
+              ? Duration.zero
+              : ohosMotion(context, const Duration(milliseconds: 347)),
+          curve: const Cubic(.16, .72, .30, 1),
+          tween: Tween(end: position ?? widget.selectedIndex.toDouble()),
+          builder: (context, offset, _) {
+            final pos =
+                position ??
+                (offset == widget.selectedIndex || offset < 0
+                    ? null
+                    : offset.clamp(0.0, widget.count - 1.0));
+            return Stack(
+              fit: StackFit.passthrough,
+              children: [
+                if (pos != null)
+                  Positioned.fill(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        final gaps = widget.count - 1;
+                        return FractionallySizedBox(
+                          widthFactor: width > gaps
+                              ? (width - gaps) / width / widget.count
+                              : 0,
+                          alignment: AlignmentDirectional(
+                            pos * 2 / (widget.count - 1) - 1,
+                            0,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: widget.color,
+                              borderRadius: BorderRadius.circular(
+                                OhosGeometry.radiusCapsule,
+                              ),
+                              border: theme.usesOutlines
+                                  ? Border.fromBorderSide(
+                                      ohosBorderSide(
+                                        context,
+                                        theme.dividerColor,
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
+                KeyedSubtree(
+                  key: const ValueKey('segments'),
+                  child: widget.builder(pos),
                 ),
-              ),
-            KeyedSubtree(
-              key: const ValueKey('segments'),
-              child: widget.builder(pos),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

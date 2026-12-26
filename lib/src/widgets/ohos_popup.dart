@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'overlay_anchor.dart';
@@ -162,7 +163,8 @@ Future<void> showOhosPopup({
             return CustomSingleChildLayout(
               delegate: layout,
               child: TweenAnimationBuilder<double>(
-                duration: theme.policy.scaleMotion(
+                duration: ohosMotion(
+                  context,
                   const Duration(milliseconds: 150),
                 ),
                 tween: Tween(begin: 0, end: 1),

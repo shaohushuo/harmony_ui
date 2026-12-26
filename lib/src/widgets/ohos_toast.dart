@@ -3,9 +3,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../theme/ohos_theme.dart';
-import '../theme/ohos_stroke.dart';
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
+import '../theme/ohos_stroke.dart';
+import '../theme/ohos_theme.dart';
 import 'ohos_light_material.dart';
 
 final _dismissToast = Expando<VoidCallback>();
@@ -94,7 +95,7 @@ void showOhosToast(
   final OverlayState overlay = Overlay.of(context);
   final OhosThemeData theme = OhosTheme.of(context);
   _dismissToast[overlay]?.call();
-  final transition = theme.policy.scaleMotion(OhosGeometry.durationShort);
+  final transition = ohosMotion(context, OhosGeometry.durationShort);
   final fade = duration > transition * 2 ? transition : Duration.zero;
   bool leaving = false;
   final entry = OverlayEntry(

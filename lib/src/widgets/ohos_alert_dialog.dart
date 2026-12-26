@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -663,8 +664,13 @@ Future<T?> showOhosDialog<T>({
   final bool routeBarrierDismissible =
       onWillDismiss == null && barrierDismissible;
 
+  final duration = ohosMotion(context, const Duration(milliseconds: 150));
   return showDialog<T>(
     context: context,
+    animationStyle: AnimationStyle(
+      duration: duration,
+      reverseDuration: duration,
+    ),
     barrierDismissible: routeBarrierDismissible,
     // 官方 maskColor 默认 20% 黑，Material 的 barrierColor 是 54% —— 差一倍
     // 多。不显式传就会一直用 54%，背景被压得太黑。

@@ -394,10 +394,20 @@ class _OhosSelectionSurface extends StatelessWidget {
     // 官方默认 `iconPanelShadowStyle` = `ShadowStyle.OUTER_DEFAULT_SM`，底板
     // 走 `ohos_id_color_dialog_bg`（= 弹窗底色）；吹弹窗底色的同时叠一层
     // 模糊，才是「浮在正文之上」的观感。墨屏无模糊也无投影，改画 1px 实线。
-    return Container(
-      constraints: const BoxConstraints(minWidth: 0),
+    final radius = BorderRadius.circular(_radius);
+    if (theme.policy.allowsBlur && theme.policy.allowsGlow) {
+      // 材质已有内缘高光。叠加 Container.border 会产生两条并行轮廓，
+      // 也会把 4vp 内容边距撑大。
+      return OhosLightMaterial(
+        level: OhosLightMaterialLevel.thick,
+        borderRadius: radius,
+        child: row,
+      );
+    }
+    return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_radius),
+        color: theme.popupColor,
+        borderRadius: radius,
         border: Border.fromBorderSide(
           ohosBorderSide(
             context,
@@ -406,19 +416,7 @@ class _OhosSelectionSurface extends StatelessWidget {
           ),
         ),
       ),
-      child: theme.policy.allowsBlur
-          ? OhosLightMaterial(
-              level: OhosLightMaterialLevel.thick,
-              borderRadius: BorderRadius.circular(_radius),
-              child: row,
-            )
-          : DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.popupColor,
-                borderRadius: BorderRadius.circular(_radius),
-              ),
-              child: row,
-            ),
+      child: row,
     );
   }
 }

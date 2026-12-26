@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 
 /// 滚动条的官方几何，出自系统资源表 `float.json` 的 `ohos_scroll_bar_pattern`
@@ -126,9 +127,7 @@ class OhosScrollbar extends StatelessWidget {
         thumbColor: color,
         minThumbLength: minThumbLength,
         timeToFade: OhosScrollbarMetrics.timeToFade,
-        fadeDuration: theme.policy.scaleMotion(
-          const Duration(milliseconds: 300),
-        ),
+        fadeDuration: ohosMotion(context, const Duration(milliseconds: 300)),
         padding: EdgeInsets.only(right: edgeMargin),
         child: child ?? const SizedBox.shrink(),
       );
@@ -140,7 +139,7 @@ class OhosScrollbar extends StatelessWidget {
       thumbColor: color,
       minThumbLength: minThumbLength,
       timeToFade: OhosScrollbarMetrics.timeToFade,
-      fadeDuration: theme.policy.scaleMotion(const Duration(milliseconds: 300)),
+      fadeDuration: ohosMotion(context, const Duration(milliseconds: 300)),
       thumbVisibility: thumbVisibility,
       // 与窗口右沿的间距。`padding` 而不是 `crossAxisMargin`：后者把轨道一起
       // 撑宽（`thickness + 2 * crossAxisMargin`），会在拇指两侧多画两条灰底。
@@ -175,9 +174,7 @@ class _ActiveScrollbarState extends RawScrollbarState<_ActiveScrollbar> {
   int? _pointer;
   bool _hover = false;
   void _animate() {
-    _width.duration = OhosTheme.of(
-      context,
-    ).policy.scaleMotion(const Duration(milliseconds: 150));
+    _width.duration = ohosMotion(context, const Duration(milliseconds: 150));
     if (_hover || _pointer != null) {
       _width.forward();
     } else {

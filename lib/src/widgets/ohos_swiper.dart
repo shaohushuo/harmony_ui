@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
+import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
 
@@ -152,7 +154,18 @@ class OhosPageIndicator extends StatelessWidget {
       dots = DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: theme.policy.tint(theme.cardColor, .75),
+          color: theme.usesOutlines
+              ? theme.cardColor
+              : theme.policy.tint(theme.cardColor, .75),
+          border: theme.usesOutlines
+              ? Border.fromBorderSide(
+                  ohosBorderSide(
+                    context,
+                    theme.dividerColor,
+                    width: theme.outlineWidth,
+                  ),
+                )
+              : null,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -247,7 +260,6 @@ class _OhosPressableDotState extends State<_OhosPressableDot> {
 
   @override
   Widget build(BuildContext context) {
-    final policy = OhosTheme.of(context).policy;
     // 只观察指针，不和父级的翻页手势竞争。
     return Listener(
       onPointerDown: (_) => setState(() => _pressed = true),
@@ -255,10 +267,10 @@ class _OhosPressableDotState extends State<_OhosPressableDot> {
       onPointerCancel: (_) => setState(() => _pressed = false),
       child: AnimatedScale(
         scale: _pressed ? pressedScale : 1.0,
-        duration: policy.scaleMotion(OhosGeometry.durationPress),
+        duration: ohosMotion(context, OhosGeometry.durationPress),
         curve: OhosGeometry.easeOut,
         child: AnimatedContainer(
-          duration: policy.scaleMotion(OhosGeometry.durationShort),
+          duration: ohosMotion(context, OhosGeometry.durationShort),
           curve: OhosGeometry.spring,
           width: widget.width,
           height: widget.height,
@@ -390,9 +402,7 @@ class _OhosSwiperState extends State<OhosSwiper> {
 
   void _moveTo(int page) {
     if (!_controller.hasClients) return;
-    final duration = OhosTheme.of(
-      context,
-    ).policy.scaleMotion(OhosGeometry.durationMedium);
+    final duration = ohosMotion(context, OhosGeometry.durationMedium);
     if (duration == Duration.zero) {
       _controller.jumpToPage(page);
     } else {

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_interaction_region.dart';
@@ -145,7 +146,7 @@ class OhosRadio extends StatelessWidget {
           onTap: enabled && !value ? () => onChanged!(true) : null,
           behavior: HitTestBehavior.opaque,
           child: AnimatedContainer(
-            duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+            duration: ohosMotion(context, OhosGeometry.durationShort),
             curve: OhosGeometry.spring,
             width: size,
             height: size,

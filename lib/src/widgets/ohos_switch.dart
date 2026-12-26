@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_interaction_region.dart';
@@ -204,14 +205,15 @@ class _OhosSwitchState extends State<OhosSwitch> {
         policy.allowsGlow && !MediaQuery.disableAnimationsOf(context)
         ? 0.14 * 4 * progress * (1 - progress)
         : 0.0;
-    final duration = _drag != null || MediaQuery.disableAnimationsOf(context)
+    final duration = _drag != null
         ? Duration.zero
-        : policy.scaleMotion(OhosGeometry.durationShort);
+        : ohosMotion(context, OhosGeometry.durationShort);
     return Semantics(
       toggled: widget.value,
       enabled: enabled,
       child: OhosInteractionRegion(
         focusPadding: 3,
+        pressFeedback: true,
         enabled: enabled,
         onActivate: enabled ? () => widget.onChanged!(!widget.value) : null,
         borderRadius: BorderRadius.circular(trackRadius),

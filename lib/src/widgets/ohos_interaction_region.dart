@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_focus_ring.dart';
@@ -63,6 +64,7 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
   @override
   void didUpdateWidget(OhosInteractionRegion oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!widget.pressFeedback) _pressed = null;
     if (!widget.enabled) {
       _pressed = null;
       _hovered = false;
@@ -141,6 +143,13 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
                 onPointerDown: widget.enabled
                     ? (event) => setState(() => _pressed ??= event.pointer)
                     : null,
+                onPointerMove: (event) {
+                  if (!(Offset.zero & context.size!).contains(
+                    event.localPosition,
+                  )) {
+                    _release(event);
+                  }
+                },
                 onPointerCancel: _release,
                 onPointerUp: _release,
                 child: widget.child,
@@ -152,9 +161,7 @@ class _OhosInteractionRegionState extends State<OhosInteractionRegion> {
                 child: IgnorePointer(
                   child: AnimatedOpacity(
                     opacity: _hovered || _pressed != null ? 1 : 0,
-                    duration: theme.policy.scaleMotion(
-                      OhosGeometry.durationPress,
-                    ),
+                    duration: ohosMotion(context, OhosGeometry.durationPress),
                     curve: OhosGeometry.easeOut,
                     child: DecoratedBox(
                       decoration: BoxDecoration(

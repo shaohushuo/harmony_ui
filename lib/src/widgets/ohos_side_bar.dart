@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 
@@ -152,7 +153,8 @@ class OhosSideBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
     final Widget panel = _buildPanel(context, theme);
-    final Duration motion = theme.policy.scaleMotion(
+    final Duration motion = ohosMotion(
+      context,
       duration ?? OhosGeometry.durationMedium,
     );
 

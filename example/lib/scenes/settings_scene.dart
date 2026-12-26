@@ -44,6 +44,7 @@ class _SettingsSceneState extends State<SettingsScene> {
           width: double.infinity,
           child: OhosButton(
             minSize: const Size(0, 44),
+            pressShadow: OhosPressShadowType.blendWhite,
             onPressed: () => showOhosToast(
               context,
               '显示偏好已保存',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -56,7 +57,7 @@ class OhosToggleButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       child: AnimatedContainer(
-        duration: policy.scaleMotion(OhosGeometry.durationShort),
+        duration: ohosMotion(context, OhosGeometry.durationShort),
         // 底色与描边原来挂在 `Material(shape: ...)` 上，顺带拿到了水波纹。
         // 切换按钮是胶囊，水波纹的圆斑会跨出圆角 —— 换成自绘底 + 整块按压反馈。
         decoration: BoxDecoration(

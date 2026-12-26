@@ -238,35 +238,32 @@ class _OhosLightSourceState extends State<OhosLightSource> {
 
   _LightRegistry? _registry;
 
-  /// 上一次登记时的全局矩形。
-  ///
-  /// 用它来抑制「位置没变也通知」：`didChangeDependencies` 在父容器重建、
-  /// 主题变化时都会跑，无条件通知会让注册表每帧都排一次「下一帧再通知」，
-  /// `pumpAndSettle` 于是永远等不到静止（表现为超时），真机上则是一直多画
-  /// 一层 —— 而画面其实没有任何变化。
-  Rect? _lastRect;
+  Offset? _lastCenter;
 
-  /// 光源在**全局坐标**里的矩形；布局未完成时返回 null。
-  ///
-  /// 用全局坐标做中转，是因为受光面与光源只共享「屏幕」这个坐标系 —— 它们
-  /// 中间可能隔着若干层 `Padding` / `Stack` / `Column`，逐层反推变换很容易
-  /// 漏一层。
-  Rect? get globalRect {
-    final RenderObject? object = _anchor.currentContext?.findRenderObject();
-    if (object is! RenderBox || !object.hasSize) {
+  // 直接转换发光中心。变换后的左上角加上原始尺寸的一半在缩放、
+  // 旋转或镜像时都会算错。
+  Offset? get globalCenter {
+    final object = _anchor.currentContext?.findRenderObject();
+    if (object is! RenderBox || !object.attached || !object.hasSize) {
       return null;
     }
-    return object.localToGlobal(Offset.zero) & object.size;
+    final center = object.localToGlobal(object.size.center(Offset.zero));
+    return center.isFinite ? center : null;
   }
 
-  /// 位置若与上次不同，通知受光面重算。
   void _syncPosition() {
-    final Rect? rect = globalRect;
-    if (rect == _lastRect) {
-      return;
-    }
-    _lastRect = rect;
+    if (!mounted) return;
+    final center = globalCenter;
+    if (center == _lastCenter) return;
+    _lastCenter = center;
     _registry?.positionChanged();
+  }
+
+  @override
+  void didUpdateWidget(OhosLightSource oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.options != oldWidget.options) _registry?.positionChanged();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncPosition());
   }
 
   @override
@@ -277,9 +274,9 @@ class _OhosLightSourceState extends State<OhosLightSource> {
       _registry?.unregister(this);
       _registry = next;
       _registry?.register(this);
-      _lastRect = null;
+      _lastCenter = null;
     }
-    // 布局在这一轮才刚跑，`globalRect` 可能还是旧值（或 null）——
+    // 布局在这一轮才刚跑，`globalCenter` 可能还是旧值（或 null）——
     // 延到帧末再比，避免拿到半成品位置。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -473,25 +470,19 @@ class _OhosIlluminatedState extends State<OhosIlluminated> {
     if (object is! RenderBox || !object.hasSize) {
       return const <_ResolvedLight>[];
     }
-    final Offset origin = object.localToGlobal(Offset.zero);
 
     final List<_ResolvedLight> lights = <_ResolvedLight>[];
     for (final _OhosLightSourceState source in registry.sources) {
       if (lights.length >= ohosPointLightMaxSources) {
         break;
       }
-      final Rect? rect = source.globalRect;
-      if (rect == null) {
-        continue;
-      }
+      final center = source.globalCenter;
+      if (center == null) continue;
+      final local = object.globalToLocal(center);
+      if (!local.isFinite) continue;
       // 光源以自身中心为发射点。用中心而不是左上角：官方示例里光源是一个
       // 圆形按钮，光的中心就是它的圆心。
-      lights.add(
-        _ResolvedLight(
-          center: rect.center - origin,
-          options: source.widget.options,
-        ),
-      );
+      lights.add(_ResolvedLight(center: local, options: source.widget.options));
     }
     // 只做记录，不影响绘制。
     lastResolvedLightCenters = <Offset>[
@@ -642,9 +633,6 @@ class _IlluminationPainter extends CustomPainter {
 
     final Rect bounds = Offset.zero & size;
     final RRect shape = borderRadius.toRRect(bounds);
-    // 半径换算：`RadialGradient.radius` 是相对 rect **较短边的一半**的比例，
-    // 而这里想表达的是「vp 值」，所以除一下。
-    final double unit = size.shortestSide / 2;
 
     // 多个光源时逐个叠加。用 `BlendMode.plus`：光本来就是加色的，两块光斑
     // 重叠处应该更亮，而不是「后画的盖掉先画的」。
@@ -671,7 +659,6 @@ class _IlluminationPainter extends CustomPainter {
           canvas: canvas,
           bounds: bounds,
           shape: shape,
-          unit: unit,
           lightPos: lightPos,
           color: options.color,
           strength: strength * falloff,
@@ -683,7 +670,6 @@ class _IlluminationPainter extends CustomPainter {
           canvas: canvas,
           bounds: bounds,
           shape: shape,
-          unit: unit,
           lightPos: lightPos,
           color: options.color,
           strength: strength * falloff,
@@ -704,7 +690,6 @@ class _IlluminationPainter extends CustomPainter {
     required Canvas canvas,
     required Rect bounds,
     required RRect shape,
-    required double unit,
     required Offset lightPos,
     required Color color,
     required double strength,
@@ -717,7 +702,8 @@ class _IlluminationPainter extends CustomPainter {
       return;
     }
     // 光池半径随高度增长：150 的高度在 60vp 的圆上大约铺满整个面。
-    final double poolRadius = unit * (0.6 + height / 300);
+    // RadialGradient.radius 的单位为矩形短边。
+    final double poolRadius = 0.6 + height / 300;
     final Rect shaderRect = bounds;
 
     canvas.save();
@@ -728,7 +714,7 @@ class _IlluminationPainter extends CustomPainter {
         ..blendMode = BlendMode.plus
         ..shader = RadialGradient(
           center: _alignmentOf(lightPos, shaderRect),
-          radius: (poolRadius / unit).clamp(0.05, 8.0),
+          radius: poolRadius.clamp(0.05, 8.0),
           colors: <Color>[
             color.withValues(alpha: peak),
             color.withValues(alpha: peak * 0.55),
@@ -749,7 +735,6 @@ class _IlluminationPainter extends CustomPainter {
     required Canvas canvas,
     required Rect bounds,
     required RRect shape,
-    required double unit,
     required Offset lightPos,
     required Color color,
     required double strength,
@@ -757,12 +742,15 @@ class _IlluminationPainter extends CustomPainter {
   }) {
     final bool feathered =
         type == OhosPointLightIlluminatedType.defaultFeatheringBorder;
-    final double width = feathered ? _featheredBorderWidth : _borderWidth;
+    final double width = math.min(
+      bounds.shortestSide / 2,
+      feathered ? _featheredBorderWidth : _borderWidth,
+    );
     final double peak = (0.55 * strength).clamp(0.0, 0.95).toDouble();
     if (peak <= 0) {
       return;
     }
-    final double glowRadius = unit * (0.8 + height / 260);
+    final double glowRadius = 0.8 + height / 260;
 
     canvas.drawRRect(
       shape.deflate(width / 2),
@@ -772,7 +760,7 @@ class _IlluminationPainter extends CustomPainter {
         ..blendMode = BlendMode.plus
         ..shader = RadialGradient(
           center: _alignmentOf(lightPos, bounds),
-          radius: (glowRadius / unit).clamp(0.05, 8.0),
+          radius: glowRadius.clamp(0.05, 8.0),
           colors: <Color>[
             color.withValues(alpha: peak),
             // 羽化档把中段抬高，让光往背光侧多渗一段；常规档掉得快，

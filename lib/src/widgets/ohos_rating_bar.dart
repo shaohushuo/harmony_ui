@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 
 /// 评分条的官方几何，全部取自系统资源表 `float.json`。
@@ -293,9 +294,7 @@ class _Star extends StatelessWidget {
       onTapUp: (TapUpDetails d) => onTapUp!(d.localPosition.dx),
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: fill > 0 ? 1.0 : 0.0),
-        duration: OhosTheme.of(
-          context,
-        ).policy.scaleMotion(const Duration(milliseconds: 160)),
+        duration: ohosMotion(context, const Duration(milliseconds: 160)),
         builder: (_, v, child) =>
             Transform.scale(scale: 1 + 0.32 * v * (1 - v), child: child),
         child: SizedBox(

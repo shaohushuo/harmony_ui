@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_chip_group.dart';
 import 'ohos_press_feedback.dart';
@@ -224,9 +225,7 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
                       builder: (context, _) => LayoutBuilder(
                         builder: (context, c) {
                           final page =
-                              theme.policy.scaleMotion(
-                                    OhosGeometry.durationShort,
-                                  ) ==
+                              ohosMotion(context, OhosGeometry.durationShort) ==
                                   Duration.zero
                               ? controller.index.toDouble()
                               : controller.animation!.value.clamp(
@@ -335,7 +334,7 @@ class OhosTabBar extends StatelessWidget implements PreferredSizeWidget {
                 // "BoxConstraints has a negative minimum width"（debug 下红屏 + 闪烁）。
                 // 过冲段 clamp 到 0，弹性仍保留；`begin` 留空，首次直接就位、不播动画。
                 tween: Tween<double>(end: selected ? 24 : 0),
-                duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+                duration: ohosMotion(context, OhosGeometry.durationShort),
                 curve: OhosGeometry.spring,
                 builder: (BuildContext context, double width, Widget? child) {
                   return Container(

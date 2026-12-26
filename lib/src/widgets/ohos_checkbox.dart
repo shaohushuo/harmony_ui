@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/choice_color.dart';
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_interaction_region.dart';
@@ -148,7 +149,7 @@ class OhosCheckbox extends StatelessWidget {
         child: GestureDetector(
           onTap: enabled ? () => onChanged!(!value) : null,
           child: AnimatedContainer(
-            duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+            duration: ohosMotion(context, OhosGeometry.durationShort),
             curve: OhosGeometry.spring,
             width: size,
             height: size,

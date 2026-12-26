@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_light_material.dart';
@@ -453,7 +454,8 @@ class _OhosActionBarState extends State<OhosActionBar> {
   }
 
   Widget _trailing(OhosThemeData theme, Widget group) {
-    final duration = theme.policy.scaleMotion(
+    final duration = ohosMotion(
+      context,
       OhosActionBarMetrics.animationDuration,
     );
     if (duration == Duration.zero) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'overlay_anchor.dart';
@@ -134,7 +135,7 @@ Future<T?> showOhosMenu<T>({
     ),
     elevation: theme.policy.allowsShadow ? 8 : 0,
     popUpAnimationStyle: AnimationStyle(
-      duration: theme.policy.scaleMotion(const Duration(milliseconds: 300)),
+      duration: ohosMotion(context, const Duration(milliseconds: 300)),
     ),
     // 固定宽 / 最小宽都由 `PopupMenu` 的约束层承担：它给内层的是
     // `constraints`，所以条目里的 `Row` / `Wrap` 拿到的就是最终宽，不用逐条

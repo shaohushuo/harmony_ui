@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -155,9 +156,7 @@ class _OhosSideMenuState extends State<OhosSideMenu> {
     final OhosThemeData theme = OhosTheme.of(context);
     // 墨屏把时长归零（`scaleMotion`），灰阶屏上没有中间色阶可看，展开过程
     // 只会变成一片闪烁的灰块。
-    final Duration motion = theme.policy.scaleMotion(
-      OhosGeometry.durationShort,
-    );
+    final Duration motion = ohosMotion(context, OhosGeometry.durationShort);
     return ListView(
       padding: widget.padding,
       children: <Widget>[

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_contrast.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 
 /// 进度条形态，对应 ArkUI 的 `ProgressType`。
@@ -412,7 +413,7 @@ class OhosProgressIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final OhosThemeData theme = OhosTheme.of(context);
-    final duration = theme.policy.scaleMotion(transitionDuration);
+    final duration = ohosMotion(context, transitionDuration);
     if (value == null || duration == Duration.zero) {
       return _render(context, theme, value);
     }

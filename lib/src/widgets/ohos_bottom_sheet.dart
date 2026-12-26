@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_button.dart';
@@ -113,7 +114,6 @@ Future<void> _showPanel({
   final overlay =
       Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
   final initialType = type ?? OhosSheetSpec.defaultTypeFor(overlay.size.width);
-  final policy = OhosTheme.of(context).policy;
   return showModalBottomSheet<void>(
     context: context,
     // CENTER / POPUP 是「悬浮在中间」，不能贴底；用 `isScrollControlled`
@@ -124,8 +124,8 @@ Future<void> _showPanel({
     enableDrag: initialType != OhosSheetType.popup,
     showDragHandle: false,
     sheetAnimationStyle: AnimationStyle(
-      duration: policy.scaleMotion(const Duration(milliseconds: 250)),
-      reverseDuration: policy.scaleMotion(const Duration(milliseconds: 200)),
+      duration: ohosMotion(context, const Duration(milliseconds: 250)),
+      reverseDuration: ohosMotion(context, const Duration(milliseconds: 200)),
     ),
     backgroundColor: Colors.transparent,
     elevation: 0,
@@ -308,9 +308,7 @@ Future<void> _showSide({
     barrierDismissible: true,
     barrierLabel: 'dismiss',
     barrierColor: Colors.black54,
-    transitionDuration: OhosTheme.of(
-      context,
-    ).policy.scaleMotion(const Duration(milliseconds: 250)),
+    transitionDuration: ohosMotion(context, const Duration(milliseconds: 250)),
     pageBuilder: (_, __, ___) => themes.wrap(
       LayoutBuilder(
         builder: (context, constraints) {
@@ -388,9 +386,7 @@ Future<void> _showContentCover({
     barrierDismissible: true,
     barrierLabel: 'dismiss',
     barrierColor: Colors.transparent,
-    transitionDuration: OhosTheme.of(
-      context,
-    ).policy.scaleMotion(const Duration(milliseconds: 250)),
+    transitionDuration: ohosMotion(context, const Duration(milliseconds: 250)),
     pageBuilder: (_, __, ___) => themes.wrap(
       Builder(
         builder: (context) {
@@ -673,9 +669,7 @@ class _DetentPanelState extends State<_DetentPanel> {
       velocity: velocity,
       heights: h,
     );
-    final duration = OhosTheme.of(
-      context,
-    ).policy.scaleMotion(const Duration(milliseconds: 200));
+    final duration = ohosMotion(context, const Duration(milliseconds: 200));
     start = 0;
     final goal = h[next] / widget.room;
     if (duration == Duration.zero) {

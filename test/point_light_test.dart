@@ -128,6 +128,61 @@ void main() {
     expect(top.dx, closeTo(60, 1));
   });
 
+  testWidgets('缩放、镜像和旋转后仍以实际发光中心解析落点', (tester) async {
+    const source = ValueKey('source');
+    const receiver = ValueKey('receiver');
+    await tester.pumpWidget(
+      wrap(
+        OhosPointLightScope(
+          child: SizedBox(
+            width: 320,
+            height: 240,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 210,
+                  top: 36,
+                  child: Transform.rotate(
+                    angle: .7,
+                    child: Transform.scale(
+                      scaleX: -1.5,
+                      scaleY: .7,
+                      child: const OhosLightSource(
+                        sourceType: OhosPointLightSourceType.none,
+                        child: SizedBox(key: source, width: 40, height: 28),
+                      ),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Transform.scale(
+                    scale: 1.5,
+                    child: const SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: OhosIlluminated(
+                        illuminatedType:
+                            OhosPointLightIlluminatedType.borderContent,
+                        child: ColoredBox(key: receiver, color: Colors.black),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final surface = tester.renderObject<RenderBox>(find.byKey(receiver));
+    final expected = surface.globalToLocal(
+      tester.getCenter(find.byKey(source)),
+    );
+    final actual = resolveCenters(tester, const Size(120, 120)).single;
+    expect((actual - expected).distance, lessThan(.01));
+  });
+
   testWidgets('离得越远，解析中心离受光面越远', (WidgetTester tester) async {
     Future<double> distanceAt(double gap) async {
       await tester.pumpWidget(

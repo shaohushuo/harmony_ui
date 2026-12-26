@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/ohos_chip_metrics.dart';
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 
@@ -309,7 +310,7 @@ class OhosChipGroup extends StatelessWidget {
         }
       },
       child: AnimatedContainer(
-        duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+        duration: ohosMotion(context, OhosGeometry.durationShort),
         curve: OhosGeometry.spring,
         height: metrics.height,
         constraints: const BoxConstraints(minWidth: 48),

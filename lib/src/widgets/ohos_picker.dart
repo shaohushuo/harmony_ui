@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_button.dart';
@@ -240,9 +241,15 @@ class OhosWheelPickerState extends State<OhosWheelPicker> {
       return;
     }
     final int max = widget.columns[column].labels.length - 1;
+    final target = index.clamp(0, max < 0 ? 0 : max);
+    final motion = ohosMotion(context, OhosGeometry.durationMedium);
+    if (motion == Duration.zero) {
+      _controllers[column].jumpToItem(target);
+      return;
+    }
     _controllers[column].animateToItem(
-      index.clamp(0, max < 0 ? 0 : max),
-      duration: OhosGeometry.durationMedium,
+      target,
+      duration: motion,
       curve: OhosGeometry.easeOut,
     );
   }
@@ -938,7 +945,7 @@ class _OhosCalendarPickerState extends State<OhosCalendarPicker> {
             borderRadius: BorderRadius.circular(24),
             child: Center(
               child: AnimatedContainer(
-                duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+                duration: ohosMotion(context, OhosGeometry.durationShort),
                 width: 34,
                 height: 34,
                 alignment: Alignment.center,

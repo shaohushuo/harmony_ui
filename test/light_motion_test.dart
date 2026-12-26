@@ -60,7 +60,7 @@ Future<ByteData> _frame(WidgetTester tester, [String? name]) async {
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         await file.writeAsBytes(png!.buffer.asUint8List());
       }
-      return image.toByteData();
+      return await image.toByteData();
     } finally {
       image.dispose();
     }

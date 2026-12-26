@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -229,7 +230,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
           children: <Widget>[
             if (widget.showEditor) ...[
               AnimatedContainer(
-                duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+                duration: ohosMotion(context, OhosGeometry.durationShort),
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
@@ -435,9 +436,7 @@ class _OhosColorPickerState extends State<OhosColorPicker> {
                         : color,
                   ),
                   child: AnimatedContainer(
-                    duration: theme.policy.scaleMotion(
-                      OhosGeometry.durationShort,
-                    ),
+                    duration: ohosMotion(context, OhosGeometry.durationShort),
                     width: side,
                     height: side,
                     decoration: BoxDecoration(

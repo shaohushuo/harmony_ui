@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_tabs_width.dart';
@@ -440,7 +441,7 @@ class OhosMiniBar extends StatelessWidget {
         // 时长走 `policy.scaleMotion` 而不是写死 200ms：墨水屏上前者返回
         // `Duration.zero`，栏直接换尺寸。灰阶屏上的宽度过渡会拖出一条
         // 中间灰带，真机上看起来像「栏没画完」，只能立刻定格。
-        final Duration duration = theme.policy.scaleMotion(motionDuration);
+        final Duration duration = ohosMotion(context, motionDuration);
         if (duration == Duration.zero) {
           return SizedBox(width: width, height: height, child: shell);
         }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 
 /// Text level of [OhosText], mirroring the HarmonyOS typography scale.
@@ -122,7 +123,8 @@ class OhosText extends StatelessWidget {
           final distance = measure.width - c.maxWidth;
           measure.dispose();
           if (distance <= 0) return line;
-          final duration = theme.policy.scaleMotion(
+          final duration = ohosMotion(
+            context,
             Duration(milliseconds: (distance * 32).round().clamp(1500, 90000)),
           );
           if (duration == Duration.zero ||

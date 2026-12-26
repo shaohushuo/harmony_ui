@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_icon_button.dart';
 import 'ohos_light_material.dart';
@@ -429,25 +430,6 @@ class OhosAppBar extends StatelessWidget implements PreferredSizeWidget {
             children: <Widget>[toolbar, bottomWidget],
           );
     final Color? bandColor = statusBarBackgroundColor;
-    final Widget surface = Material(
-      color: baseColor,
-      elevation: elevation,
-      // 状态栏那条单独着色时，内边距由外层那一段吸收，这里不再加。
-      child: bandColor == null
-          ? Padding(
-              padding: EdgeInsets.only(top: topInset),
-              child: content,
-            )
-          : content,
-    );
-    Widget result = lightMaterial
-        ? OhosLightMaterial(
-            level: lightLevel,
-            gradientFade: OhosLightFade.top,
-            gradientExtent: 24,
-            child: surface,
-          )
-        : surface;
     final OhosAppBarScrollEffectOptions? effect = scrollEffect;
     // 忘了传 controller 是最常见的误配：滚动效果会静默失效。先退到页面的
     // `PrimaryScrollController`，两者都没有时在 debug 下直接断言报出来。
@@ -460,6 +442,26 @@ class OhosAppBar extends StatelessWidget implements PreferredSizeWidget {
       'OhosAppBar.scrollEffect 需要一个 ScrollController：既没有显式传 '
       'scrollController，祖先里也没有 PrimaryScrollController。',
     );
+    final Widget surface = Material(
+      color: wantsEffect && scroller != null ? Colors.transparent : baseColor,
+      elevation: elevation,
+      // 状态栏那条单独着色时，内边距由外层那一段吸收，这里不再加。
+      child: bandColor == null
+          ? Padding(
+              padding: EdgeInsets.only(top: topInset),
+              child: content,
+            )
+          : content,
+    );
+    Widget result = lightMaterial
+        ? OhosLightMaterial(
+            level: lightLevel,
+            showShadow: false,
+            gradientFade: OhosLightFade.bottom,
+            gradientExtent: 32,
+            child: surface,
+          )
+        : surface;
     if (wantsEffect && scroller != null) {
       result = _ScrollEffectBar(
         effect: effect,
@@ -634,7 +636,12 @@ class _ScrollEffectBar extends StatelessWidget {
   final Widget child;
 
   double get _progress {
-    final double offset = controller.hasClients ? controller.offset : 0;
+    final position = controller.positions.length == 1
+        ? controller.position
+        : null;
+    final offset = position != null && position.hasPixels
+        ? position.pixels
+        : 0.0;
     final double span =
         (effect.blurEffectiveEndOffset - effect.blurEffectiveStartOffset).clamp(
           0.1,
@@ -648,82 +655,70 @@ class _ScrollEffectBar extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (BuildContext context, Widget? child) {
-        final double t = _progress;
-        if (t <= 0) {
-          return child!;
+        final theme = OhosTheme.of(context);
+        final gradient =
+            effect.effect == OhosAppBarScrollEffectType.gradientBlur;
+        final tintOnly =
+            effect.effect == OhosAppBarScrollEffectType.transitionBlur;
+        final t = gradient ? Curves.easeOut.transform(_progress) : _progress;
+        final blur = !tintOnly && theme.policy.allowsBlur;
+        final target =
+            scrolledColor ??
+            (blur ? theme.cardColor.withValues(alpha: .72) : theme.cardColor);
+        final tint = theme.policy.quantize(Color.lerp(baseColor, target, t)!);
+        final sigma = effect.blurSigma * t;
+        Widget background = ColoredBox(color: tint);
+        if (blur && sigma > 0) {
+          background = ClipRect(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+              child: background,
+            ),
+          );
         }
-        switch (effect.effect) {
-          case OhosAppBarScrollEffectType.none:
-            return child!;
-          case OhosAppBarScrollEffectType.transitionBlur:
-            final OhosThemeData theme = OhosTheme.of(context);
-            final Color target = scrolledColor ?? Colors.white;
-            final Color color = Color.lerp(baseColor, target, t)!;
-            return Material(
-              color: color,
-              child: Stack(
-                children: <Widget>[
-                  Positioned.fill(child: child!),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Opacity(
-                      opacity: t,
-                      child: Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: theme.dividerColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          case OhosAppBarScrollEffectType.commonBlur:
-          case OhosAppBarScrollEffectType.gradientBlur:
-            final double eased =
-                effect.effect == OhosAppBarScrollEffectType.gradientBlur
-                ? Curves.easeOut.transform(t)
-                : t;
-            final double sigma = effect.blurSigma * eased;
-            // 尺寸**由 `child!` 决定**，模糊层与色罩用 `Positioned.fill` 贴上去。
-            //
-            // 早先写的是 `Stack(fit: StackFit.expand)`。它在**高度无界**的父约束
-            // 下会把 `BoxConstraints.biggest`（此时 h = Infinity）原样传给
-            // `BackdropFilter`，于是直接抛
-            // 「BoxConstraints forces an infinite height」。
-            //
-            // 触发条件不罕见：标题栏被放进可滚动容器（`ListView` / `Column` 里的
-            // 弹性区）就会出现 —— 而 `OhosAppBar` 正是被设计成能塞进任意父容器的
-            // 一个普通 widget。示例页「kit 页」在 320vp × 1.3 字号下就是这条路径，
-            // 一旦某个示例变高、把这块滚进视口，整页红屏。
-            //
-            // `Positioned.fill` 的子节点拿到的是 Stack 尺寸的**紧约束**，而 Stack
-            // 尺寸只由非定位子节点（这里的 `child!`）决定，所以无界高度天然被
-            // `child` 的高度兜住。
-            return ClipRect(
-              child: Stack(
-                children: <Widget>[
-                  Positioned.fill(
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                  child!,
-                  // Frosted tint over the blurred backdrop.
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: Colors.white.withValues(
-                        alpha: 0.20 + 0.30 * eased,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
+        // 《标题栏》沉浸光感示例：渐变延伸到标题底边以下 32vp。
+        // 背景不参与布局和命中测试，不能让色罩盖住返回键或吞掉操作。
+        final tail = gradient && blur ? 32.0 * t : 0.0;
+        if (tail > 0) {
+          background = ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) =>
+                const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Colors.transparent],
+                ).createShader(
+                  Rect.fromLTWH(0, rect.bottom - tail, rect.width, tail),
+                ),
+            child: background,
+          );
         }
+        return Stack(
+          fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              bottom: -tail,
+              child: IgnorePointer(child: background),
+            ),
+            child!,
+            if (t > 0 && tail == 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 1 / MediaQuery.devicePixelRatioOf(context),
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: theme.policy.line(
+                      theme.dividerColor,
+                      theme.dividerColor.a * t,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
       },
       child: child,
     );
@@ -786,8 +781,7 @@ class _TitleHeader extends SliverPersistentHeaderDelegate {
         : 1.0;
     final reduced =
         MediaQuery.disableAnimationsOf(context) ||
-        theme.policy.scaleMotion(const Duration(milliseconds: 200)) ==
-            Duration.zero;
+        ohosMotion(context, const Duration(milliseconds: 200)) == Duration.zero;
     final progress = reduced ? (t < .5 ? 0.0 : 1.0) : t;
     final sub = Text(
       bar.subtitle ?? '',

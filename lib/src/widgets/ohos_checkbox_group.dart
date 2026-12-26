@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -219,7 +220,7 @@ class OhosCheckboxGroup extends StatelessWidget {
               ? () => onChanged!(state != OhosSelectStatus.all)
               : null,
           child: AnimatedContainer(
-            duration: policy.scaleMotion(OhosGeometry.durationShort),
+            duration: ohosMotion(context, OhosGeometry.durationShort),
             curve: OhosGeometry.spring,
             width: size,
             height: size,

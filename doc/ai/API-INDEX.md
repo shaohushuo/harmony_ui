@@ -54,23 +54,23 @@
 
 ## `lib/src/widgets/ohos_action_bar.dart`
 
-- `OhosBlurStrategy` | enum | {enabled, disabled, adaptive} | 1 forms | `lib/src/widgets/ohos_action_bar.dart:11`
-- `OhosActionBarButton` | class | (required icon, altIcon, onPressed, enabled=true, width, backgroundColor, iconColor, iconSize, tooltip, accessibilityLabel) | 5 forms | `lib/src/widgets/ohos_action_bar.dart:35`
-- `OhosActionBarStyle` | class | (height, blurStyle=OhosLightMaterialLevel.regular, backgroundColor, innerSpace, startSpace, endSpace, enabled=true, isHorizontal=true, isPrimaryIconChanged=false, margin) | 5 forms | `lib/src/widgets/ohos_action_bar.dart:97`
-- `OhosActionBarMetrics` | class | () | `lib/src/widgets/ohos_action_bar.dart:226`
-- `OhosActionBar` | class | extends StatefulWidget | (key, primaryButton, primaryButtonBuilder, primaryButtonBuilderWidth, startButtons=const <OhosActionBarButton>[], endButtons=const <OhosActionBarButton>[], style=const OhosActionBarStyle(), isExpand=false, onIsExpandChanged, blurStrategy=OhosBlurStrategy.adaptive, padding) | 5 forms ⚠1 S | `lib/src/widgets/ohos_action_bar.dart:268`
+- `OhosBlurStrategy` | enum | {enabled, disabled, adaptive} | 1 forms | `lib/src/widgets/ohos_action_bar.dart:12`
+- `OhosActionBarButton` | class | (required icon, altIcon, onPressed, enabled=true, width, backgroundColor, iconColor, iconSize, tooltip, accessibilityLabel) | 5 forms | `lib/src/widgets/ohos_action_bar.dart:36`
+- `OhosActionBarStyle` | class | (height, blurStyle=OhosLightMaterialLevel.regular, backgroundColor, innerSpace, startSpace, endSpace, enabled=true, isHorizontal=true, isPrimaryIconChanged=false, margin) | 5 forms | `lib/src/widgets/ohos_action_bar.dart:98`
+- `OhosActionBarMetrics` | class | () | `lib/src/widgets/ohos_action_bar.dart:227`
+- `OhosActionBar` | class | extends StatefulWidget | (key, primaryButton, primaryButtonBuilder, primaryButtonBuilderWidth, startButtons=const <OhosActionBarButton>[], endButtons=const <OhosActionBarButton>[], style=const OhosActionBarStyle(), isExpand=false, onIsExpandChanged, blurStrategy=OhosBlurStrategy.adaptive, padding) | 5 forms ⚠1 S | `lib/src/widgets/ohos_action_bar.dart:269`
 
 ## `lib/src/widgets/ohos_alert_dialog.dart`
 
-- `OhosDialogMetrics` | class | () | 1 forms | `lib/src/widgets/ohos_alert_dialog.dart:20`
-- `OhosDismissReason` | enum | {pressBack, touchOutside, closeButton} | `lib/src/widgets/ohos_alert_dialog.dart:76`
-- `OhosDismissDialogAction` | class | (reason, _dismiss) | 1 forms | `lib/src/widgets/ohos_alert_dialog.dart:93`
-- `OhosDialogLifecycle` | class | (onWillAppear, onDidAppear, onWillDisappear, onDidDisappear) | 1 forms | `lib/src/widgets/ohos_alert_dialog.dart:120`
-- `OhosAlertDialog` | class | extends StatefulWidget | (key, required title, content, contentWidget, actions=const <OhosDialogAction>[], customStyle=false, isModal=true, maskColor, gridCount, width, height, lifecycle=const OhosDialogLifecycle(), onWillDismiss) | ✓ 7 forms ⚠4 S | `lib/src/widgets/ohos_alert_dialog.dart:158`
-- `OhosDialogAction` | class | (required label, required onPressed, danger=false, textStyle) | `lib/src/widgets/ohos_alert_dialog.dart:531`
-- `showOhosDialog` | function | (required context, required title, content, contentWidget, actions=const <OhosDialogAction>[], barrierDismissible=true, customStyle=false, isModal=true, maskColor, gridCount, width, height, lifecycle=const OhosDialogLifecycle(), onWillDismiss) | `lib/src/widgets/ohos_alert_dialog.dart:644`
-- `showOhosSelectionDialog` | function | (required context, required title, required options, selectedIndex, cancelLabel) | `lib/src/widgets/ohos_alert_dialog.dart:694`
-- `showOhosLoadingDialog` | function | (required context, required message, dismissible=false) | `lib/src/widgets/ohos_alert_dialog.dart:755`
+- `OhosDialogMetrics` | class | () | 1 forms | `lib/src/widgets/ohos_alert_dialog.dart:21`
+- `OhosDismissReason` | enum | {pressBack, touchOutside, closeButton} | `lib/src/widgets/ohos_alert_dialog.dart:77`
+- `OhosDismissDialogAction` | class | (reason, _dismiss) | 1 forms | `lib/src/widgets/ohos_alert_dialog.dart:94`
+- `OhosDialogLifecycle` | class | (onWillAppear, onDidAppear, onWillDisappear, onDidDisappear) | 1 forms | `lib/src/widgets/ohos_alert_dialog.dart:121`
+- `OhosAlertDialog` | class | extends StatefulWidget | (key, required title, content, contentWidget, actions=const <OhosDialogAction>[], customStyle=false, isModal=true, maskColor, gridCount, width, height, lifecycle=const OhosDialogLifecycle(), onWillDismiss) | ✓ 7 forms ⚠4 S | `lib/src/widgets/ohos_alert_dialog.dart:159`
+- `OhosDialogAction` | class | (required label, required onPressed, danger=false, textStyle) | `lib/src/widgets/ohos_alert_dialog.dart:532`
+- `showOhosDialog` | function | (required context, required title, content, contentWidget, actions=const <OhosDialogAction>[], barrierDismissible=true, customStyle=false, isModal=true, maskColor, gridCount, width, height, lifecycle=const OhosDialogLifecycle(), onWillDismiss) | `lib/src/widgets/ohos_alert_dialog.dart:645`
+- `showOhosSelectionDialog` | function | (required context, required title, required options, selectedIndex, cancelLabel) | `lib/src/widgets/ohos_alert_dialog.dart:700`
+- `showOhosLoadingDialog` | function | (required context, required message, dismissible=false) | `lib/src/widgets/ohos_alert_dialog.dart:761`
 
 ## `lib/src/widgets/ohos_alphabet_indexer.dart`
 
@@ -80,12 +80,12 @@
 
 ## `lib/src/widgets/ohos_app_bar.dart`
 
-- `OhosAppBarScrollEffectType` | enum | {none, commonBlur, transitionBlur, gradientBlur} | `lib/src/widgets/ohos_app_bar.dart:12`
-- `OhosAppBarScrollEffectOptions` | class | (effect=OhosAppBarScrollEffectType.none, blurEffectiveStartOffset=0, blurEffectiveEndOffset=20, blurSigma=10) | `lib/src/widgets/ohos_app_bar.dart:32`
-- `OhosAppBarTitleAlignment` | enum | {center, centerBetweenSlots, start} | `lib/src/widgets/ohos_app_bar.dart:54`
-- `OhosAppBar` | class | extends StatelessWidget | (key, required title, required onCancel, onSave) | 3 forms | `lib/src/widgets/ohos_app_bar.dart:107`
-- `OhosTitleMode` | enum | {free, full, mini, modal} | `lib/src/widgets/ohos_app_bar.dart:734`
-- `OhosSliverAppBar` | class | extends StatelessWidget | (key, required title, subtitle, leading, actions, mode=OhosTitleMode.free) | `lib/src/widgets/ohos_app_bar.dart:738`
+- `OhosAppBarScrollEffectType` | enum | {none, commonBlur, transitionBlur, gradientBlur} | `lib/src/widgets/ohos_app_bar.dart:13`
+- `OhosAppBarScrollEffectOptions` | class | (effect=OhosAppBarScrollEffectType.none, blurEffectiveStartOffset=0, blurEffectiveEndOffset=20, blurSigma=10) | `lib/src/widgets/ohos_app_bar.dart:33`
+- `OhosAppBarTitleAlignment` | enum | {center, centerBetweenSlots, start} | `lib/src/widgets/ohos_app_bar.dart:55`
+- `OhosAppBar` | class | extends StatelessWidget | (key, required title, required onCancel, onSave) | 3 forms | `lib/src/widgets/ohos_app_bar.dart:108`
+- `OhosTitleMode` | enum | {free, full, mini, modal} | `lib/src/widgets/ohos_app_bar.dart:729`
+- `OhosSliverAppBar` | class | extends StatelessWidget | (key, required title, subtitle, leading, actions, mode=OhosTitleMode.free) | `lib/src/widgets/ohos_app_bar.dart:733`
 
 ## `lib/src/widgets/ohos_badge.dart`
 
@@ -101,7 +101,7 @@
 
 ## `lib/src/widgets/ohos_bottom_sheet.dart`
 
-- `showOhosBottomSheet` | function | (required context, required title, required content, dismissLabel, showCloseButton=true, level=OhosLightMaterialLevel.ultraThick, lightMaterial=true, type, height, width, detents, initialDetent=0, coverPadding) | ✓ | `lib/src/widgets/ohos_bottom_sheet.dart:41`
+- `showOhosBottomSheet` | function | (required context, required title, required content, dismissLabel, showCloseButton=true, level=OhosLightMaterialLevel.ultraThick, lightMaterial=true, type, height, width, detents, initialDetent=0, coverPadding) | ✓ | `lib/src/widgets/ohos_bottom_sheet.dart:42`
 
 ## `lib/src/widgets/ohos_button.dart`
 
@@ -117,35 +117,35 @@
 
 ## `lib/src/widgets/ohos_checkbox.dart`
 
-- `OhosCheckboxShape` | enum | {circle, roundedSquare} | `lib/src/widgets/ohos_checkbox.dart:14`
-- `OhosCheckboxMarkStyle` | class | (strokeColor, strokeWidth=2, size=20) | `lib/src/widgets/ohos_checkbox.dart:35`
-- `OhosCheckbox` | class | extends StatelessWidget | (key, required value, onChanged, activeColor, unselectedColor, size=24, shape=OhosCheckboxShape.circle, mark=const OhosCheckboxMarkStyle()) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox.dart:83`
+- `OhosCheckboxShape` | enum | {circle, roundedSquare} | `lib/src/widgets/ohos_checkbox.dart:15`
+- `OhosCheckboxMarkStyle` | class | (strokeColor, strokeWidth=2, size=20) | `lib/src/widgets/ohos_checkbox.dart:36`
+- `OhosCheckbox` | class | extends StatelessWidget | (key, required value, onChanged, activeColor, unselectedColor, size=24, shape=OhosCheckboxShape.circle, mark=const OhosCheckboxMarkStyle()) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox.dart:84`
 
 ## `lib/src/widgets/ohos_checkbox_group.dart`
 
-- `OhosSelectStatus` | enum | {all, part, none} | `lib/src/widgets/ohos_checkbox_group.dart:11`
-- `OhosCheckboxGroupResult` | class | (required names, required status, required total) | `lib/src/widgets/ohos_checkbox_group.dart:29`
-- `ohosSelectStatusOf` | function | (required allNames, required selected) | `lib/src/widgets/ohos_checkbox_group.dart:80`
-- `OhosCheckboxGroup` | class | extends StatelessWidget | (key, required selectedCount, required total, onChanged, activeColor, size=24, round=true) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox_group.dart:128`
-- `OhosCheckboxGroupController` | class | extends ChangeNotifier | (required allNames, selected) | ✓ | `lib/src/widgets/ohos_checkbox_group.dart:284`
-- `OhosCheckboxGroupScope` | class | (key, required controller, required child) | `lib/src/widgets/ohos_checkbox_group.dart:388`
-- `OhosCheckboxGroupHeader` | class | extends StatelessWidget | (key, required title, controller, enabled=true, activeColor, size=24, round=true, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:416`
-- `OhosCheckboxGroupTile` | class | extends StatelessWidget | (key, required name, required title, controller, enabled=true, activeColor, size=24, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:484`
+- `OhosSelectStatus` | enum | {all, part, none} | `lib/src/widgets/ohos_checkbox_group.dart:12`
+- `OhosCheckboxGroupResult` | class | (required names, required status, required total) | `lib/src/widgets/ohos_checkbox_group.dart:30`
+- `ohosSelectStatusOf` | function | (required allNames, required selected) | `lib/src/widgets/ohos_checkbox_group.dart:81`
+- `OhosCheckboxGroup` | class | extends StatelessWidget | (key, required selectedCount, required total, onChanged, activeColor, size=24, round=true) | 1 forms ⚠10 S | `lib/src/widgets/ohos_checkbox_group.dart:129`
+- `OhosCheckboxGroupController` | class | extends ChangeNotifier | (required allNames, selected) | ✓ | `lib/src/widgets/ohos_checkbox_group.dart:285`
+- `OhosCheckboxGroupScope` | class | (key, required controller, required child) | `lib/src/widgets/ohos_checkbox_group.dart:389`
+- `OhosCheckboxGroupHeader` | class | extends StatelessWidget | (key, required title, controller, enabled=true, activeColor, size=24, round=true, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:417`
+- `OhosCheckboxGroupTile` | class | extends StatelessWidget | (key, required name, required title, controller, enabled=true, activeColor, size=24, padding=const EdgeInsets.symmetric(horizontal: 16, vertical: 12)) | `lib/src/widgets/ohos_checkbox_group.dart:485`
 
 ## `lib/src/widgets/ohos_chip.dart`
 
-- `OhosChip` | class | extends StatelessWidget | (key, required label, onPressed, selected=false, icon, selectedIcon, suffixIcon, suffixSelectedIcon, allowClose=false, expanded=false, onExpansionChanged, onClose, selectedColor, size=OhosChipSize.normal, +6) | 7 forms | `lib/src/widgets/ohos_chip.dart:22`
+- `OhosChip` | class | extends StatelessWidget | (key, required label, onPressed, selected=false, icon, selectedIcon, suffixIcon, suffixSelectedIcon, allowClose=false, expanded=false, onExpansionChanged, onClose, selectedColor, size=OhosChipSize.normal, +6) | 7 forms | `lib/src/widgets/ohos_chip.dart:23`
 
 ## `lib/src/widgets/ohos_chip_group.dart`
 
-- `OhosChipGroupSize` | typedef | `lib/src/widgets/ohos_chip_group.dart:13`
-- `OhosChipItem` | class | (required label, icon, selectedIcon, suffixIcon, allowClose=false, onClose) | 5 forms | `lib/src/widgets/ohos_chip_group.dart:17`
-- `OhosChipGroup` | class | extends StatelessWidget | (key, required items, selectedIndex=0, onSelected, multiple=false, selectedIndexes, onSelectionChanged, size=OhosChipGroupSize.normal, spacing=OhosGeometry.spaceXs, startSpace=16, endSpace=16, padding=const EdgeInsets.symmetric(vertical: 14), scrollable=false, activeColor, +1) | ✓ 7 forms ⚠7 S | `lib/src/widgets/ohos_chip_group.dart:78`
+- `OhosChipGroupSize` | typedef | `lib/src/widgets/ohos_chip_group.dart:14`
+- `OhosChipItem` | class | (required label, icon, selectedIcon, suffixIcon, allowClose=false, onClose) | 5 forms | `lib/src/widgets/ohos_chip_group.dart:18`
+- `OhosChipGroup` | class | extends StatelessWidget | (key, required items, selectedIndex=0, onSelected, multiple=false, selectedIndexes, onSelectionChanged, size=OhosChipGroupSize.normal, spacing=OhosGeometry.spaceXs, startSpace=16, endSpace=16, padding=const EdgeInsets.symmetric(vertical: 14), scrollable=false, activeColor, +1) | ✓ 7 forms ⚠7 S | `lib/src/widgets/ohos_chip_group.dart:79`
 
 ## `lib/src/widgets/ohos_color_picker.dart`
 
-- `OhosColorPickerTab` | enum | {grid, spectrum, sliders} | `lib/src/widgets/ohos_color_picker.dart:10`
-- `OhosColorPicker` | class | extends StatefulWidget | (key, required colors, required selectedColor, required onChanged, itemSize=36, circleRadius=12, tabs=const <OhosColorPickerTab>[OhosColorPickerTab.grid], activeTab=OhosColorPickerTab.grid, favoriteColors=const <Color>[], onFavoritesChanged, showEditor=false, gridColumns, onPickColor) | 2 forms | `lib/src/widgets/ohos_color_picker.dart:27`
+- `OhosColorPickerTab` | enum | {grid, spectrum, sliders} | `lib/src/widgets/ohos_color_picker.dart:11`
+- `OhosColorPicker` | class | extends StatefulWidget | (key, required colors, required selectedColor, required onChanged, itemSize=36, circleRadius=12, tabs=const <OhosColorPickerTab>[OhosColorPickerTab.grid], activeTab=OhosColorPickerTab.grid, favoriteColors=const <Color>[], onFavoritesChanged, showEditor=false, gridColumns, onPickColor) | 2 forms | `lib/src/widgets/ohos_color_picker.dart:28`
 
 ## `lib/src/widgets/ohos_counter.dart`
 
@@ -153,10 +153,10 @@
 
 ## `lib/src/widgets/ohos_data_panel.dart`
 
-- `OhosDataPanelType` | enum | {line, circle} | `lib/src/widgets/ohos_data_panel.dart:9`
-- `OhosDataPanelColor` | class | (color) | `lib/src/widgets/ohos_data_panel.dart:25`
-- `OhosDataPanelShadow` | class | (radius=20, offsetX=5, offsetY=5, colors) | 1 forms | `lib/src/widgets/ohos_data_panel.dart:58`
-- `OhosDataPanel` | class | extends StatelessWidget | (key, required values, max=100, type=OhosDataPanelType.circle, strokeWidth=24, trackBackgroundColor, valueColors, trackShadow=const OhosDataPanelShadow(), closeEffect=false, child) | ✓ 9 forms ⚠2 | `lib/src/widgets/ohos_data_panel.dart:138`
+- `OhosDataPanelType` | enum | {line, circle} | `lib/src/widgets/ohos_data_panel.dart:10`
+- `OhosDataPanelColor` | class | (color) | `lib/src/widgets/ohos_data_panel.dart:26`
+- `OhosDataPanelShadow` | class | (radius=20, offsetX=5, offsetY=5, colors) | 1 forms | `lib/src/widgets/ohos_data_panel.dart:59`
+- `OhosDataPanel` | class | extends StatelessWidget | (key, required values, max=100, type=OhosDataPanelType.circle, strokeWidth=24, trackBackgroundColor, valueColors, trackShadow=const OhosDataPanelShadow(), closeEffect=false, child) | ✓ 9 forms ⚠2 | `lib/src/widgets/ohos_data_panel.dart:139`
 
 ## `lib/src/widgets/ohos_date_counter.dart`
 
@@ -227,8 +227,8 @@
 
 ## `lib/src/widgets/ohos_list_item.dart`
 
-- `OhosSwipeAction` | class | (required icon, label, backgroundColor=const Color(0xFFE3E6EA), foregroundColor, onTap, width=72) | `lib/src/widgets/ohos_list_item.dart:9`
-- `OhosListItem` | class | extends StatefulWidget | (key, required child, actions=const <OhosSwipeAction>[], fullDelete=false, onFullDelete, borderRadius=BorderRadius.zero, deleteThreshold=0.65, isSelected=false) | 1 forms | `lib/src/widgets/ohos_list_item.dart:45`
+- `OhosSwipeAction` | class | (required icon, label, backgroundColor=const Color(0xFFE3E6EA), foregroundColor, onTap, width=72) | `lib/src/widgets/ohos_list_item.dart:10`
+- `OhosListItem` | class | extends StatefulWidget | (key, required child, actions=const <OhosSwipeAction>[], fullDelete=false, onFullDelete, borderRadius=BorderRadius.zero, deleteThreshold=0.65, isSelected=false) | 1 forms | `lib/src/widgets/ohos_list_item.dart:46`
 
 ## `lib/src/widgets/ohos_list_item_card.dart`
 
@@ -253,8 +253,8 @@
 
 ## `lib/src/widgets/ohos_magnifier.dart`
 
-- `OhosMagnifier` | class | extends StatelessWidget | (key, text, child, size=const Size.square(48), textStyle, backgroundColor, borderColor, animate=true) | `lib/src/widgets/ohos_magnifier.dart:23`
-- `OhosMagnifierController` | class | `lib/src/widgets/ohos_magnifier.dart:143`
+- `OhosMagnifier` | class | extends StatelessWidget | (key, text, child, size=const Size.square(48), textStyle, backgroundColor, borderColor, animate=true) | `lib/src/widgets/ohos_magnifier.dart:24`
+- `OhosMagnifierController` | class | `lib/src/widgets/ohos_magnifier.dart:144`
 
 ## `lib/src/widgets/ohos_magnifier_position.dart`
 
@@ -264,21 +264,21 @@
 
 ## `lib/src/widgets/ohos_menu.dart`
 
-- `OhosMenuStyle` | enum | {list, grid} | `lib/src/widgets/ohos_menu.dart:9`
-- `OhosMenuMetrics` | class | () | `lib/src/widgets/ohos_menu.dart:12`
-- `showOhosMenu` | function | (required context, required items, position, style=OhosMenuStyle.list, anchor, width, minWidth) | ✓ | `lib/src/widgets/ohos_menu.dart:77`
-- `OhosMenuItem` | class | (required label, required value, icon, danger=false, children=const [], enabled=true) | `lib/src/widgets/ohos_menu.dart:283`
+- `OhosMenuStyle` | enum | {list, grid} | `lib/src/widgets/ohos_menu.dart:10`
+- `OhosMenuMetrics` | class | () | `lib/src/widgets/ohos_menu.dart:13`
+- `showOhosMenu` | function | (required context, required items, position, style=OhosMenuStyle.list, anchor, width, minWidth) | ✓ | `lib/src/widgets/ohos_menu.dart:78`
+- `OhosMenuItem` | class | (required label, required value, icon, danger=false, children=const [], enabled=true) | `lib/src/widgets/ohos_menu.dart:284`
 
 ## `lib/src/widgets/ohos_mini_bar.dart`
 
-- `OhosBarStyle` | enum | {collapse, expand} | `lib/src/widgets/ohos_mini_bar.dart:9`
-- `OhosAnimationMode` | enum | {scroll, click} | `lib/src/widgets/ohos_mini_bar.dart:23`
-- `OhosTabsController` | class | extends ChangeNotifier | (miniBarStyle=OhosBarStyle.collapse, tabBarStyle=OhosBarStyle.expand) | 2 forms | `lib/src/widgets/ohos_mini_bar.dart:42`
-- `OhosBarLayoutMode` | enum | {horizontal, vertical} | `lib/src/widgets/ohos_mini_bar.dart:204`
-- `OhosMiniBarAlign` | enum | {group, expandedOnly} | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:223`
-- `OhosMiniBarStyle` | class | (collapsedWidth=56, radius, background=true, clip=true) | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:233`
-- `OhosMiniBar` | class | extends StatelessWidget | (key, required builder, controller, barStyle=OhosBarStyle.collapse, style=const OhosMiniBarStyle(), widthRange, height=56, tabCountForWidth, motionDuration=OhosGeometry.durationShort) | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:291`
-- `OhosMiniBarScaffold` | class | extends StatelessWidget | (key, required miniBar, required tabBar, controller, miniStyle, tabStyle, layoutMode=OhosBarLayoutMode.horizontal, gap=8, padding=const EdgeInsets.symmetric(horizontal: 16)) | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:514`
+- `OhosBarStyle` | enum | {collapse, expand} | `lib/src/widgets/ohos_mini_bar.dart:10`
+- `OhosAnimationMode` | enum | {scroll, click} | `lib/src/widgets/ohos_mini_bar.dart:24`
+- `OhosTabsController` | class | extends ChangeNotifier | (miniBarStyle=OhosBarStyle.collapse, tabBarStyle=OhosBarStyle.expand) | 2 forms | `lib/src/widgets/ohos_mini_bar.dart:43`
+- `OhosBarLayoutMode` | enum | {horizontal, vertical} | `lib/src/widgets/ohos_mini_bar.dart:205`
+- `OhosMiniBarAlign` | enum | {group, expandedOnly} | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:224`
+- `OhosMiniBarStyle` | class | (collapsedWidth=56, radius, background=true, clip=true) | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:234`
+- `OhosMiniBar` | class | extends StatelessWidget | (key, required builder, controller, barStyle=OhosBarStyle.collapse, style=const OhosMiniBarStyle(), widthRange, height=56, tabCountForWidth, motionDuration=OhosGeometry.durationShort) | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:292`
+- `OhosMiniBarScaffold` | class | extends StatelessWidget | (key, required miniBar, required tabBar, controller, miniStyle, tabStyle, layoutMode=OhosBarLayoutMode.horizontal, gap=8, padding=const EdgeInsets.symmetric(horizontal: 16)) | 1 forms | `lib/src/widgets/ohos_mini_bar.dart:515`
 
 ## `lib/src/widgets/ohos_multi_window_entry.dart`
 
@@ -292,27 +292,27 @@
 
 ## `lib/src/widgets/ohos_navigation_scaffold.dart`
 
-- `OhosNavTitleMode` | enum | {mini, full, modal} | `lib/src/widgets/ohos_navigation_scaffold.dart:17`
-- `OhosNavMode` | enum | {auto, stack, split} | `lib/src/widgets/ohos_navigation_scaffold.dart:42`
-- `OhosNavBarPosition` | enum | {start, end} | `lib/src/widgets/ohos_navigation_scaffold.dart:59`
-- `OhosNavToolbarItem` | class | (required icon, required label, onTap, enabled=true) | `lib/src/widgets/ohos_navigation_scaffold.dart:68`
-- `OhosNavigationScaffold` | class | extends StatelessWidget | (key, required child, title, subtitle, subtitleTrailing, leading, actions, onClose, toolbarItems, titleMode=OhosNavTitleMode.mini, automaticallyImplyLeading=true, hideTitleBar=false, hideToolBar=false, hideBackButton=false, +11) | `lib/src/widgets/ohos_navigation_scaffold.dart:118`
+- `OhosNavTitleMode` | enum | {mini, full, modal} | `lib/src/widgets/ohos_navigation_scaffold.dart:18`
+- `OhosNavMode` | enum | {auto, stack, split} | `lib/src/widgets/ohos_navigation_scaffold.dart:43`
+- `OhosNavBarPosition` | enum | {start, end} | `lib/src/widgets/ohos_navigation_scaffold.dart:60`
+- `OhosNavToolbarItem` | class | (required icon, required label, onTap, enabled=true) | `lib/src/widgets/ohos_navigation_scaffold.dart:69`
+- `OhosNavigationScaffold` | class | extends StatelessWidget | (key, required child, title, subtitle, subtitleTrailing, leading, actions, onClose, toolbarItems, titleMode=OhosNavTitleMode.mini, automaticallyImplyLeading=true, hideTitleBar=false, hideToolBar=false, hideBackButton=false, +11) | `lib/src/widgets/ohos_navigation_scaffold.dart:119`
 
 ## `lib/src/widgets/ohos_pattern_lock.dart`
 
-- `OhosPatternLock` | class | extends StatefulWidget | (key, required onCompleted, onError, onDotConnect, errorPattern, size=288, circleRadius=6, pathStrokeWidth=12, pathColor, circleColor, activeCircleColor) | 1 forms | `lib/src/widgets/ohos_pattern_lock.dart:25`
+- `OhosPatternLock` | class | extends StatefulWidget | (key, required onCompleted, onError, onDotConnect, errorPattern, size=288, circleRadius=6, pathStrokeWidth=12, pathColor, circleColor, activeCircleColor) | 1 forms | `lib/src/widgets/ohos_pattern_lock.dart:26`
 
 ## `lib/src/widgets/ohos_picker.dart`
 
-- `OhosPickerItem` | class | (required label, required value, subtitle) | `lib/src/widgets/ohos_picker.dart:12`
-- `OhosPickerIndicator` | enum | {background, divider} | `lib/src/widgets/ohos_picker.dart:30`
-- `OhosPickerColumn` | class | (required labels, initialIndex=0, loop, flex=1) | 1 forms | `lib/src/widgets/ohos_picker.dart:43`
-- `OhosWheelPicker` | class | extends StatefulWidget | (key, required columns, initialIndexes, onChanged, onScrollStop, loop=true, height=200, visibleCount=5, indicator=OhosPickerIndicator.background, dividerColor, backgroundColor, enabled=true) | 1 forms | `lib/src/widgets/ohos_picker.dart:90`
-- `OhosWheelPickerState` | class | extends State<OhosWheelPicker> | `lib/src/widgets/ohos_picker.dart:179`
-- `OhosTimePicker` | class | extends StatelessWidget | (key, required hour, required minute, second, onChanged, use24Hour=true, height=200, loop=true, enabled=true) | 1 forms | `lib/src/widgets/ohos_picker.dart:469`
-- `OhosDatePicker` | class | extends StatefulWidget | (key, required year, required month, required day, onChanged, minYear=1900, maxYear=2100, height=200, loop=true, enabled=true) | 1 forms | `lib/src/widgets/ohos_picker.dart:565`
-- `showOhosPicker` | function | (required context, required title, required items, initialValue) | ✓ | `lib/src/widgets/ohos_picker.dart:732`
-- `OhosCalendarPicker` | class | extends StatefulWidget | (key, required value, required onChanged, start, end, firstDayOfWeek=DateTime.sunday) | `lib/src/widgets/ohos_picker.dart:832`
+- `OhosPickerItem` | class | (required label, required value, subtitle) | `lib/src/widgets/ohos_picker.dart:13`
+- `OhosPickerIndicator` | enum | {background, divider} | `lib/src/widgets/ohos_picker.dart:31`
+- `OhosPickerColumn` | class | (required labels, initialIndex=0, loop, flex=1) | 1 forms | `lib/src/widgets/ohos_picker.dart:44`
+- `OhosWheelPicker` | class | extends StatefulWidget | (key, required columns, initialIndexes, onChanged, onScrollStop, loop=true, height=200, visibleCount=5, indicator=OhosPickerIndicator.background, dividerColor, backgroundColor, enabled=true) | 1 forms | `lib/src/widgets/ohos_picker.dart:91`
+- `OhosWheelPickerState` | class | extends State<OhosWheelPicker> | `lib/src/widgets/ohos_picker.dart:180`
+- `OhosTimePicker` | class | extends StatelessWidget | (key, required hour, required minute, second, onChanged, use24Hour=true, height=200, loop=true, enabled=true) | 1 forms | `lib/src/widgets/ohos_picker.dart:476`
+- `OhosDatePicker` | class | extends StatefulWidget | (key, required year, required month, required day, onChanged, minYear=1900, maxYear=2100, height=200, loop=true, enabled=true) | 1 forms | `lib/src/widgets/ohos_picker.dart:572`
+- `showOhosPicker` | function | (required context, required title, required items, initialValue) | ✓ | `lib/src/widgets/ohos_picker.dart:739`
+- `OhosCalendarPicker` | class | extends StatefulWidget | (key, required value, required onChanged, start, end, firstDayOfWeek=DateTime.sunday) | `lib/src/widgets/ohos_picker.dart:839`
 
 ## `lib/src/widgets/ohos_point_light.dart`
 
@@ -321,15 +321,15 @@
 - `OhosPointLightOptions` | class | (color=Colors.white, intensity=10, height=150) | `lib/src/widgets/ohos_point_light.dart:45`
 - `OhosPointLightScope` | class | extends StatefulWidget | (key, required child) | `lib/src/widgets/ohos_point_light.dart:154`
 - `OhosLightSource` | class | extends StatefulWidget | (key, required child, sourceType=OhosPointLightSourceType.bright, options=const OhosPointLightOptions()) | ✓ | `lib/src/widgets/ohos_point_light.dart:214`
-- `OhosIlluminated` | class | extends StatefulWidget | (key, required child, illuminatedType=OhosPointLightIlluminatedType.borderContent, borderRadius=BorderRadius.zero, clipContent=true) | `lib/src/widgets/ohos_point_light.dart:431`
-- `resetResolvedLightCenters` | function | `lib/src/widgets/ohos_point_light.dart:596`
-- `ohosPointLightDirection` | function | (required lightCenter, required surface) | `lib/src/widgets/ohos_point_light.dart:814`
+- `OhosIlluminated` | class | extends StatefulWidget | (key, required child, illuminatedType=OhosPointLightIlluminatedType.borderContent, borderRadius=BorderRadius.zero, clipContent=true) | `lib/src/widgets/ohos_point_light.dart:428`
+- `resetResolvedLightCenters` | function | `lib/src/widgets/ohos_point_light.dart:587`
+- `ohosPointLightDirection` | function | (required lightCenter, required surface) | `lib/src/widgets/ohos_point_light.dart:802`
 
 ## `lib/src/widgets/ohos_popup.dart`
 
-- `OhosPopupMetrics` | class | () | `lib/src/widgets/ohos_popup.dart:12`
-- `OhosPopupPlacement` | enum | {bottom, top} | `lib/src/widgets/ohos_popup.dart:61`
-- `showOhosPopup` | function | (required context, required content, required targetKey, contentBuilder, dismissSignal, duration=const Duration(seconds: 2), placement=OhosPopupPlacement.bottom, showArrow=true, maxWidth) | ✓ | `lib/src/widgets/ohos_popup.dart:93`
+- `OhosPopupMetrics` | class | () | `lib/src/widgets/ohos_popup.dart:13`
+- `OhosPopupPlacement` | enum | {bottom, top} | `lib/src/widgets/ohos_popup.dart:62`
+- `showOhosPopup` | function | (required context, required content, required targetKey, contentBuilder, dismissSignal, duration=const Duration(seconds: 2), placement=OhosPopupPlacement.bottom, showArrow=true, maxWidth) | ✓ | `lib/src/widgets/ohos_popup.dart:94`
 
 ## `lib/src/widgets/ohos_press_feedback.dart`
 
@@ -342,13 +342,13 @@
 
 ## `lib/src/widgets/ohos_progress_indicator.dart`
 
-- `OhosProgressIndicatorVariant` | enum | {linear, ring, eclipse, scaleRing, capsule} | ⚠6 | `lib/src/widgets/ohos_progress_indicator.dart:17`
-- `OhosProgressMetrics` | class | () | 2 forms | `lib/src/widgets/ohos_progress_indicator.dart:53`
-- `ohosEclipsePath` | function | (rect, value) | `lib/src/widgets/ohos_progress_indicator.dart:115`
-- `ohosCapsuleProgressPath` | function | (required size, required value, required borderRadius) | `lib/src/widgets/ohos_progress_indicator.dart:158`
-- `ohosScaleRingDegrades` | function | (required radius, required scaleCount, required scaleWidth) | `lib/src/widgets/ohos_progress_indicator.dart:208`
-- `OhosProgressIndicator` | class | extends StatelessWidget | (key, value, transitionDuration=Duration.zero, color, backgroundColor, size, strokeWidth) | ✓ 5 forms | `lib/src/widgets/ohos_progress_indicator.dart:236`
-- `ohosProgressStrokeWidth` | function | (context) | `lib/src/widgets/ohos_progress_indicator.dart:795`
+- `OhosProgressIndicatorVariant` | enum | {linear, ring, eclipse, scaleRing, capsule} | ⚠6 | `lib/src/widgets/ohos_progress_indicator.dart:18`
+- `OhosProgressMetrics` | class | () | 2 forms | `lib/src/widgets/ohos_progress_indicator.dart:54`
+- `ohosEclipsePath` | function | (rect, value) | `lib/src/widgets/ohos_progress_indicator.dart:116`
+- `ohosCapsuleProgressPath` | function | (required size, required value, required borderRadius) | `lib/src/widgets/ohos_progress_indicator.dart:159`
+- `ohosScaleRingDegrades` | function | (required radius, required scaleCount, required scaleWidth) | `lib/src/widgets/ohos_progress_indicator.dart:209`
+- `OhosProgressIndicator` | class | extends StatelessWidget | (key, value, transitionDuration=Duration.zero, color, backgroundColor, size, strokeWidth) | ✓ 5 forms | `lib/src/widgets/ohos_progress_indicator.dart:237`
+- `ohosProgressStrokeWidth` | function | (context) | `lib/src/widgets/ohos_progress_indicator.dart:796`
 
 ## `lib/src/widgets/ohos_qr_code.dart`
 
@@ -357,14 +357,14 @@
 
 ## `lib/src/widgets/ohos_radio.dart`
 
-- `OhosRadioIndicator` | enum | {tick, dot, custom} | 1 forms | `lib/src/widgets/ohos_radio.dart:16`
-- `OhosRadio` | class | extends StatelessWidget | (key, required value, onChanged, indicator=OhosRadioIndicator.tick, indicatorBuilder, activeColor, checkedBackgroundColor, uncheckedBorderColor, indicatorColor, size=24) | 2 forms | `lib/src/widgets/ohos_radio.dart:61`
-- `OhosRadioGroup` | class | extends StatelessWidget | (key, required child) | `lib/src/widgets/ohos_radio.dart:206`
+- `OhosRadioIndicator` | enum | {tick, dot, custom} | 1 forms | `lib/src/widgets/ohos_radio.dart:17`
+- `OhosRadio` | class | extends StatelessWidget | (key, required value, onChanged, indicator=OhosRadioIndicator.tick, indicatorBuilder, activeColor, checkedBackgroundColor, uncheckedBorderColor, indicatorColor, size=24) | 2 forms | `lib/src/widgets/ohos_radio.dart:62`
+- `OhosRadioGroup` | class | extends StatelessWidget | (key, required child) | `lib/src/widgets/ohos_radio.dart:207`
 
 ## `lib/src/widgets/ohos_rating_bar.dart`
 
-- `OhosRatingMetrics` | class | () | `lib/src/widgets/ohos_rating_bar.dart:9`
-- `OhosRatingBar` | class | extends StatelessWidget | (key, required value, onChanged, count=OhosRatingMetrics.starCount, stepSize=OhosRatingMetrics.stepSize, indicator=false, starSize, activeColor, inactiveColor, activeIcon, inactiveIcon) | ✓ 1 forms ⚠9 | `lib/src/widgets/ohos_rating_bar.dart:48`
+- `OhosRatingMetrics` | class | () | `lib/src/widgets/ohos_rating_bar.dart:10`
+- `OhosRatingBar` | class | extends StatelessWidget | (key, required value, onChanged, count=OhosRatingMetrics.starCount, stepSize=OhosRatingMetrics.stepSize, indicator=false, starSize, activeColor, inactiveColor, activeIcon, inactiveIcon) | ✓ 1 forms ⚠9 | `lib/src/widgets/ohos_rating_bar.dart:49`
 
 ## `lib/src/widgets/ohos_responsive.dart`
 
@@ -380,26 +380,26 @@
 
 ## `lib/src/widgets/ohos_scrollbar.dart`
 
-- `OhosScrollbarMetrics` | class | () | `lib/src/widgets/ohos_scrollbar.dart:8`
-- `OhosScrollbar` | class | extends StatelessWidget | (key, required controller, child, thumbColor, thickness=OhosScrollbarMetrics.width, minThumbLength=OhosScrollbarMetrics.minThumbLength, edgeMargin=OhosScrollbarMetrics.edgeMargin, thumbRadius, thumbVisibility, expandOnInteraction=false) | 1 forms | `lib/src/widgets/ohos_scrollbar.dart:72`
+- `OhosScrollbarMetrics` | class | () | `lib/src/widgets/ohos_scrollbar.dart:9`
+- `OhosScrollbar` | class | extends StatelessWidget | (key, required controller, child, thumbColor, thickness=OhosScrollbarMetrics.width, minThumbLength=OhosScrollbarMetrics.minThumbLength, edgeMargin=OhosScrollbarMetrics.edgeMargin, thumbRadius, thumbVisibility, expandOnInteraction=false) | 1 forms | `lib/src/widgets/ohos_scrollbar.dart:73`
 
 ## `lib/src/widgets/ohos_search_bar.dart`
 
-- `OhosSearchBar` | class | extends StatefulWidget | (key, controller, focusNode, hintText='搜索', onChanged, onSubmitted, onClear, onCancel, cancelText='取消', enabled=true, autofocus=false, height=40, prefixIcon, borderRadius=OhosGeometry.radiusSearch, +4) | 6 forms | `lib/src/widgets/ohos_search_bar.dart:12`
+- `OhosSearchBar` | class | extends StatefulWidget | (key, controller, focusNode, hintText='搜索', onChanged, onSubmitted, onClear, onCancel, cancelText='取消', enabled=true, autofocus=false, height=40, prefixIcon, borderRadius=OhosGeometry.radiusSearch, +4) | 6 forms | `lib/src/widgets/ohos_search_bar.dart:13`
 
 ## `lib/src/widgets/ohos_segmented_button.dart`
 
-- `OhosSegmentType` | enum | {tab, capsule} | `lib/src/widgets/ohos_segmented_button.dart:11`
-- `OhosSegment` | class | (required label, required value, icon, selectedIcon) | `lib/src/widgets/ohos_segmented_button.dart:27`
-- `OhosSegmentedButton` | class | extends StatelessWidget | (key, required segments, type=OhosSegmentType.capsule, selected, onSelected, selectedValues, onSelectionChanged, multiply=false, enabled=true, height, maxWidth) | 4 forms | `lib/src/widgets/ohos_segmented_button.dart:84`
+- `OhosSegmentType` | enum | {tab, capsule} | `lib/src/widgets/ohos_segmented_button.dart:12`
+- `OhosSegment` | class | (required label, required value, icon, selectedIcon) | `lib/src/widgets/ohos_segmented_button.dart:28`
+- `OhosSegmentedButton` | class | extends StatelessWidget | (key, required segments, type=OhosSegmentType.capsule, selected, onSelected, selectedValues, onSelectionChanged, multiply=false, enabled=true, height, maxWidth) | 4 forms | `lib/src/widgets/ohos_segmented_button.dart:83`
 
 ## `lib/src/widgets/ohos_select.dart`
 
-- `OhosSelectMenuAlign` | enum | {start, center, end} | `lib/src/widgets/ohos_select.dart:15`
-- `OhosSelectArrowPosition` | enum | {end, start} | `lib/src/widgets/ohos_select.dart:31`
-- `OhosSelectMetrics` | class | () | `lib/src/widgets/ohos_select.dart:40`
-- `OhosSelectOption` | class | (required label, required value, icon) | `lib/src/widgets/ohos_select.dart:69`
-- `OhosSelect` | class | extends StatelessWidget | (key, required options, required value, required onChanged, label, enabled=true, style=OhosButtonStyle.plain, compact=false, selectedOptionBgColor, selectedOptionFontColor, optionBgColor, optionFontColor, showDefaultSelectedIcon=false, menuAlign=OhosSelectMenuAlign.start, +5) | 1 forms ⚠12 S | `lib/src/widgets/ohos_select.dart:102`
+- `OhosSelectMenuAlign` | enum | {start, center, end} | `lib/src/widgets/ohos_select.dart:16`
+- `OhosSelectArrowPosition` | enum | {end, start} | `lib/src/widgets/ohos_select.dart:32`
+- `OhosSelectMetrics` | class | () | `lib/src/widgets/ohos_select.dart:41`
+- `OhosSelectOption` | class | (required label, required value, icon) | `lib/src/widgets/ohos_select.dart:70`
+- `OhosSelect` | class | extends StatelessWidget | (key, required options, required value, required onChanged, label, enabled=true, style=OhosButtonStyle.plain, compact=false, selectedOptionBgColor, selectedOptionFontColor, optionBgColor, optionFontColor, showDefaultSelectedIcon=false, menuAlign=OhosSelectMenuAlign.start, +5) | 1 forms ⚠12 S | `lib/src/widgets/ohos_select.dart:103`
 
 ## `lib/src/widgets/ohos_selection_toolbar.dart`
 
@@ -416,13 +416,13 @@
 
 ## `lib/src/widgets/ohos_side_bar.dart`
 
-- `OhosSideBar` | class | extends StatelessWidget | (key, required sideBar, required content, isShowSideBar=true, onIsShowSideBarChanged, overlay=true, contentAreaMask=true, autoHide=true, width=240, backgroundColor, elevation=12, duration, curve=OhosGeometry.easeOut) | ✓ | `lib/src/widgets/ohos_side_bar.dart:38`
+- `OhosSideBar` | class | extends StatelessWidget | (key, required sideBar, required content, isShowSideBar=true, onIsShowSideBarChanged, overlay=true, contentAreaMask=true, autoHide=true, width=240, backgroundColor, elevation=12, duration, curve=OhosGeometry.easeOut) | ✓ | `lib/src/widgets/ohos_side_bar.dart:39`
 
 ## `lib/src/widgets/ohos_side_menu.dart`
 
-- `OhosSideMenuSubItem` | class | (required label, value, badgeCount, enabled=true) | `lib/src/widgets/ohos_side_menu.dart:9`
-- `OhosSideMenuItem` | class | (required label, icon, value, badgeCount, subItems=const <OhosSideMenuSubItem>[], enabled=true) | `lib/src/widgets/ohos_side_menu.dart:31`
-- `OhosSideMenu` | class | extends StatefulWidget | (key, required items, selectedValue, onSelected, padding=const EdgeInsets.symmetric( vertical: OhosGeometry.spaceXs, horizontal: OhosSideMenu.itemInset, )) | ✓ | `lib/src/widgets/ohos_side_menu.dart:92`
+- `OhosSideMenuSubItem` | class | (required label, value, badgeCount, enabled=true) | `lib/src/widgets/ohos_side_menu.dart:10`
+- `OhosSideMenuItem` | class | (required label, icon, value, badgeCount, subItems=const <OhosSideMenuSubItem>[], enabled=true) | `lib/src/widgets/ohos_side_menu.dart:32`
+- `OhosSideMenu` | class | extends StatefulWidget | (key, required items, selectedValue, onSelected, padding=const EdgeInsets.symmetric( vertical: OhosGeometry.spaceXs, horizontal: OhosSideMenu.itemInset, )) | ✓ | `lib/src/widgets/ohos_side_menu.dart:93`
 
 ## `lib/src/widgets/ohos_slider.dart`
 
@@ -433,7 +433,7 @@
 
 ## `lib/src/widgets/ohos_snack_bar.dart`
 
-- `showOhosSnackBar` | function | (context, duration=const Duration(seconds: 5), bool showActionArrow = false, bool showCloseButton = false, /// 定时浮条可关联页面的滚动控制器，滚动后自动收起。常驻模式忽略。 ScrollController? dismissOnScroll, bool resident = false, Widget? icon, String? title, String? content, Color? backgroundColor, ScaffoldMessengerState? customMessenger, }) | ✓ | `lib/src/widgets/ohos_snack_bar.dart:22`
+- `showOhosSnackBar` | function | (context, duration=const Duration(seconds: 5), bool showActionArrow = false, bool showCloseButton = false, /// 定时浮条可关联页面的滚动控制器，滚动后自动收起。常驻模式忽略。 ScrollController? dismissOnScroll, bool resident = false, Widget? icon, String? title, String? content, Color? backgroundColor, ScaffoldMessengerState? customMessenger, }) | ✓ | `lib/src/widgets/ohos_snack_bar.dart:23`
 
 ## `lib/src/widgets/ohos_stat_grid.dart`
 
@@ -446,21 +446,21 @@
 
 ## `lib/src/widgets/ohos_swiper.dart`
 
-- `OhosPageIndicatorType` | enum | {dot, digit} | `lib/src/widgets/ohos_swiper.dart:11`
-- `OhosPageIndicator` | class | extends StatelessWidget | (key, required count, required currentIndex, type=OhosPageIndicatorType.dot, activeColor, inactiveColor, dotSize, activeDotSize, spacing, digitSeparator='/', maxDisplayCount, onSelected, mask=false, dotBuilder) | 2 forms | `lib/src/widgets/ohos_swiper.dart:43`
-- `OhosSwiper` | class | extends StatefulWidget | (key, required children, height, autoPlay=false, autoPlayInterval=const Duration(seconds: 4), loop=true, indicator=true, maxDisplayCount, indicatorMask=false, indicatorType=OhosPageIndicatorType.dot, showArrows=false, onPageChanged, controller, clipRadius) | 1 forms | `lib/src/widgets/ohos_swiper.dart:277`
+- `OhosPageIndicatorType` | enum | {dot, digit} | `lib/src/widgets/ohos_swiper.dart:13`
+- `OhosPageIndicator` | class | extends StatelessWidget | (key, required count, required currentIndex, type=OhosPageIndicatorType.dot, activeColor, inactiveColor, dotSize, activeDotSize, spacing, digitSeparator='/', maxDisplayCount, onSelected, mask=false, dotBuilder) | 2 forms | `lib/src/widgets/ohos_swiper.dart:45`
+- `OhosSwiper` | class | extends StatefulWidget | (key, required children, height, autoPlay=false, autoPlayInterval=const Duration(seconds: 4), loop=true, indicator=true, maxDisplayCount, indicatorMask=false, indicatorType=OhosPageIndicatorType.dot, showArrows=false, onPageChanged, controller, clipRadius) | 1 forms | `lib/src/widgets/ohos_swiper.dart:289`
 
 ## `lib/src/widgets/ohos_switch.dart`
 
-- `OhosSwitchStyle` | class | (pointRadius, unselectedColor, pointColor, trackBorderRadius) | `lib/src/widgets/ohos_switch.dart:26`
-- `OhosSwitch` | class | extends StatefulWidget | (key, required value, onChanged, activeColor, inactiveColor, size=const Size(50, 30), style=const OhosSwitchStyle(), pointColor) | 2 forms | `lib/src/widgets/ohos_switch.dart:107`
+- `OhosSwitchStyle` | class | (pointRadius, unselectedColor, pointColor, trackBorderRadius) | `lib/src/widgets/ohos_switch.dart:27`
+- `OhosSwitch` | class | extends StatefulWidget | (key, required value, onChanged, activeColor, inactiveColor, size=const Size(50, 30), style=const OhosSwitchStyle(), pointColor) | 2 forms | `lib/src/widgets/ohos_switch.dart:108`
 
 ## `lib/src/widgets/ohos_tab_bar.dart`
 
-- `OhosTabBarType` | enum | {underline, capsule} | `lib/src/widgets/ohos_tab_bar.dart:9`
-- `OhosTabBarDividerMode` | enum | {visible, none, followScroll} | 1 forms | `lib/src/widgets/ohos_tab_bar.dart:19`
-- `OhosTabBarDividerOptions` | class | (mode=OhosTabBarDividerMode.visible, color, strokeWidth=1, startMargin=0, endMargin=0, followStartOffset=0, followEndOffset=20) | `lib/src/widgets/ohos_tab_bar.dart:32`
-- `OhosTabBar` | class | extends StatelessWidget | (key, required tabs, followPage=false, controller, isScrollable=false, height=48, type=OhosTabBarType.underline, indicatorColor, backgroundColor, showDivider=false, divider, dividerStyle, scrollController) | 2 forms | `lib/src/widgets/ohos_tab_bar.dart:70`
+- `OhosTabBarType` | enum | {underline, capsule} | `lib/src/widgets/ohos_tab_bar.dart:10`
+- `OhosTabBarDividerMode` | enum | {visible, none, followScroll} | 1 forms | `lib/src/widgets/ohos_tab_bar.dart:20`
+- `OhosTabBarDividerOptions` | class | (mode=OhosTabBarDividerMode.visible, color, strokeWidth=1, startMargin=0, endMargin=0, followStartOffset=0, followEndOffset=20) | `lib/src/widgets/ohos_tab_bar.dart:33`
+- `OhosTabBar` | class | extends StatelessWidget | (key, required tabs, followPage=false, controller, isScrollable=false, height=48, type=OhosTabBarType.underline, indicatorColor, backgroundColor, showDivider=false, divider, dividerStyle, scrollController) | 2 forms | `lib/src/widgets/ohos_tab_bar.dart:71`
 
 ## `lib/src/widgets/ohos_tabs_width.dart`
 
@@ -470,8 +470,8 @@
 
 ## `lib/src/widgets/ohos_text.dart`
 
-- `OhosTextLevel` | enum | {displayLarge, displayMedium, headlineLarge, headlineMedium, titleLarge, titleMedium, titleSmall, bodyLarge...} | `lib/src/widgets/ohos_text.dart:6`
-- `OhosText` | class | extends StatelessWidget | (data, level=OhosTextLevel.bodyLarge, this.color, this.maxLines, this.overflow, this.textAlign, this.marquee = false, }) | 1 forms | `lib/src/widgets/ohos_text.dart:50`
+- `OhosTextLevel` | enum | {displayLarge, displayMedium, headlineLarge, headlineMedium, titleLarge, titleMedium, titleSmall, bodyLarge...} | `lib/src/widgets/ohos_text.dart:7`
+- `OhosText` | class | extends StatelessWidget | (data, level=OhosTextLevel.bodyLarge, this.color, this.maxLines, this.overflow, this.textAlign, this.marquee = false, }) | 1 forms | `lib/src/widgets/ohos_text.dart:51`
 
 ## `lib/src/widgets/ohos_text_clock.dart`
 
@@ -482,10 +482,10 @@
 
 ## `lib/src/widgets/ohos_text_field.dart`
 
-- `OhosTextFieldVariant` | enum | {underline, filled, capsule, inline} | 4 forms | `lib/src/widgets/ohos_text_field.dart:9`
-- `OhosInputCounterOptions` | class | (thresholdPercentage, highlightBorder=true) | 1 forms | `lib/src/widgets/ohos_text_field.dart:56`
-- `OhosTextFieldMetrics` | class | () | 2 forms | `lib/src/widgets/ohos_text_field.dart:123`
-- `OhosTextField` | class | extends StatefulWidget | (key, controller, focusNode, hintText, labelText, prefixIcon, suffixIcon, errorText, obscureText=false, enabled=true, keyboardType, textInputAction, onChanged, onSubmitted, +13) | 2 forms | `lib/src/widgets/ohos_text_field.dart:281`
+- `OhosTextFieldVariant` | enum | {underline, filled, capsule, inline} | 4 forms | `lib/src/widgets/ohos_text_field.dart:10`
+- `OhosInputCounterOptions` | class | (thresholdPercentage, highlightBorder=true) | 1 forms | `lib/src/widgets/ohos_text_field.dart:57`
+- `OhosTextFieldMetrics` | class | () | 2 forms | `lib/src/widgets/ohos_text_field.dart:124`
+- `OhosTextField` | class | extends StatefulWidget | (key, controller, focusNode, hintText, labelText, prefixIcon, suffixIcon, errorText, obscureText=false, enabled=true, keyboardType, textInputAction, onChanged, onSubmitted, +13) | 2 forms | `lib/src/widgets/ohos_text_field.dart:282`
 
 ## `lib/src/widgets/ohos_theme_toggle_button.dart`
 
@@ -493,14 +493,14 @@
 
 ## `lib/src/widgets/ohos_toast.dart`
 
-- `OhosToastMetrics` | class | () | `lib/src/widgets/ohos_toast.dart:15`
-- `OhosToastPosition` | enum | {top, bottom, center} | `lib/src/widgets/ohos_toast.dart:68`
-- `showOhosToast` | function | (context, message, duration=const Duration(seconds: 2), OhosToastPosition position = OhosToastPosition.bottom, IconData? icon, bool lightMaterial = false, }) | ✓ | `lib/src/widgets/ohos_toast.dart:86`
-- `OhosToast` | class | extends StatelessWidget | (key, required message, icon, maxWidth, lightMaterial=false) | `lib/src/widgets/ohos_toast.dart:281`
+- `OhosToastMetrics` | class | () | `lib/src/widgets/ohos_toast.dart:16`
+- `OhosToastPosition` | enum | {top, bottom, center} | `lib/src/widgets/ohos_toast.dart:69`
+- `showOhosToast` | function | (context, message, duration=const Duration(seconds: 2), OhosToastPosition position = OhosToastPosition.bottom, IconData? icon, bool lightMaterial = false, }) | ✓ | `lib/src/widgets/ohos_toast.dart:87`
+- `OhosToast` | class | extends StatelessWidget | (key, required message, icon, maxWidth, lightMaterial=false) | `lib/src/widgets/ohos_toast.dart:282`
 
 ## `lib/src/widgets/ohos_toggle_button.dart`
 
-- `OhosToggleButton` | class | extends StatelessWidget | (key, required value, required onChanged, required child, icon, enabled=true, focusNode, padding=const EdgeInsets.symmetric(horizontal: 24, vertical: 10)) | 1 forms | `lib/src/widgets/ohos_toggle_button.dart:9`
+- `OhosToggleButton` | class | extends StatelessWidget | (key, required value, required onChanged, required child, icon, enabled=true, focusNode, padding=const EdgeInsets.symmetric(horizontal: 24, vertical: 10)) | 1 forms | `lib/src/widgets/ohos_toggle_button.dart:10`
 
 ## `lib/src/widgets/ohos_toolbar.dart`
 

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_light_material.dart';
@@ -492,7 +493,7 @@ class OhosNavigationScaffold extends StatelessWidget {
       return visible ? child : const SizedBox.shrink();
     }
     return AnimatedSize(
-      duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+      duration: ohosMotion(context, OhosGeometry.durationShort),
       curve: OhosGeometry.easeOut,
       alignment: Alignment.topCenter,
       child: visible
@@ -518,7 +519,8 @@ class OhosNavigationScaffold extends StatelessWidget {
       result = OhosLightMaterial(
         level: OhosLightMaterialLevel.ultraThin,
         showShadow: false,
-        gradientFade: OhosLightFade.top,
+        gradientFade: OhosLightFade.bottom,
+        gradientExtent: 32,
         child: content,
       );
     } else {

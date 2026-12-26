@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_chip_metrics.dart';
-import '../theme/ohos_geometry.dart';
 import '../theme/ohos_contrast.dart';
+import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -218,7 +219,7 @@ class OhosChip extends StatelessWidget {
     final Widget? trailing = onExpansionChanged != null
         ? AnimatedRotation(
             turns: expanded ? 0.5 : 0,
-            duration: policy.scaleMotion(OhosGeometry.durationShort),
+            duration: ohosMotion(context, OhosGeometry.durationShort),
             child: const Icon(Icons.expand_more),
           )
         : selected

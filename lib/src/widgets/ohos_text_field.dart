@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
 import 'ohos_selection_toolbar.dart';
@@ -702,7 +703,7 @@ class _OhosTextFieldState extends State<OhosTextField> {
       cursorColor: highlight,
       cursorErrorColor: theme.dangerColor,
       cursorOpacityAnimates:
-          theme.policy.scaleMotion(const Duration(milliseconds: 100)) !=
+          ohosMotion(context, const Duration(milliseconds: 100)) !=
               Duration.zero &&
           !MediaQuery.disableAnimationsOf(context),
       enabled: widget.enabled,

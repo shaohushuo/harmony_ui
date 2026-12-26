@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_press_feedback.dart';
@@ -189,10 +190,8 @@ void showOhosSnackBar(
       ),
     ),
     snackBarAnimationStyle: AnimationStyle(
-      duration: theme.policy.scaleMotion(const Duration(milliseconds: 250)),
-      reverseDuration: theme.policy.scaleMotion(
-        const Duration(milliseconds: 200),
-      ),
+      duration: ohosMotion(context, const Duration(milliseconds: 250)),
+      reverseDuration: ohosMotion(context, const Duration(milliseconds: 200)),
     ),
   );
   if (!sticky && dismissOnScroll != null) {

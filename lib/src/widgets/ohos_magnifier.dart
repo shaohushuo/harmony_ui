@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
 import '../theme/ohos_theme.dart';
 import 'ohos_magnifier_position.dart';
 
@@ -112,7 +113,7 @@ class OhosMagnifier extends StatelessWidget {
     // 动画在灰阶屏上会留拖影，策略说不能动就一次到位
     final Widget body =
         animate &&
-            policy.scaleMotion(OhosGeometry.durationShort) != Duration.zero
+            ohosMotion(context, OhosGeometry.durationShort) != Duration.zero
         ? TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: 1),
             duration: OhosGeometry.durationShort,

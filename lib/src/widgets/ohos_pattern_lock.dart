@@ -7,9 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../theme/ohos_theme.dart';
-import '../theme/ohos_stroke.dart';
 import '../theme/ohos_geometry.dart';
+import '../theme/ohos_motion.dart';
+import '../theme/ohos_stroke.dart';
+import '../theme/ohos_theme.dart';
 
 /// A 3x3 pattern lock input (图案锁 in the HarmonyOS guideline).
 ///
@@ -391,7 +392,7 @@ class _OhosPatternLockState extends State<OhosPatternLock> {
           onPointerCancel: _onPointerCancel,
           child: TweenAnimationBuilder<double>(
             key: ValueKey(_pattern.length),
-            duration: theme.policy.scaleMotion(OhosGeometry.durationShort),
+            duration: ohosMotion(context, OhosGeometry.durationShort),
             curve: OhosGeometry.easeOut,
             tween: Tween(begin: _pattern.isEmpty ? 1.0 : 0.0, end: 1.0),
             builder: (context, progress, _) => CustomPaint(
