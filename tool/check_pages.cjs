@@ -6,7 +6,9 @@ async function checkDock(page) {
   const layout = await page.evaluate(() => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     const dock = box('.dock'),
-      screen = box('.display'),
+      screen = box(
+        document.querySelector('#studio').dataset.variant === 'half' ? '.lowerScreen' : '.display',
+      ),
       apps = box('#apps');
     const buttons = Array.from(document.querySelectorAll('#apps button'), (b) =>
       b.getBoundingClientRect(),
@@ -37,6 +39,27 @@ async function checkDock(page) {
   });
   assert.deepEqual(layout, { anchored: true, separated: true, centered: true, row: true, local: true });
 }
+async function checkFoldedScreen(page) {
+  const result = await page.evaluate(() => {
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const upper = rect('.display'),
+      lower = rect('.lowerScreen'),
+      area = rect('#viewport');
+    const scale = upper.width / document.querySelector('.display').offsetWidth;
+    return {
+      hinge: Math.abs(upper.bottom - lower.top) < 1,
+      clear:
+        upper.bottom - rect('#preview').bottom >= 31.9 * scale &&
+        rect('#panelBrowse').top - lower.top >= 32 * scale,
+      projected: lower.width > upper.width && lower.height < upper.height,
+      fits:
+        lower.left >= area.left - 1 && lower.right <= area.right + 1 && lower.bottom <= area.bottom + 1,
+      separate: rect('#sceneTiles').bottom < rect('.dock').top,
+    };
+  });
+  assert.deepEqual(result, { hinge: true, clear: true, projected: true, fits: true, separate: true });
+}
+
 async function switchDevice(page, id) {
   const computer = id === 'pc' || id === 'foldpc';
   await page.click('[data-mode=' + (computer ? 'pc' : id) + ']');
@@ -127,8 +150,10 @@ async function check(page, base) {
   const variants = {
     'tablet-landscape': [1200, 748],
     'tablet-portrait': [800, 1148],
+    'foldpc-half': [1236, 762],
+    'foldpc-portrait': [1236, 1568],
     'foldpc-open': [1648, 1156],
-    'foldpc-half': [1236, 744],
+    'foldpc-portable': [1236, 744],
   };
   for (const mode of [
     'phone',
@@ -147,6 +172,21 @@ async function check(page, base) {
     const [model, pose] = mode.split('-');
     if (variants[mode]) {
       await switchDevice(page, model);
+      if (mode === 'foldpc-half') {
+        assert.equal(new URL(page.url()).searchParams.get('posture'), 'half');
+        await checkFoldedScreen(page);
+        assert.equal(await page.locator('#sceneTiles button').count(), 8);
+        await page.click('#sceneTiles [data-scene=album]');
+        await page.waitForSelector('#preview[data-rendered="沿岸相册"]');
+        assert.equal(await page.innerText('#title'), '沿岸相册');
+        assert.equal(await page.getAttribute('[data-scene=album]', 'aria-pressed'), 'true');
+        assert.match(await page.innerText('#filename'), /album/);
+        await page.click('#panelBrowse');
+        await page.click('#close');
+        await page.click('#minimize');
+        await page.click('#activeApp');
+        assert(await page.locator('#preview').isVisible());
+      }
       await page.click('button[data-variant=' + pose + ']');
       const key = model === 'tablet' ? 'orientation' : 'posture';
       assert.equal(new URL(page.url()).searchParams.get(key), pose);
@@ -157,10 +197,11 @@ async function check(page, base) {
       await page.click('[data-posture=' + pose + ']');
       assert.equal(new URL(page.url()).searchParams.get('posture'), pose);
     } else await switchDevice(page, mode);
+    assert.equal(await page.locator('#scenePanel').isVisible(), mode === 'foldpc-half');
     if (model === 'pc' || model === 'foldpc') await checkDock(page);
     assert.equal(await frame.evaluate(() => performance.timeOrigin), initial);
     for (let i = 0; i < items.length; i++) {
-      // Exercise the actual catalog buttons without scrolling a modal 750 times.
+      // Exercise the actual catalog buttons without scrolling a modal for each case.
       await page.evaluate((index) => {
         document.getElementById('browse').click();
         document.querySelectorAll('#choices button')[index].click();
@@ -187,6 +228,7 @@ async function check(page, base) {
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
     await checkDock(page);
+    await checkFoldedScreen(page);
     assert(
       await page.evaluate(() =>
         ['.tools', '.deviceswitch', '.actions', '#displayOptions', '#computers', '#variants'].every(

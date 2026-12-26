@@ -87,45 +87,54 @@
                     ><button id="retry" hidden>重新加载</button>
                   </div>
                 </div>
-                <div class="dock">
-                  <button id="desktopSearch" title="搜索场景与组件">
-                    <i></i><b></b
-                    ><svg viewBox="0 0 24 24">
-                      <circle cx="10" cy="10" r="7" />
-                      <path d="m15 15 6 6" /></svg
-                    >搜索
-                  </button>
-                  <div id="apps">
-                    <b></b
-                    ><button id="activeApp" title="打开 harmony_ui" aria-label="打开 harmony_ui">
-                      <img src="logo.svg" alt="" />
+                <div class="lowerScreen">
+                  <section id="scenePanel" aria-label="下屏场景切换">
+                    <div class="panelHeading">
+                      <h2>应用场景</h2>
+                      <button id="panelBrowse">全部组件 <i data-icon="grid"></i></button>
+                    </div>
+                    <div id="sceneTiles"></div>
+                  </section>
+                  <div class="dock">
+                    <button id="desktopSearch" title="搜索场景与组件">
+                      <i></i><b></b
+                      ><svg viewBox="0 0 24 24">
+                        <circle cx="10" cy="10" r="7" />
+                        <path d="m15 15 6 6" /></svg
+                      >搜索
                     </button>
-                  </div>
-                  <div class="tray" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></svg>
-                    <strong>中</strong>
-                    <svg viewBox="0 0 24 24">
-                      <rect x="2" y="5" width="20" height="14" rx="3" />
-                      <path d="M6 10h.1m4 0h.1m4 0h.1m4 0h.1M7 14h10" />
-                    </svg>
-                    <b></b>
-                    <svg viewBox="0 0 24 24">
-                      <path fill="currentColor" d="M2 9h4l5-5v16l-5-5H2Z" />
-                      <path d="M15 8q4 4 0 8m3-11q7 7 0 14" />
-                    </svg>
-                    <svg viewBox="0 0 24 24">
-                      <path d="M2 8q10-9 20 0M5 12q7-7 14 0M8 16q4-4 8 0M12 19h.1" />
-                    </svg>
-                    <svg viewBox="0 0 28 24">
-                      <rect x="1" y="6" width="22" height="12" rx="3" />
-                      <path d="M26 10v4" />
-                      <rect x="4" y="9" width="14" height="6" rx="1" fill="currentColor" />
-                    </svg>
-                    <b></b><time>8:08<br />8月8日</time>
-                    <svg viewBox="0 0 24 24">
-                      <path fill="currentColor" d="M4 17h16l-2-4V9C18 0 6 0 6 9v4Z" />
-                      <path d="M11 20h2" /></svg
-                    ><i></i>
+                    <div id="apps">
+                      <b></b
+                      ><button id="activeApp" title="打开 harmony_ui" aria-label="打开 harmony_ui">
+                        <img src="logo.svg" alt="" />
+                      </button>
+                    </div>
+                    <div class="tray" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></svg>
+                      <strong>中</strong>
+                      <svg viewBox="0 0 24 24">
+                        <rect x="2" y="5" width="20" height="14" rx="3" />
+                        <path d="M6 10h.1m4 0h.1m4 0h.1m4 0h.1M7 14h10" />
+                      </svg>
+                      <b></b>
+                      <svg viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M2 9h4l5-5v16l-5-5H2Z" />
+                        <path d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+                      </svg>
+                      <svg viewBox="0 0 24 24">
+                        <path d="M2 8q10-9 20 0M5 12q7-7 14 0M8 16q4-4 8 0M12 19h.1" />
+                      </svg>
+                      <svg viewBox="0 0 28 24">
+                        <rect x="1" y="6" width="22" height="12" rx="3" />
+                        <path d="M26 10v4" />
+                        <rect x="4" y="9" width="14" height="6" rx="1" fill="currentColor" />
+                      </svg>
+                      <b></b><time>8:08<br />8月8日</time>
+                      <svg viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M4 17h16l-2-4V9C18 0 6 0 6 9v4Z" />
+                        <path d="M11 20h2" /></svg
+                      ><i></i>
+                    </div>
                   </div>
                 </div>
               </div>

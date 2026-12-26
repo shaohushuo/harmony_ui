@@ -1281,7 +1281,14 @@ dialog {
   transform: none;
   outline: 1px solid;
 }
-/* Folded laptop with a foreshortened keyboard, or a continuous 4:3 panel. */
+/* MateBook Fold. One portrait canvas bends along its horizontal center line. */
+.lowerScreen {
+  display: contents;
+}
+#scenePanel,
+[data-device='foldpc']:not([data-variant='portable']) .base {
+  display: none;
+}
 #studio[data-device='foldpc'] #frame {
   padding: 0 0 12px;
 }
@@ -1295,23 +1302,168 @@ dialog {
 [data-device='foldpc'] .display {
   border-radius: 22px;
 }
-[data-device='foldpc'][data-variant='open'] .base {
-  display: none;
-}
-[data-device='foldpc'][data-variant='open'] .display:after {
+[data-device='foldpc']:is([data-variant='open'], [data-variant='portrait']) .display:after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 48%, #0001 49.8%, #fff1 50.3%, transparent 52%);
+  background: linear-gradient(
+    var(--axis, 90deg),
+    transparent 48%,
+    #0001 49.8%,
+    #fff1 50.3%,
+    transparent 52%
+  );
+}
+[data-device='foldpc'][data-variant='portrait'] .display {
+  --axis: 180deg;
 }
 #studio[data-device='foldpc'][data-variant='half'] #frame {
+  /* Allow for the projected bottom edge and the rim in fit(). */
+  padding: 0 162px 580px;
+}
+[data-variant='half'] .screen {
+  padding-bottom: 0;
+  border-radius: 42px 42px 0 0;
+  overflow: visible;
+}
+[data-variant='half'] .display {
+  height: calc(var(--appHeight) + 30px + 32px);
+  border-radius: 22px 22px 0 0;
+  overflow: visible;
+}
+[data-variant='half'] .appWindow {
+  bottom: 32px;
+  border-radius: inherit;
+  overflow: hidden;
+}
+[data-variant='half'] .lowerScreen {
+  position: absolute;
+  display: block;
+  inset: 100% 0 auto;
+  height: 100%;
+  transform-origin: top center;
+  transform: perspective(3850px) rotateX(57deg);
+  background: inherit;
+  border-radius: 0 0 22px 22px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 23px #0d1014,
+    0 0 0 26px #ae9680,
+    0 0 0 29px #312721,
+    0 12px 0 29px #63534a;
+  clip-path: inset(0 -40px -48px);
+}
+[data-variant='half'] .display:after,
+[data-variant='half'] .lowerScreen:before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 32px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #081625a8);
+}
+[data-variant='half'] .lowerScreen:before {
+  inset: 0 0 auto;
+  background: linear-gradient(#081625a8, #fff3 70%, transparent);
+}
+[data-variant='half'] #scenePanel {
+  display: grid;
+  gap: 30px;
+  padding: 68px 76px;
+  color: var(--ink);
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+}
+.panelHeading h2 {
+  font-size: 52px;
+}
+#panelBrowse {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #0a233fbd;
+  color: white;
+  border-radius: 60px;
+  padding: 9px 32px;
+  font-size: 36px;
+}
+#panelBrowse svg {
+  width: 38px;
+  height: 38px;
+}
+#sceneTiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+}
+#sceneTiles button {
+  padding: 9px;
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 8px 24px #0828592b;
+  font-size: 32px;
+  font-weight: 600;
+}
+#sceneTiles img {
+  display: block;
+  width: 100%;
+  height: 176px;
+  border-radius: 26px;
+  object-fit: cover;
+  object-position: center 8%;
+  margin-bottom: 4px;
+}
+#sceneTiles button[aria-pressed='true'],
+#sceneTiles button:hover,
+#panelBrowse:hover {
+  background: var(--accent);
+  color: white;
+}
+.ink [data-device='foldpc'] .display,
+.ink [data-variant='half'] .lowerScreen {
+  outline: 4px solid var(--print);
+  outline-offset: -4px;
+}
+.ink [data-variant='half'] .display:after,
+.ink [data-variant='half'] .lowerScreen:before {
+  background: var(--paper);
+  border-inline: 4px solid var(--print);
+  border-bottom: 2px solid var(--print);
+}
+.ink [data-variant='half'] .lowerScreen:before {
+  border-bottom: none;
+  border-top: 2px solid var(--print);
+}
+.ink :is(#sceneTiles button, #panelBrowse, .panelHeading) {
+  color: var(--print);
+  background: var(--paper);
+  text-shadow: none;
+  box-shadow: none;
+}
+.ink :is(#sceneTiles button, #panelBrowse) {
+  border: 2px solid var(--print);
+}
+.ink #sceneTiles button[aria-pressed='true'],
+.ink #sceneTiles button:hover,
+.ink #panelBrowse:hover {
+  background: var(--print);
+  color: var(--paper);
+}
+/* Portable mode covers the lower panel with a physical keyboard. */
+#studio[data-device='foldpc'][data-variant='portable'] #frame {
   padding: 0 72px 146px;
 }
-[data-device='foldpc'][data-variant='half'] .screen {
+[data-device='foldpc'][data-variant='portable'] .screen {
   border-radius: 40px 40px 12px 12px;
 }
-[data-device='foldpc'][data-variant='half'] .base {
+[data-device='foldpc'][data-variant='portable'] .base {
   height: 148px;
   background: linear-gradient(170deg, #15161d, #4a4545 60%, #222128);
   border: 6px solid #383337;
@@ -1319,7 +1471,7 @@ dialog {
   clip-path: polygon(5% 0, 95% 0, 100% 92%, 99% 100%, 1% 100%, 0 92%);
   border-radius: 8px 8px 30px 30px;
 }
-[data-device='foldpc'][data-variant='half'] .base:before {
+[data-device='foldpc'][data-variant='portable'] .base:before {
   content: '';
   display: block;
   width: 84%;
@@ -1330,7 +1482,7 @@ dialog {
     repeating-linear-gradient(90deg, #151519 0 63px, #393838 63px 69px);
   transform: perspective(380px) rotateX(13deg);
 }
-[data-device='foldpc'][data-variant='half'] .base:after {
+[data-device='foldpc'][data-variant='portable'] .base:after {
   height: 34px;
   width: 29%;
   border: 1px solid #18181c;
@@ -1387,7 +1539,8 @@ dialog {
   background: url(media/night.jpg) center/cover;
 }
 @media (max-width: 940px) {
-  #studio[data-device='tablet'][data-variant='portrait'] {
+  #studio[data-device='tablet'][data-variant='portrait'],
+  #studio[data-device='foldpc'][data-variant='portrait'] {
     height: clamp(620px, 92dvh, 920px);
   }
   #studio[data-device='tablet'][data-variant='landscape'],

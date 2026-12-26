@@ -12,7 +12,12 @@ const displays = {
   foldpc: {
     name: 'MateBook Fold',
     key: 'posture',
-    variants: { open: ['展开 · 18″', 1648, 1236], half: ['半屏 · 13″', 1236, 824] },
+    variants: {
+      half: ['折叠态', 1236, 1648],
+      portrait: ['竖展态', 1236, 1648],
+      open: ['横展态', 1648, 1236],
+      portable: ['便携态', 1236, 824],
+    },
   },
 };
 for (const [id, display] of Object.entries(displays)) {
@@ -26,6 +31,9 @@ for (const [id, display] of Object.entries(displays)) {
 function displaySize(id) {
   const display = displays[id];
   const [, width, height] = display.variants[display.current];
+  // The folded display reserves 32 logical pixels on each side of its horizontal axis.
+  // Only the upper panel has a title bar. The Dock belongs to the lower panel.
+  if (id === 'foldpc' && display.current === 'half') return [width, height / 2 - 30 - 32];
   return [width, height - (id === 'tablet' ? 52 : 80)];
 }
 // Display pixels in portrait or unfolded orientation. See doc/DEMO-DEPLOYMENT.md.
@@ -235,6 +243,17 @@ function setWindow(state) {
   $('size').textContent = iframe.clientWidth + ' × ' + iframe.clientHeight + ' · 模拟视口';
 }
 function initDesktop() {
+  $('panelBrowse').onclick = browse;
+  for (const [id, scene] of Object.entries(scenes)) {
+    const tile = choice(scene.name, () => select(id), false);
+    tile.dataset.scene = id;
+    const preview = new Image();
+    preview.alt = '';
+    preview.loading = 'lazy';
+    preview.src = 'media/' + id + '.jpg';
+    tile.prepend(preview);
+    $('sceneTiles').append(tile);
+  }
   const launchers = [
     ['launch', '全部场景与组件', browse],
     ['windows', '切换窗口大小', toggleWindow],
@@ -368,6 +387,8 @@ function showDocs(id) {
 function select(id, focus) {
   if ($('studio').dataset.window === 'minimized') setWindow('maximized');
   current = id;
+  for (const tile of all('#sceneTiles button'))
+    tile.setAttribute('aria-pressed', String(tile.dataset.scene === id));
   const scene = scenes[id],
     entry = scene || controls[id];
   const group = Object.keys(scene ? scenes : controls);

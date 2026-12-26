@@ -1,6 +1,6 @@
 const icons = {
   tablet: 'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm6 13h4',
-  foldpc: 'M3 16V5q0-2 2-2h14q2 0 2 2v11H3l-2 4h22l-2-4M12 4v11',
+  foldpc: 'M4 13V5q0-2 2-2h12q2 0 2 2v8l2 7H2l2-7h16M10 17h4',
   fold: 'M3 4Q6 2 12 4Q18 2 21 4V20Q18 18 12 20Q6 18 3 20ZM12 4v16',
   folder: 'M2 19V5h7l3 3h10v11Z',
   picture: 'M3 4h18v16H3zM3 17l6-6 6 6 3-3 3 3M16 8h.1',
