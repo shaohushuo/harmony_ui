@@ -227,6 +227,20 @@ void main() {
           themes['dark']!,
         ),
       );
+      expect(
+        find.descendant(
+          of: find.byType(ShaderMask),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BackdropFilter),
+          matching: find.byType(ShaderMask),
+        ),
+        findsOneWidget,
+      );
       final pixels = await _frame(tester);
       for (final y in [2, 68]) {
         expect(pixels.getUint32((y * 240 + 120) * 4), 0xff0000ff);

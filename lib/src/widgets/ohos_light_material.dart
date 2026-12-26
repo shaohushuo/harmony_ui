@@ -372,14 +372,15 @@ class OhosLightMaterial extends StatelessWidget {
     }
 
     // 渐变只作用于材质。子项决定尺寸并最后绘制，标题和按钮不经 ShaderMask。
+    final fading = gradientFade != OhosLightFade.none && gradientExtent > 0;
+    final blur = blurSigma > 0
+        ? ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma)
+        : null;
     Widget layers = Stack(
       fit: StackFit.expand,
       children: [
-        if (blurSigma > 0)
-          BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-            child: const SizedBox.expand(),
-          ),
+        if (blur != null && !fading)
+          BackdropFilter(filter: blur, child: const SizedBox.expand()),
         if (scatterIntensity > 0)
           _OhosBackdropScatter(
             borderRadius: border,
@@ -404,7 +405,7 @@ class OhosLightMaterial extends StatelessWidget {
         ),
       ],
     );
-    if (gradientFade != OhosLightFade.none && gradientExtent > 0) {
+    if (fading) {
       final top = gradientFade == OhosLightFade.top;
       layers = ShaderMask(
         shaderCallback: (bounds) => LinearGradient(
@@ -421,6 +422,11 @@ class OhosLightMaterial extends StatelessWidget {
         blendMode: BlendMode.dstIn,
         child: layers,
       );
+    }
+    // ShaderMask 使用离屏图层。模糊放在它的子树里会采到空白，
+    // 尤其滚动到标题栏背后的正文仍然清晰。先采样页面，再画渐隐色层。
+    if (fading && blur != null) {
+      layers = BackdropFilter(filter: blur, child: layers);
     }
     return DecoratedBox(
       decoration: BoxDecoration(

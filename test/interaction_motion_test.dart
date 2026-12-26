@@ -18,6 +18,35 @@ Widget _host(Widget child, OhosThemeData theme, {bool reduced = false}) =>
     );
 
 void main() {
+  testWidgets('沉浸分类逐项绘制、独立点按，普通组和墨屏不增加材质', (tester) async {
+    int? choice;
+    for (final theme in [OhosThemeData.light(), OhosThemeData.ink()]) {
+      for (final light in [false, true]) {
+        await tester.pumpWidget(
+          _host(
+            OhosChipGroup(
+              lightMaterial: light,
+              onSelected: (i) => choice = i,
+              items: const [
+                OhosChipItem(label: Text('策略')),
+                OhosChipItem(label: Text('动作')),
+              ],
+            ),
+            theme,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final count = light && theme.policy.allowsGlow ? 2 : 0;
+        expect(find.byType(OhosLightMaterial), findsNWidgets(count));
+        expect(find.byType(OhosPressShadow), findsNWidgets(count));
+        choice = null;
+        await tester.tap(find.text('动作'));
+        await tester.pumpAndSettle();
+        expect(choice, 1);
+      }
+    }
+  });
+
   for (final effect in [
     OhosAppBarScrollEffectType.commonBlur,
     OhosAppBarScrollEffectType.gradientBlur,

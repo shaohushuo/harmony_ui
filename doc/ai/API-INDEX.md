@@ -138,9 +138,9 @@
 
 ## `lib/src/widgets/ohos_chip_group.dart`
 
-- `OhosChipGroupSize` | typedef | `lib/src/widgets/ohos_chip_group.dart:14`
-- `OhosChipItem` | class | (required label, icon, selectedIcon, suffixIcon, allowClose=false, onClose) | 5 forms | `lib/src/widgets/ohos_chip_group.dart:18`
-- `OhosChipGroup` | class | extends StatelessWidget | (key, required items, selectedIndex=0, onSelected, multiple=false, selectedIndexes, onSelectionChanged, size=OhosChipGroupSize.normal, spacing=OhosGeometry.spaceXs, startSpace=16, endSpace=16, padding=const EdgeInsets.symmetric(vertical: 14), scrollable=false, activeColor, +1) | ✓ 7 forms ⚠7 S | `lib/src/widgets/ohos_chip_group.dart:79`
+- `OhosChipGroupSize` | typedef | `lib/src/widgets/ohos_chip_group.dart:16`
+- `OhosChipItem` | class | (required label, icon, selectedIcon, suffixIcon, allowClose=false, onClose) | 5 forms | `lib/src/widgets/ohos_chip_group.dart:20`
+- `OhosChipGroup` | class | extends StatelessWidget | (key, required items, selectedIndex=0, onSelected, multiple=false, selectedIndexes, onSelectionChanged, size=OhosChipGroupSize.normal, spacing=OhosGeometry.spaceXs, startSpace=16, endSpace=16, padding=const EdgeInsets.symmetric(vertical: 14), scrollable=false, activeColor, +2) | ✓ 7 forms ⚠7 S | `lib/src/widgets/ohos_chip_group.dart:81`
 
 ## `lib/src/widgets/ohos_color_picker.dart`
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:harmony_icons/harmony_icons.dart';
 import 'package:harmony_ui/harmony_ui.dart';
 
+import 'official/official_gallery.dart';
 import 'pages/action_page.dart';
 import 'pages/app_bar_title_page.dart';
 import 'pages/container_page.dart';
@@ -71,6 +72,12 @@ class HomePage extends StatelessWidget {
       subtitle: '在完整页面中体验 42 个控件',
       icon: Icons.dashboard_outlined,
       builder: (BuildContext context) => const SceneGallery(),
+    ),
+    GalleryCategory(
+      title: '官方案例',
+      subtitle: '沉浸光感 · 探索和游戏',
+      icon: Icons.auto_awesome_outlined,
+      builder: (BuildContext context) => const OfficialGallery(),
     ),
     GalleryCategory(
       title: '导航类',

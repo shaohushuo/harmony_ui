@@ -5,6 +5,8 @@ import '../theme/ohos_geometry.dart';
 import '../theme/ohos_motion.dart';
 import '../theme/ohos_stroke.dart';
 import '../theme/ohos_theme.dart';
+import 'ohos_light_material.dart';
+import 'ohos_press_shadow.dart';
 
 /// Size of an [OhosChipGroup] item (`ChipSize`).
 ///
@@ -93,6 +95,7 @@ class OhosChipGroup extends StatelessWidget {
     this.scrollable = false,
     this.activeColor,
     this.backgroundColor,
+    this.lightMaterial = false,
   });
 
   /// The chips to display.
@@ -174,6 +177,11 @@ class OhosChipGroup extends StatelessWidget {
   /// Overrides the idle chip background color.
   final Color? backgroundColor;
 
+  /// Apply an interactive material to each chip, as in the immersive
+  /// classification header. Opaque selection fills stay above the backplate.
+  /// Screens without glow keep their regular fill and inside stroke.
+  final bool lightMaterial;
+
   /// Resolved chip geometry for [size].
   ///
   /// Read from [OhosChipMetrics] rather than recomputed here: the numbers are
@@ -192,7 +200,7 @@ class OhosChipGroup extends StatelessWidget {
     // `padding.vertical` 本身已经是**上下之和**，再塞进 vertical 就翻倍
     // （36 + 28 + 28 = 92）。这里直接把原 padding 的上下两值搬过来。
     final EdgeInsets resolved = padding.resolve(Directionality.of(context));
-    return resolved.top == 0 && resolved.bottom == 0
+    final padded = resolved.top == 0 && resolved.bottom == 0
         ? strip
         : Padding(
             padding: EdgeInsets.only(
@@ -201,12 +209,15 @@ class OhosChipGroup extends StatelessWidget {
             ),
             child: strip,
           );
+    // 留出组内纵向投影，同时约束横向滚动范围。
+    return lightMaterial ? ClipRect(child: padded) : padded;
   }
 
   Widget _scrollableStrip(BuildContext context) {
     if (scrollable) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        clipBehavior: lightMaterial ? Clip.none : Clip.hardEdge,
         child: _strip(context),
       );
     }
@@ -220,6 +231,7 @@ class OhosChipGroup extends StatelessWidget {
         // 这里仍然整行展示，但超出部分改为横向滚动，内容窄时保持原来的左对齐。
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: lightMaterial ? Clip.none : Clip.hardEdge,
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: constraints.maxWidth),
             child: Align(
@@ -279,9 +291,13 @@ class OhosChipGroup extends StatelessWidget {
     final OhosVisualPolicy policy = theme.policy;
     final OhosChipMetrics metrics = _metrics;
     final bool selected = _isSelected(index);
+    final lit = lightMaterial && policy.allowsGlow && policy.allowsBlur;
     final Color fill = selected
         ? (activeColor ?? theme.highlightColor)
-        : (backgroundColor ?? theme.compBackgroundGrayColor ?? theme.cardColor);
+        : (backgroundColor ??
+              (lit
+                  ? Colors.transparent
+                  : theme.compBackgroundGrayColor ?? theme.cardColor));
     final Color fg = selected
         ? theme.onHighlightColor
         : theme.textSecondaryColor;
@@ -297,7 +313,8 @@ class OhosChipGroup extends StatelessWidget {
     final Widget? leading = selected
         ? (items[index].selectedIcon ?? items[index].icon)
         : items[index].icon;
-    return GestureDetector(
+    final chip = GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (multiple) {
           final Set<int> next = Set<int>.of(_resolvedIndexes);
@@ -321,7 +338,9 @@ class OhosChipGroup extends StatelessWidget {
           // 官方给的是显式圆角（18 / 14），不是 `height / 2`。两档当前恰好
           // 等于折半值，但那是巧合 —— 胶囊观感是结果，不是来源。
           borderRadius: BorderRadius.circular(metrics.radius),
-          border: Border.fromBorderSide(ohosBorderSide(context, borderColor)),
+          border: lit
+              ? null
+              : Border.fromBorderSide(ohosBorderSide(context, borderColor)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -367,6 +386,20 @@ class OhosChipGroup extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+    if (!lit) return chip;
+    final radius = BorderRadius.circular(metrics.radius);
+    return OhosLightMaterial(
+      borderRadius: radius,
+      effectTuning: const OhosLightEffectTuning(
+        shadowScale: .42,
+        glowScale: .3,
+      ),
+      child: OhosPressShadow(
+        type: OhosPressShadowType.blendGradient,
+        borderRadius: radius,
+        child: chip,
       ),
     );
   }
