@@ -50,6 +50,98 @@ void main() {
   for (final effect in [
     OhosAppBarScrollEffectType.commonBlur,
     OhosAppBarScrollEffectType.gradientBlur,
+  ]) {
+    testWidgets('模糊背板位于标题下方，滚动后可操作并返回 · $effect', (tester) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      const page = ValueKey('scroll-page');
+      const title = ValueKey('opaque-title');
+      int calls = 0;
+      await tester.pumpWidget(_host(const Text('首页'), OhosThemeData.light()));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => Scaffold(
+            body: RepaintBoundary(
+              key: page,
+              child: Stack(
+                children: [
+                  ListView(
+                    controller: controller,
+                    children: const [SizedBox(height: 1600)],
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: OhosAppBar(
+                      backgroundColor: Colors.transparent,
+                      scrollController: controller,
+                      scrollEffect: OhosAppBarScrollEffectOptions(
+                        effect: effect,
+                      ),
+                      title: const SizedBox(
+                        key: title,
+                        width: 32,
+                        height: 16,
+                        child: ColoredBox(color: Colors.black),
+                      ),
+                      actions: [
+                        OhosIconButton(
+                          icon: const Icon(Icons.add),
+                          onPressed: () => calls++,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(page),
+      );
+      final center = boundary.globalToLocal(
+        tester.getCenter(find.byKey(title)),
+      );
+      final action = find.byIcon(Icons.add);
+      for (final offset in [10.0, 40.0]) {
+        controller.jumpTo(offset);
+        await tester.pumpAndSettle();
+
+        // Read the solid title pixel after compositing the blur and tint.
+        final pixel = await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          try {
+            final pixels = (await image.toByteData())!;
+            return pixels.getUint32(
+              (center.dy.floor() * image.width + center.dx.floor()) * 4,
+            );
+          } finally {
+            image.dispose();
+          }
+        });
+        expect(pixel, 0x000000ff);
+        expect(action.hitTestable(), findsOneWidget);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+      }
+      expect(calls, 2);
+
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.byKey(page), findsNothing);
+      expect(find.text('首页'), findsOneWidget);
+    });
+  }
+
+  for (final effect in [
+    OhosAppBarScrollEffectType.commonBlur,
+    OhosAppBarScrollEffectType.gradientBlur,
     OhosAppBarScrollEffectType.transitionBlur,
   ]) {
     testWidgets('滚动后标题栏按钮可操作，色罩与分割线不拦截点击 · $effect', (tester) async {
