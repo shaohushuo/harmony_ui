@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const param = new URLSearchParams(location.search);
-const devices = { phone: [390, 844], pc: [1320, 800], tv: [1536, 864], car: [1280, 640] };
+const devices = { phone: [390, 844], pc: [1320, 800], tv: [1536, 864], car: [1280, 720] };
 // Overall display sizes include the simulated bars. Only the content area goes to Flutter.
 const displays = {
   tablet: {
@@ -237,6 +237,7 @@ function resize(id) {
   }
   const [w, h] = devices[device];
   $('studio').dataset.device = id;
+  if (current === 'gallery-desktop') showHint(current);
   iframe.width = w;
   iframe.height = h;
   studio.style.setProperty('--appWidth', w + 'px');
@@ -407,6 +408,12 @@ function showDocs(id) {
     '的用法。设备外框与逻辑尺寸用于比较布局，智慧屏和车机不模拟原生系统、遥控器或车辆接口。';
   showTab(tab);
 }
+function showHint(id) {
+  const scene = scenes[id];
+  $('hint').textContent = device === 'car' && id === 'gallery-desktop'
+    ? '点左上角切换行驶与驻车。驻车后可下拉状态栏打开控制中心，长按桌面更换壁纸。导航、天气和车控均为模拟。'
+    : (scene || demos[id] || controls[id]).hint + (scene ? '。点选下方组件，查看对应代码。' : '');
+}
 function select(id, focus, internal = false) {
   if ($('studio').dataset.window === 'minimized') setWindow('maximized');
   if (!internal) {
@@ -438,7 +445,7 @@ function select(id, focus, internal = false) {
     ' / ' +
     group.length;
   $('next').onclick = () => select(group[(group.indexOf(id) + 1) % group.length]);
-  $('hint').textContent = entry.hint + (scene ? '。点选下方组件，查看对应代码。' : '');
+  showHint(id);
   $('samplePicker').hidden = !demo;
   $('symbol').hidden = Boolean(demo);
   if (demo) {

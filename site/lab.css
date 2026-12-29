@@ -371,21 +371,25 @@ iframe {
   transform: none;
 }
 [data-device='car'] #frame {
-  border-radius: 55px;
-  background: linear-gradient(147deg, #808a94, #080f16, #546370);
-  padding: 6px;
-  box-shadow: 0 5px 35px #0009;
+  border-radius: 44px;
+  background: linear-gradient(157deg, #282932, #090a0c 37%, #17171b 80%, #0b0c10);
+  padding: 28px 32px;
+  box-shadow:
+    inset 0 0 0 2px #ffffff52,
+    0 0 0 2px #94999e,
+    0 -2px 0 2px #eee6d7,
+    0 12px 32px #0009;
 }
 [data-device='car'] .screen {
-  border: 26px solid #101419;
-  border-radius: 50px;
+  border-radius: 14px;
 }
 [data-device='car'] .base {
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: #e8f7ff;
-  height: 68px;
+  height: 60px;
+  margin-bottom: -12px;
   padding: 0 50px;
   font: 500 23px Arial;
   letter-spacing: 2px;
@@ -395,10 +399,10 @@ iframe {
   display: none;
 }
 [data-device='car'] .base:before {
-  content: '22°    ❄    AUTO';
+  content: '25°    ❄    AUTO';
 }
 [data-device='car'] .base:after {
-  content: 'AUTO　 ❄　 22°';
+  content: 'AUTO　 ❄　 25°';
 }
 .full #studio {
   position: fixed;

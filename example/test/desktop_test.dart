@@ -198,11 +198,13 @@ void main() {
     expect(pages.last, contains('相册'));
   });
   testWidgets('车机行驶时仅保留基础操作，驻车可用控制中心', (t) async {
-    await launch(t, device: 'car', size: const Size(1280, 640));
+    await launch(t, device: 'car', size: const Size(1280, 720));
+    expect(find.text('25.0°'), findsNWidgets(2));
     await tap(t, find.byTooltip('下一台'));
     expect(find.text('城市漫游'), findsOneWidget);
     await tap(t, find.byTooltip('主驾升温'));
-    expect(find.text('23.5°'), findsOneWidget);
+    expect(find.text('25.5°'), findsOneWidget);
+    expect(find.text('25.0°'), findsOneWidget);
     expect(find.byTooltip('控制中心').hitTestable(), findsNothing);
     await tap(t, find.textContaining('切换至驻车'));
     await tap(t, find.byTooltip('控制中心'));
@@ -212,6 +214,48 @@ void main() {
     await tap(t, find.textContaining('切换至行驶'));
     expect(app('完整画廊'), findsNothing);
     expect(find.byTooltip('最近任务'), findsNothing);
+  });
+  testWidgets('车机主屏的导航、电台和除雾快捷方式与底栏同步', (t) async {
+    await launch(t, device: 'car', size: const Size(1280, 720));
+    final turn = find.text('右转进入滨海大道');
+    expect(t.getBottomRight(turn).dx, lessThan(320));
+    expect(t.getBottomRight(turn).dy, lessThan(t.getTopLeft(app('智能座舱')).dy));
+    await tap(t, find.text('收起导航'));
+    expect(turn, findsNothing);
+    await tap(t, find.byTooltip('显示导航'));
+    expect(turn, findsOneWidget);
+    await tap(t, find.text('播放电台'));
+    expect(find.byTooltip('暂停'), findsOneWidget);
+    await tap(t, find.byTooltip('暂停电台'));
+    expect(find.byTooltip('播放'), findsOneWidget);
+    await tap(t, find.text('前窗除雾'));
+    await tap(t, find.byTooltip('关闭除雾'));
+    expect(find.text('前窗除雾'), findsOneWidget);
+    await tap(t, find.byTooltip('开启制冷'));
+    await tap(t, find.byTooltip('关闭内循环'));
+    expect(find.byTooltip('关闭制冷'), findsOneWidget);
+    expect(find.byTooltip('开启内循环'), findsOneWidget);
+    expect(app('动效与转场'), findsNothing);
+    await tap(t, find.textContaining('切换至驻车'));
+    expect(app('动效与转场').hitTestable(), findsOneWidget);
+    await tap(t, find.byTooltip('控制中心'));
+    await tap(t, find.widgetWithText(FilledButton, '桌面编辑'));
+    await tap(t, find.text('海岸蓝'));
+    await t.longPressAt(const Offset(960, 200));
+    await t.pumpAndSettle();
+    await tap(t, find.text('暮色花田'));
+    expect(turn, findsOneWidget);
+  });
+  testWidgets('车机大字号下驻车入口可用，返回行驶状态时收起', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.45;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(t, device: 'car', size: const Size(1280, 720));
+    await tap(t, find.textContaining('切换至驻车'));
+    expect(app('完整画廊').hitTestable(), findsOneWidget);
+    expect(app('动效与转场').hitTestable(), findsOneWidget);
+    await tap(t, find.textContaining('切换至行驶'));
+    expect(app('动效与转场'), findsNothing);
+    expect(t.takeException(), isNull);
   });
   for (final (device, size) in const [
     ('tablet', Size(390, 780)),

@@ -13,7 +13,7 @@
 
 在体验馆选择场景、画廊页面或组件后，页面将选择、设备、主题、文档焦点和标签写入 URL。点右上角的链接按钮可复制地址，例如[在鸿蒙电脑查看按钮参数](https://harmonyui.shaohushuo.com/lab.html?device=pc&item=button&tab=api)。示例内的表单内容、收藏和播放位置不会写入链接。
 
-手机、鸿蒙电脑、智慧屏和车机分别使用 390 × 844、1320 × 800、1536 × 864、1280 × 640 逻辑视口。折叠手机另提供七种开合状态，平板支持横竖屏，折叠电脑提供四种形态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
+手机、鸿蒙电脑、智慧屏和车机主屏分别使用 390 × 844、1320 × 800、1536 × 864、1280 × 720 逻辑视口。折叠手机另提供七种开合状态，平板支持横竖屏，折叠电脑提供四种形态。外层设备框按可用空间缩放，也可展开为沉浸预览。预览用于比较 Flutter 布局与交互，不能代替真机的系统栏、遥控器、车载接口、触控精度或性能测试。
 
 首页的[沉浸光感示例](https://harmonyui.shaohushuo.com/#light)参考华为[沉浸光感设计规范](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/immersivelight-0000002612101053)。可以拖动光源、切换五档材质和三档光感，也可聚焦卡片后按方向键和空格操作。模糊半径、色彩和按压效果由网页实现，仅作设计示意。设备环境图的制作方式见[美术资源说明](../assets/brand/ARTWORK.md)。
 
@@ -73,7 +73,9 @@
 
 折叠屏沿用手机的服务卡片、图标和底栏，内屏按高度限制内容宽度。[MatePad Pro 参考图](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-pro-12/assets/images/huawei-matepad-pro-12-pen-management.jpg)用于平板的时钟、常用场景、日历和双段 Dock 布局。[Mate TV 参考图](https://consumer.huawei.com/content/dam/huawei-cbg-site/cn/mkt/pdp/visions/mate-tv/images/kv/huawei-mate-tv-highlights-1-2x.webp)用于智慧屏的横向内容卡片、应用组与操作区。两种壁纸由 Flutter 绘制，内容卡片使用示例内的场景照片。电脑与折叠电脑由外框提供唯一的 Dock，桌面菜单保留快捷操作。
 
-车机依据[智能座舱系统架构](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/smart-cockpit-system-architecture-0000002623086005.md)的状态栏、桌面卡片与工具栏分区，在逻辑尺寸允许时使用 160 × 160 和 352 × 160 的卡片以及 32 的间距。桌面显示时隐藏外框的装饰空调栏。行驶与驻车切换、驾驶模式、电台和空调只修改示例状态，不发送车辆指令。实际车机使用宿主提供的车况和限制。
+车机预览聚焦主驾侧主屏，沿用[智能座舱系统架构](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/smart-cockpit-system-architecture-0000002623086005.md)的状态栏、桌面卡片与工具栏分区。左上角显示转向提示，时钟下方依次是智能座舱、驾驶模式、随行电台、出行天气和快捷入口。桌面底栏可分别调节主副驾温度，外框的装饰空调栏此时隐藏。
+
+左上角可切换模拟行驶与驻车。驻车后可打开完整画廊、下拉状态栏进入控制中心，或长按桌面切换[壁纸](../assets/brand/ARTWORK.md#车机主屏)。导航、天气和车辆数据均为演示内容，操作只修改示例状态。实际车机使用宿主提供的车况和限制。
 
 ## 折叠屏与设备参考
 

@@ -160,6 +160,12 @@ async function check(page, base) {
   await page.keyboard.press('Escape');
   await page.click('#toDesktop');
   await page.waitForSelector('#launchpad:not([hidden])');
+  await switchDevice(page, 'car');
+  await desktop.waitForFunction(() => innerWidth === 1280 && innerHeight === 720);
+  assert.match(await page.innerText('#hint'), /驻车/);
+  assert(await page.locator('#frame .base').isHidden());
+  await switchDevice(page, 'phone');
+  assert.doesNotMatch(await page.innerText('#hint'), /驻车/);
   assert.equal(await desktop.evaluate(()=>performance.timeOrigin),origin);
   await page.keyboard.press('Control+k');
   await page.waitForSelector('#catalog[open]');

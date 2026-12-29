@@ -22,6 +22,18 @@
 
 > Square photograph, point of view a seated passenger staring straight onto the geometric center of a parked futuristic electric car dashboard. Cinematic blue twilight, windshield looks out to scenic distant dark blue mountains and tiny city lights across a bay at sunset in upper 32 percent. Lower two thirds luxurious dark graphite dashboard leather texture and a continuous cyan light strip and horizontal air vent, hint of center console with a brushed metal rotary dial at very bottom. Narrow edge of steering wheel barely visible at far left. Absolutely straight-on, perfectly symmetrical quiet product launch backdrop, smooth clean EMPTY center padded leather dash panel where a display will be added later. NO screen, no tablet, no text or letters, no people, no branding, no UI. High end vivid but soft lighting.
 
+## 车机主屏
+
+体验馆的[暮色花田壁纸](../../example/assets/desktop/cockpit-lavender.webp)和[车辆卡片配图](../../example/assets/desktop/cockpit-suv.webp)使用内置 ImageGen 生成，导出为 WebP。Flutter 绘制时钟、导航提示、车身轮廓和交互控件。
+
+### 暮色花田
+
+> Photorealistic landscape wallpaper in wide 16:9. Neat rows of lush purple Provence lavender radiate from a single tiny silhouetted tree in the center on the horizon at 44% from the top. A low distant lilac mountain on the right. Expansive clear evening sky with a smooth gradient from periwinkle violet at the top to peach apricot and glowing gold behind the tree. Soft twilight, subtle wisps, calm empty sky, balanced rich purple tones and delicate sunlit flowers. No visible sun disk, people, buildings, text, watermarks or UI. Full bleed.
+
+### 车辆卡片
+
+> Square premium automotive photograph for a small vehicle status widget. A glossy dark graphite luxury electric SUV, front three-quarter view facing left, parked on a mirror-smooth alpine lake shore. Entire vehicle centered, taking 82% of image width in the lower half of the square, with a faint reflection below it. A dramatic mountain peak catches peach sunset light in the background, muted lavender blue sky. Soft silver rim lighting on the car, crisp bright horizontal headlights, cinematic, realistic. No logos, no lettering, no license plate numbers, no people or UI.
+
 ## 深色首页
 
 [夜间海面与玻璃圆环](../../site/media/night.jpg) 使用内置 ImageGen 生成并导出为 JPEG。手机内的深色、墨水屏和深色墨水屏画面分别从 Flutter Web 的「岛屿散步」预览截取。
