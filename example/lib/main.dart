@@ -106,7 +106,7 @@ class HomePage extends StatelessWidget {
   static final List<GalleryCategory> categories = <GalleryCategory>[
     GalleryCategory(
       title: '场景演示',
-      subtitle: '在完整页面中体验 42 个控件',
+      subtitle: '在完整页面中体验 42 项示例',
       icon: Icons.dashboard_outlined,
       builder: (context) =>
           const SceneGallery(gallery: GalleryMenu(embedded: true)),
@@ -268,7 +268,7 @@ class GalleryMenu extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '参考华为设计文档「控件概览」6 大类 42 个控件，点击分类查看演示。',
+                      '按 6 大类浏览 41 个库控件和二维码示例。',
                       style: theme.typography.bodySmall?.copyWith(
                         color: theme.textSecondaryColor,
                       ),

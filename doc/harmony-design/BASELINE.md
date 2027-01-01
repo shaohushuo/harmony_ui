@@ -51,7 +51,7 @@
 | 验证层 | 可复核规模 | 证据边界 |
 | --- | --- | --- |
 | 示例溢出 | [6 个窗口 × 3 档字号](../../example/test/layout_matrix.dart#L3-L17) × [10 个页面](../../example/test/gallery_overflow_test.dart#L47-L75)或 [11 种弹层打开方式](../../example/test/overlay_overflow_test.dart#L17-L89)，分别为 180、[198 组](../../example/test/overlay_overflow_test.dart#L146-L166)。[PC](../../example/test/pc_layout_test.dart#L16-L32)另有 3 × 10 组。 | 浅色 Widget 测试。PC 使用 1024×768、1280×800、1920×1080，靠[拖动扫描页面](../../example/test/pc_layout_test.dart#L63-L75)。 |
-| 单控件 | [42 个样本 × 4 种外观 × 3 组宽度和字号](../../test/visual_review_test.dart#L330-L383)共 504 次样本渲染，组合为 360/1.0、320/1.3、840/1.0。 | [检查目标和水平边界](../../test/visual_review_test.dart#L427-L449)。仅 360 宽且设置 `VISUAL_OUT` 才[写图或按 VISUAL_CHECK 比较字节](../../test/visual_review_test.dart#L459-L479)。已跟踪 [current](../visual/current) 168 张、[before](../visual/before) 47 张 PNG。 |
+| 单控件 | [42 个样本 × 4 种外观 × 3 组宽度和字号](../../example/test/visual_review_test.dart#L330-L383)共 504 次样本渲染，组合为 360/1.0、320/1.3、840/1.0。 | [检查目标和水平边界](../../example/test/visual_review_test.dart#L427-L449)。仅 360 宽且设置 `VISUAL_OUT` 才[写图或按 VISUAL_CHECK 比较字节](../../example/test/visual_review_test.dart#L459-L479)。已跟踪 [current](../visual/current) 168 张、[before](../visual/before) 47 张 PNG。 |
 | 场景与动效 | [场景采集](../../example/test/scene_visual_review_test.dart#L229-L259)为 360×780 浅色，[前后各 42 张 WebP](../../tool/scene_review.py#L33-L46)。[光感测试](../../test/light_motion_test.dart#L160-L204)比较触点轨迹和复位像素。 | [动效档案](../../tool/visual_review.py#L143-L154)为 4 外观 × 6 帧 × 前后两版，另有模拟器图片。[hdc 工具](../../tool/shot.sh#L18-L34)能点按、滑动、抓图。存量图片不能证明本提交在五类设备上的帧率、延迟和视觉一致性。 |
 
 [CI](../../.github/workflows/ci.yml#L32-L77)配置了包与示例测试和 Web 构建，未见 HAP 或五端设备任务。本次只执行静态审计与只读校验，未运行 Flutter 测试、构建或设备采集。表内数字为源码展开组合与存量文件数，不作通过数。

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../src/material_compat.dart';
 import 'package:harmony_icons/harmony_icons.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import '../example_qr_code.dart';
 
 import '../demo_frame.dart';
 import '../ink_color_data.dart';
@@ -211,11 +212,11 @@ class DisplayPage extends StatelessWidget {
           child: DemoCard(child: _GaugeDemo()),
         ),
         const DemoSection(
-          title: '二维码 OhosQrCode',
-          description: '生成二维码，自动包含静区。',
+          title: '二维码（仅示例）',
+          description: '示例使用 qr 包生成二维码，自动包含静区。',
           child: DemoCard(
             child: Center(
-              child: OhosQrCode(
+              child: ExampleQrCode(
                 data: 'https://github.com/shaohushuo/harmony_ui',
               ),
             ),

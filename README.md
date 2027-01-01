@@ -6,7 +6,7 @@
 
 用 Flutter 构建鸿蒙风格的界面。从手机上的悬浮页签到电子纸上的阅读设置，同一套组件适应不同的窗口和屏幕。
 
-对照 HarmonyOS「控件概览」的 **6 类 42 个控件**，提供 8 个应用场景和[示例画廊](https://harmonyui.shaohushuo.com/lab.html?browse=demos)。纯 Dart / Flutter 实现，无需平台通道。
+组件使用纯 Dart / Flutter 实现，运行时只直接依赖 Flutter SDK。库覆盖 HarmonyOS「控件概览」6 类中的 **41 个控件**。[示例画廊](https://harmonyui.shaohushuo.com/lab.html?browse=demos)另用 `qr` 实现[二维码](example/lib/example_qr_code.dart)，共展示 42 项和 8 个应用场景。
 
 ## 场景体验
 

@@ -1,5 +1,6 @@
 import '../src/material_compat.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import '../example_qr_code.dart';
 
 import 'scene_frame.dart';
 
@@ -201,7 +202,7 @@ class _AlbumSceneState extends State<AlbumScene> {
       context: context,
       title: '照片分享码',
       contentWidget: Center(
-        child: OhosQrCode(
+        child: ExampleQrCode(
           data: 'harmony_ui:coast:${_selected.join(",")}',
           size: 168,
           color: Colors.black,

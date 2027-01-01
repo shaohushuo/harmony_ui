@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import 'package:ohos_ui_example/example_qr_code.dart';
 import 'package:ohos_ui_example/main.dart';
 import 'package:ohos_ui_example/scenes/scene_gallery.dart';
 
@@ -142,7 +143,7 @@ void main() {
     await tester.tap(find.text('显示分享码'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<OhosQrCode>(find.byType(OhosQrCode)).data,
+      tester.widget<ExampleQrCode>(find.byType(ExampleQrCode)).data,
       'harmony_ui:coast:0',
     );
     expect(tester.takeException(), isNull);

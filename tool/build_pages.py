@@ -7,6 +7,8 @@ import shutil
 import textwrap
 import zlib
 
+from gen_ai_catalog import parse_file
+
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "example/lib"
 OUT = ROOT / "example/build/pages"
@@ -73,7 +75,7 @@ def gallery_pages(symbols):
         'desktop': ('体验桌面', '点图标打开应用，左右滑动浏览场景。长按可打开快捷菜单，底部可搜索或恢复最近任务。', '体验入口', LIB / 'desktop/desktop_page.dart', 0),
         'themes': ('主题中心', '预览四色主题，更换桌面和所有应用的外观。', '体验入口', LIB / 'desktop/theme_page.dart', 0),
         'scenes': ('场景演示', '在应用场景、动效和完整画廊之间切换。', '体验入口', LIB / 'scenes/scene_gallery.dart', 0),
-        'official': ('官方案例', '按名称和英文标识查找 42 个控件。', '体验入口', LIB / 'official/official_gallery.dart', 0),
+        'official': ('官方案例', '浏览 41 个库控件和二维码示例。', '体验入口', LIB / 'official/official_gallery.dart', 0),
         'light': ('沉浸光感', '移动触点，比较三种强度、五档材质和按压阴影。', '体验入口', LIB / 'desktop/light_page.dart', 0),
         'settings': ('体验设置', '调整设备、外观、字号、动效速度和光感。', '体验入口', LIB / 'desktop/settings_page.dart', 0),
         'home': ('完整画廊', '选择分类进入示例，使用返回按钮回到目录。', '互动演示',
@@ -126,7 +128,7 @@ def gallery_pages(symbols):
             titles.extend(re.findall(r"(?:heading|button)\(\s*'([^']+)'", body))
             titles.extend(['动效中心','基础动效','控件微动效','光感动效','列表重排','帧耗时','共享元素', '共享容器', '搜索转场', '新建', '编辑', '层级', '非线性形变'])
         samples = {}
-        for call in re.finditer(r'\b((?:show)?Ohos\w+)(?:<[^>()]+>)?(\.\w+)?\(', body):
+        for call in re.finditer(r'\b((?:show)?Ohos\w+|ExampleQrCode)(?:<[^>()]+>)?(\.\w+)?\(', body):
             symbol = call[1]
             if symbol in samples or symbol not in symbols:
                 continue
@@ -167,6 +169,10 @@ def catalog():
     for slug, group in groups.items():
         row = notes[slug]
         symbol = {'picker': 'OhosDatePicker', 'chipsgroup': 'OhosChipGroup'}.get(slug, row['symbol'])
+        if 'exampleFile' in row:
+            if symbol in symbols:
+                raise ValueError(f'{symbol} must remain example-only')
+            symbols[symbol] = next(s for s in parse_file(row['exampleFile']) if s['name'] == symbol)
         rec = symbols[symbol]
         path = official / f'{files[slug]}_cases.dart'
         entry = {'list': 'listCase', 'subheader': 'subheadCase', 'search': 'searchCase',

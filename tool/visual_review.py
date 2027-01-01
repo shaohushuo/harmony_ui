@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import sys
 
+from gen_ai_catalog import parse_file
+
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / 'doc'
 VIS = DOC / 'visual'
@@ -33,7 +35,7 @@ def records(notes):
     ux = load(DOC / 'ux-images.index.json')
     catalog = load(DOC / 'ai/catalog.json')
     symbols = {x['name']: x for x in catalog['symbols']}
-    fixture = read(ROOT / 'test/visual_review_test.dart').split('void _open(')[0]
+    fixture = read(ROOT / 'example/test/visual_review_test.dart').split('void _open(')[0]
     require(set(notes) == set(ux) == set(catalog['designSlugs']) and len(notes) == 42,
             '评审、设计索引与公开目录的控件集合不一致')
     cases = {p.stem for p in (VIS / 'official/controls').glob('*.webp')}
@@ -47,8 +49,11 @@ def records(notes):
         require(f"'{slug}':" in fixture, f'{slug} 缺少渲染样本')
         require(row['priority'] in ('P1', 'P2', 'P3') and all(row.values()), slug)
         require(row.get('interaction', '').strip(), f'{slug} 缺少光感与交互复审记录')
-        symbol = symbols[row['symbol']]
-        test_file = 'test/' + row['priority'].lower() + '_test.dart'
+        if 'exampleFile' in row:
+            symbol = next(s for s in parse_file(row['exampleFile']) if s['name'] == row['symbol'])
+        else:
+            symbol = symbols[row['symbol']]
+        test_file = row.get('testFile', 'test/' + row['priority'].lower() + '_test.dart')
         suite = read(ROOT / test_file)
         regression = []
         for name in row['tests']:

@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import 'package:ohos_ui_example/example_qr_code.dart';
 import 'package:ohos_ui_example/official/case_frame.dart';
 import 'package:ohos_ui_example/official/catalog.dart';
 import 'package:ohos_ui_example/official/official_gallery.dart';
@@ -295,7 +296,7 @@ Finder _subject(String slug) => switch (slug) {
   'picker' => find.byType(OhosDatePicker),
   'popup' => find.text('AAAAAAAAAAAAA'),
   'progress' => find.byType(OhosProgressIndicator),
-  'qrcode' => find.byType(OhosQrCode),
+  'qrcode' => find.byType(ExampleQrCode),
   'radio' => find.byType(OhosRadio),
   'rating' => find.byType(OhosRatingBar),
   'scrollbar' => find.byType(OhosScrollbar),
@@ -544,10 +545,16 @@ Future<void> _operate(
     case 'qrcode':
       await tap(subject);
       await tester.pump();
-      expect(tester.widget<OhosQrCode>(subject).state, OhosQrCodeState.expired);
+      expect(
+        tester.widget<ExampleQrCode>(subject).state,
+        ExampleQrCodeState.expired,
+      );
       await tap(subject);
       await tester.pump();
-      expect(tester.widget<OhosQrCode>(subject).state, OhosQrCodeState.ready);
+      expect(
+        tester.widget<ExampleQrCode>(subject).state,
+        ExampleQrCodeState.ready,
+      );
     case 'component_actionbar':
       await tap(find.byIcon(Icons.play_arrow));
       await tester.pump(const Duration(milliseconds: 300));

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../src/material_compat.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import '../example_qr_code.dart';
 
 import 'case_frame.dart';
 import 'recording_panel.dart';
@@ -47,10 +48,10 @@ Widget qrCase(BuildContext context) => SampleValue(
   (expired, change) => Exhibit(
     GestureDetector(
       onTap: expired ? null : () => change(true),
-      child: OhosQrCode(
+      child: ExampleQrCode(
         data: 'https://harmonyui.shaohushuo.com/',
         size: 204,
-        state: expired ? OhosQrCodeState.expired : OhosQrCodeState.ready,
+        state: expired ? ExampleQrCodeState.expired : ExampleQrCodeState.ready,
         onRefresh: () => change(false),
       ),
     ),

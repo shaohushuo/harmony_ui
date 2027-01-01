@@ -1,24 +1,20 @@
-import '../material_compat.dart';
+import 'package:harmony_ui/harmony_ui.dart';
 import 'package:qr/qr.dart';
 
-import 'cockpit_layout.dart';
-import '../theme/ohos_theme.dart';
-import 'ohos_loading_indicator.dart';
-import 'ohos_press_feedback.dart';
+import 'src/material_compat.dart';
 
 /// 非就绪态不绘制业务数据，避免过期或刷新时仍能读取旧码。
-enum OhosQrCodeState { ready, loading, expired, unavailable }
+enum ExampleQrCodeState { ready, loading, expired, unavailable }
 
-/// A HarmonyOS QR code display widget (二维码 in the guideline). Renders the
-/// QR matrix with quiet-zone padding and a brand-tinted version.
-class OhosQrCode extends StatelessWidget {
-  const OhosQrCode({
+/// Gallery-only QR example. The app owns the payload and refresh lifecycle.
+class ExampleQrCode extends StatelessWidget {
+  const ExampleQrCode({
     super.key,
     required this.data,
     this.size = 180,
     this.color,
     this.backgroundColor,
-    this.state = OhosQrCodeState.ready,
+    this.state = ExampleQrCodeState.ready,
     this.onRefresh,
     this.statusLabel,
   });
@@ -35,7 +31,7 @@ class OhosQrCode extends StatelessWidget {
   /// Quiet-zone color; defaults to the theme card color.
   final Color? backgroundColor;
 
-  final OhosQrCodeState state;
+  final ExampleQrCodeState state;
 
   /// 只在过期时响应。由调用方切到 loading 并在刷新后更新 data。
   final VoidCallback? onRefresh;
@@ -44,8 +40,8 @@ class OhosQrCode extends StatelessWidget {
   final String? statusLabel;
 
   Widget _status(OhosThemeData theme) {
-    final loading = state == OhosQrCodeState.loading;
-    final expired = state == OhosQrCodeState.expired;
+    final loading = state == ExampleQrCodeState.loading;
+    final expired = state == ExampleQrCodeState.expired;
     final refresh = expired && onRefresh != null;
     final label =
         statusLabel ??
@@ -105,11 +101,22 @@ class OhosQrCode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (restrictedCockpit(context)) {
-      return const CockpitUnavailable();
+    final theme = OhosTheme.of(context);
+    if (OhosCockpitScope.maybeOf(context)?.restricted ?? false) {
+      return Semantics(
+        enabled: false,
+        label: '当前操作受限',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Icon(
+            Icons.lock_outline_rounded,
+            size: 24,
+            color: theme.textPrimaryColor,
+          ),
+        ),
+      );
     }
-    final OhosThemeData theme = OhosTheme.of(context);
-    if (state != OhosQrCodeState.ready) return _status(theme);
+    if (state != ExampleQrCodeState.ready) return _status(theme);
     final QrCode code = QrCode.fromData(
       data: data,
       errorCorrectLevel: QrErrorCorrectLevel.L,

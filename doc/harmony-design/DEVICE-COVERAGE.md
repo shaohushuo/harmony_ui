@@ -8,7 +8,7 @@
 
 | 层次 | 每个控件 | 合计 | 通过条件 |
 | --- | --- | --- | --- |
-| 手机与 PC [组件渲染](../../test/visual_review_test.dart) | 2 端 × 4 主题 × 10 窗口 | 3,360 组 | 设备与主题、预期子控件、状态或尺寸、布局异常、目标边界、PNG 尺寸与非空 |
+| 手机与 PC [组件渲染](../../example/test/visual_review_test.dart) | 2 端 × 4 主题 × 10 窗口 | 3,360 组 | 设备与主题、预期子控件、状态或尺寸、布局异常、目标边界、PNG 尺寸与非空 |
 | 旧模式对照 | 4 主题 × 10 窗口 | 1,680 组 | 同上，设备类型为空 |
 | [示例操作](../../example/test/official_cases_test.dart) | 2 端 × 4 主题 × 2 窗口 | 672 组 | 逐项执行示例动作，核对结果或宿主反馈 |
 | 二维码截图独立解码 | 3 配置 × 4 主题 × 10 窗口 | 120 张 | ZXing-C++ 2.3.0 逐张读出 `harmony_ui`，包含深底倒色 |
@@ -37,7 +37,7 @@
 | 13 | [即时操作](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/component_snackbar-0000002340726169) · `showOhosSnackBar` | 撤销和关闭，窄窗留边 | 宽窗上限 400，圆角 8，使用宿主消息队列 |
 | 14 | [气泡提示](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/popup-0000001956975269) · `showOhosPopup` | 边缘定位、消失与重复打开 | 交互内容捕获局部配置，Esc 关闭，纯提示不抢焦 |
 | 15 | [数据可视化](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/datapanel-0000001956815481) · `OhosDataPanel` | 更新读数，保留内容和分段 | 提供数值语义，图表随约束缩放 |
-| 16 | [二维码](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/qrcode-0000001929816020) · `OhosQrCode` | 四模块静区，过期刷新后恢复 | 保持方形，四主题解码检查见下 |
+| 16 | [二维码](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/qrcode-0000001929816020) · `ExampleQrCode`（仅示例） | 四模块静区，过期刷新后恢复 | 保持方形，四主题解码检查见下 |
 | 17 | [文本时钟](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/textclock-0000001929656652) · `OhosTextClock` | 固定时间和实时源切换 | 跟随内置字阶，计时状态独立于窗口布局 |
 | 18 | [图片](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/image-0000001956975273) · `OhosImage` | 检查解码、选中装饰与缩放 | 保留图像比例和显式尺寸，系统拖出另验 |
 | 19 | [空白](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/blank-0000001956815485) · `OhosBlank` | 展开和收起时检查弹性留白 | 占用本栏剩余空间，表单最大宽由父容器决定 |
@@ -67,7 +67,7 @@
 
 ## 复现
 
-库 SDK 使用 `ohos/oh-3.35.7-release`，示例 SDK 使用 `ohos/oh-3.47.5-release`。分别准备好依赖，Python 环境需有 Pillow。指定字体、SDK 与独立输出目录后从仓库根执行。省略 `--example-flutter` 仅运行渲染和设备测试。
+库 SDK 使用 `ohos/oh-3.35.7-release`，示例 SDK 使用 `ohos/oh-3.47.5-release`。分别准备好依赖，Python 环境需有 Pillow。指定字体、SDK 与独立输出目录后从仓库根执行。省略 `--example-flutter` 时，两个工程共用 `--flutter` 指定的 SDK，需满足示例的 Dart 版本要求，且跳过额外场景交互。
 
 ```sh
 python3 tool/device_review.py "$OUTPUT_DIR" \

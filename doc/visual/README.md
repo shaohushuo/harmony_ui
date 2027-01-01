@@ -4,7 +4,7 @@
 
 ## 结论和边界
 
-评审覆盖 [华为控件概览](https://developer.huawei.com/consumer/cn/doc/design-guides/general_overview-0000001929599380) 的 42 个设计主题。每项关联一张代表图、一份主要开发参考及其中的示例代码位置、一个公开入口和一个 Flutter 场景。部分主题有多个相关组件，例如子页签同时涉及 TabBar 和 ChipGroup，列表项也不能代表列表的全部交互。完整图库入口见 [配图索引](../UX-IMAGES-INDEX.md)。
+评审覆盖 [华为控件概览](https://developer.huawei.com/consumer/cn/doc/design-guides/general_overview-0000001929599380) 的 42 个设计主题。每项关联一张代表图、一份主要开发参考及其中的示例代码位置、一个实现入口和一个 Flutter 场景。其中 41 项来自库的公开 API，二维码只在示例工程中实现。部分主题有多个相关组件，例如子页签同时涉及 TabBar 和 ChipGroup，列表项也不能代表列表的全部交互。完整图库入口见 [配图索引](../UX-IMAGES-INDEX.md)。
 
 - 官方资料采用仓库 [镜像清单](../reference/manifest.json) 标记的 2026-11-07 快照，已用 upstream.sh verify 校验。部分官网页面需要 JavaScript，正文、示例和配图以本地镜像为准。没有逐页验证线上最新版、运行全部 ArkTS 示例或逐张审核整个图库。
 - [逐项清单](CHECKLIST.md) 中的「本次复审」记录四主题检查结果。静态基线为 42 项 × 浅色、深色、墨屏、深纸墨屏，共 168 张 PNG。控件对照页改前列保留最早可用的差异图。原有三主题 126 图及 210 种布局是首轮范围。
@@ -96,14 +96,15 @@ python3 tool/visual_review.py --check
 
 本次库测试在 .fvmrc 的 OHOS SDK 运行，996 项通过。example 使用 Flutter 3.47.5，503 项通过，默认跳过的截图用例另行采集 42 个状态。库 lib/test 与 example 分开分析通过，根目录混合依赖分析会额外报告 icons_page.dart 的 3 条 RegExp 弃用提示。GitHub stable 在 `0941e65` 报告 144 条 material.dart 弃用提示，详见 [CI 日志](https://github.com/shaohushuo/harmony_ui/actions/runs/51885079827)，本轮未迁移框架依赖。
 
-默认测试不写图。下列命令在同一 SDK、字体和渲染环境中执行 168 张 PNG 字节比较。将测试路径替换为 test/light_motion_test.dart，并将两个 VISUAL_OUT、VISUAL_CHECK 参数替换为 `--dart-define=MOTION_OUT=/tmp/harmony-motion`，可采集当前版本 24 张交互帧。
+默认测试不写图。42 项渲染测试在示例工程中运行。下列命令先采集 168 张 PNG。比较不同提交时，保持 SDK、字体和渲染环境一致，在第二次运行中加入 `--dart-define=VISUAL_CHECK=true` 并复用同一个输出目录。仓库历史截图使用旧版 SDK，跨 SDK 时 PNG 字节可能不同。如需采集动效，请在仓库根目录使用库 SDK，将测试路径替换为 test/light_motion_test.dart，并将 VISUAL_OUT 参数替换为 `--dart-define=MOTION_OUT=/tmp/harmony-motion`，可采集当前版本 24 张交互帧。
 
 ```sh
-sdk="$HOME/fvm/versions/ohos/oh-3.35.7-release"
+out=$(mktemp -d)
+cd example
+sdk="$HOME/fvm/versions/ohos/oh-3.47.5-release"
 env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
   "$sdk/bin/flutter" test --no-pub -r expanded \
-  --dart-define=VISUAL_OUT=doc/visual/current \
-  --dart-define=VISUAL_CHECK=true \
+  --dart-define=VISUAL_OUT="$out" \
   --dart-define=VISUAL_FONT="/System/Library/Fonts/Hiragino Sans GB.ttc" \
   --dart-define=ICON_FONT="$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf" \
   test/visual_review_test.dart

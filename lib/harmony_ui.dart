@@ -79,7 +79,6 @@ export 'src/widgets/ohos_pattern_lock.dart';
 export 'src/widgets/ohos_picker.dart';
 export 'src/widgets/ohos_popup.dart';
 export 'src/widgets/ohos_progress_indicator.dart';
-export 'src/widgets/ohos_qr_code.dart';
 export 'src/widgets/ohos_radio.dart';
 export 'src/widgets/ohos_rating_bar.dart';
 export 'src/widgets/ohos_scaffold.dart';

@@ -724,7 +724,7 @@ def build() -> tuple[dict, dict[str, str]]:
         "# harmony_ui",
         "",
         "> HarmonyOS design language widgets for Flutter, targeting HarmonyOS 7 "
-        "and Flutter 3.50. 42 official controls, "
+        "and Flutter 3.50. 41 library controls plus a QR example in example/ only, "
         f"{counts['symbols']} public symbols, version {version()}. "
         "Import only `package:harmony_ui/harmony_ui.dart`.",
         "",

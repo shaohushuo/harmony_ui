@@ -1,5 +1,7 @@
 # 控件形态覆盖矩阵
 
+官方 42 项中，库提供 41 项。二维码仅在示例工程中实现。
+
 每一行 = 官方参考文档里明确列出的一个**形态**（不是"一个控件"）。这张表的用途是让「全覆盖」这句话可被核对：谁声称覆盖，就在对应行的 `本库实现` 与 `测试` 两列填上。
 
 - 依据：`doc/reference/api/` 里的参考文档（`枚举说明` / `对象说明` 章节）与设计规范页。参考文档来自两条链路 —— 开源 ArkUI 组件取自 OpenHarmony 仓库，闭源 HDS 组件（`Hds*`）取自官网 `doccenter-references/api/ui-design-<slug>.md`；两者都是官方原文。
@@ -115,7 +117,7 @@
 | 数据可视化 | 说明区：不设则**看是否设了 min/max**（设了就显示量程，没设就不显示） | `description` | `OhosGauge.description` | 无 min/max 时零文本、给了显示 `0   100` |
 | 数据可视化 | 量规图投影（**颜色随环**，不是黑色投影） | `trackShadow` | `OhosGaugeShadow` | 墨屏不画 |
 | 数据可视化 | 线形数据条圆角 **4** | `datapanel_corner_radius` → `ohos_id_corner_radius_default_xs` | `OhosDataPanel` | |
-| 二维码 | — | `QRCode` | `OhosQrCode` | |
+| 二维码 | — | `QRCode` | [仅示例](../example/lib/example_qr_code.dart) | [示例测试](../example/test/example_qr_code_test.dart) |
 | 文本时钟 | 格式串（`y`/`M`/`d`/`E`/`H`/`h`/`m`/`s`/`S`/`a` 十个字母 + 自定义间隔符） | `format`（默认 12 制 `aa hh:mm:ss` / 24 制 `HH:mm:ss`） | `OhosTextClock.format` | 10 条：官方那张 26 行示例表逐条对照（`yyyy年M月d日 EEEE`、`aa hh:mm:ss`、`mm:ss.SS`、`HH`…）、空串回落 `HH:mm:ss`。**链式 `replaceAll` 是错的**：`EEEE` 先吐 `Sat`，随后单字母 `a` 把 `Sat` 里那个 a 换成「下午」、单字母 `S` 换成毫秒，实测吐出 `2026年11月7日 51下午t`、`aa hh:mm:ss` 成「下午下午」。必须**一次扫描、逐字符吐结果**：先吃同字母的整段（`EEEE` 一段、`HH` 一段）再查表 |
 | 文本时钟 | 时区偏移（**负值表示东时区**，范围 `[-14, 12]`） | `timeZoneOffset`（默认当前系统时区） | `OhosTextClock.timeZoneOffset` | 3 条：东八区传 **-8**、越界回落、浮点档。符号按官方「负值表示东时区…东八区为-8」—— 这是 `Date.getTimezoneOffset()` 那套，`本地 = UTC − offset`。第一版写成 `UTC + offset`，`utc=15:22` 时给 `07:22`（正是 UTC-8）而不是 `23:22`。十个档（`9.5 / 3.5 / -3.5 / -4.5 / -5.5 / -5.75 / -6.5 / -9.5 / -10.5 / -12.75`）**不取整**，其余浮点舍小数 |
 | 文本时钟 | 启动 / 停止 | `TextClockController.start()` / `stop()` | `OhosTextClockController` | 2 条：默认 `started = true`、幂等（状态没变不 `notifyListeners`）、未绑定组件时空操作。**停的是刷新不是显示**：官方示例里停下后照旧显示当前时间，所以冻结在最后一帧，不清成空串、也不退回默认格式 |

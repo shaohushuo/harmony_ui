@@ -6,7 +6,7 @@
 
 ## Introduction
 
-Build Flutter interfaces with the HarmonyOS design language. The library maps 42 controls across six categories to Flutter widgets. It uses Dart and Flutter for rendering, including simulated lighting, and the `qr` package for QR codes. See the [coverage matrix](doc/CONTROL-MATRIX.md) for individual variants.
+Build Flutter interfaces with the HarmonyOS design language. The library covers 41 controls across six categories. Its Dart widgets depend directly on the Flutter SDK alone at runtime. The gallery demonstrates all 42 items, including a [QR code](example/lib/example_qr_code.dart) built with `qr` in the example app. See the [coverage matrix](doc/CONTROL-MATRIX.md) for individual variants.
 
 Compare [phone, foldable phone, tablet, PC, foldable PC, TV and cockpit layouts](https://harmonyui.shaohushuo.com/lab.html?device=fold) with live Flutter previews and linked code. Try the [eight interactive examples](doc/visual/SCENES.md) to browse a coastal trail, select photos or book a ferry. The same reading settings page below adapts to light, dark, e-ink and dark e-ink displays.
 
@@ -104,7 +104,7 @@ hdc shell aa start -a EntryAbility -b com.example.ohos_ui_example
 
 ### Widgets
 
-Control list (mapping to the 42 controls in the official "Controls Overview"):
+Library controls (41 of the 42 items in the official overview)
 
 | Category | Control | Implementation |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Control list (mapping to the 42 controls in the official "Controls Overview"):
 | Display | Badge / Alphabet indexer | `OhosBadge` / `OhosAlphabetIndexer` (equal slots / controlled highlight / drag magnifier) |
 | Display | Scrollbar / Toast | `OhosScrollbar` / `showOhosToast` |
 | Display | Popup / Data panel | `showOhosPopup` / `OhosDataPanel` |
-| Display | QR code / Blank / Text clock | `OhosQrCode` / `OhosBlank` / `OhosTextClock` |
+| Display | Blank / Text clock | `OhosBlank` / `OhosTextClock` |
 | Action | Button | `OhosButton` (5 styles × 3 shapes + loading) |
 | Action | Select / Toggle button | `OhosSelect` / `OhosToggleButton` |
 | Action | Chip / Toolbar | `OhosChip` / `OhosToolbar` |
@@ -171,7 +171,7 @@ Review the [12 breaking changes](doc/MIGRATION-0.6.md). Three defaults change wi
 
 - **`npm not found` during build?** Add the DevEco Studio built-in tools (node/ohpm/hvigor) to your PATH; the repo ships an `env.sh` that can be `source`d directly.
 - **`flutter build hap` fails with a signing error?** Build with `--no-codesign`, then `hdc install`; the emulator runs unsigned HAPs.
-- **Does it run on a standard (non-OHOS) Flutter?** Yes — it is pure Dart with no platform-channel calls. Only the font and native light effect differ; for production use on OpenHarmony, use the community fork with the ohos platform.
+- **Does it run on a standard (non-OHOS) Flutter?** Yes. The bundled OpenHarmony plugin supplements fold detection on supported devices. For OpenHarmony builds, use the community Flutter fork.
 
 ## Directory Structure
 

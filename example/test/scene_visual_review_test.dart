@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import 'package:ohos_ui_example/example_qr_code.dart';
 import 'package:ohos_ui_example/scenes/scene_gallery.dart';
 
 const _directory = String.fromEnvironment('SCENE_CAPTURE');
@@ -61,7 +62,7 @@ void main() {
             await collector.close();
             await collector.tap(find.text('分享'));
             await collector.tap(find.text('显示分享码'));
-            await collector.shot('qrcode', target: find.byType(OhosQrCode));
+            await collector.shot('qrcode', target: find.byType(ExampleQrCode));
             await collector.close();
             await collector.tap(find.text('移除'));
             await collector.shot('component_snackbar', target: find.text('撤销'));

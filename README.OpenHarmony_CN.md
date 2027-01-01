@@ -6,7 +6,7 @@
 
 ## 简介
 
-用 Flutter 实现 HarmonyOS 设计语言，涵盖 6 类 42 个控件。组件采用纯 Dart / Flutter 实现，二维码使用 `qr`。光感效果由 Flutter 绘制，具体形态和限制见[控件矩阵](doc/CONTROL-MATRIX.md)。
+用 Flutter 实现 HarmonyOS 设计语言，库覆盖 6 类 41 个控件。组件采用纯 Dart / Flutter 实现，运行时只直接依赖 Flutter SDK。示例工程另用 `qr` 实现[二维码](example/lib/example_qr_code.dart)，合计展示 42 项。光感效果由 Flutter 绘制，具体形态和限制见[控件矩阵](doc/CONTROL-MATRIX.md)。
 
 在[折叠屏体验馆](https://harmonyui.shaohushuo.com/lab.html?device=fold)切换内外屏，观察同一组控件如何重新布局。在[场景演示](doc/visual/SCENES.md)中浏览路线、选照片或预订船票。下图是同一页阅读设置在浅色、深色、墨水屏和深色墨水屏下的表现。
 
@@ -104,7 +104,7 @@ hdc shell aa start -a EntryAbility -b com.example.ohos_ui_example
 
 ### 组件
 
-控件清单（对应官方「控件概览」42 控件）：
+库控件清单（官方 42 项中的 41 项）
 
 | 分类 | 控件 | 实现 |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ hdc shell aa start -a EntryAbility -b com.example.ohos_ui_example
 | 展示 | 新事件标记 / 索引条 | `OhosBadge` / `OhosAlphabetIndexer`（等高槽位 / 受控高亮 / 拖动放大镜） |
 | 展示 | 滚动条 / 即时反馈 | `OhosScrollbar` / `showOhosToast` |
 | 展示 | 气泡提示 / 数据面板 | `showOhosPopup` / `OhosDataPanel` |
-| 展示 | 二维码 / 空白 / 文本时钟 | `OhosQrCode` / `OhosBlank` / `OhosTextClock` |
+| 展示 | 空白 / 文本时钟 | `OhosBlank` / `OhosTextClock` |
 | 操作 | 按钮 | `OhosButton`（5 样式 × 3 形状 + 加载态） |
 | 操作 | 下拉按钮 / 状态按钮 | `OhosSelect` / `OhosToggleButton` |
 | 操作 | 操作块 / 工具栏 | `OhosChip` / `OhosToolbar` |
@@ -171,7 +171,7 @@ theme.typography.bodyLarge;  // 文字样式
 
 - **构建时报 `npm not found`？** 需要把 DevEco Studio 内置工具（node/ohpm/hvigor）加入 PATH，仓库自带 `env.sh` 可直接 `source`。
 - **`flutter build hap` 签名报错？** 使用 `--no-codesign` 构建后再 `hdc install`，模拟器免签名运行。
-- **能在标准 Flutter（非鸿蒙分叉）上跑吗？** 能，纯 Dart 实现无平台通道调用；只是字体与系统光感效果有差异，正式运行建议用鸿蒙分叉 + OpenHarmony 平台。
+- **能在标准 Flutter（非鸿蒙分叉）上跑吗？** 能，鸿蒙折叠屏信号由随库提供的鸿蒙插件补充。在 OpenHarmony 上构建时请使用鸿蒙 Flutter 分支。
 
 ## 目录结构
 

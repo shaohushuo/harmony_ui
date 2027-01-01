@@ -1,5 +1,5 @@
 name: harmony_ui
-description: "HarmonyOS design language widgets for Flutter, targeting HarmonyOS 7 and Flutter 3.50. 42 official controls, immersive light, dark and e-ink themes."
+description: "HarmonyOS design language widgets for Flutter, targeting HarmonyOS 7 and Flutter 3.50. 41 controls, immersive light, dark and e-ink themes."
 version: 0.6.5
 repository: https://atomgit.com/oh-flutter/harmony_ui
 homepage: https://harmonyui.shaohushuo.com/
@@ -17,7 +17,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  qr: ^3.0.2
 
 dev_dependencies:
   flutter_test:

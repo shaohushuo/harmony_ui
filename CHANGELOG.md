@@ -1,3 +1,8 @@
+## 未发布
+
+- **破坏性变更**　移除 `OhosQrCode` 和 `OhosQrCodeState`。二维码与 `qr` 依赖移至示例工程，库的运行时直接依赖只剩 Flutter SDK。[迁移说明](doc/GUIDE.md#二维码迁移)
+- 库覆盖 41 个控件。示例工程保留二维码，继续展示官方 42 项。
+
 ## 0.6.5
 
 Release date: 2026-12-26

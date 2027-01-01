@@ -353,7 +353,9 @@ function showDocs(id) {
     demo = demos[current];
   const data = demo ? demo.samples[id] : controls[id];
   const snippet = scene?.samples[id] || data;
+  const exampleOnly = data.definition.startsWith('example/');
   $('symbol').textContent = data.symbol;
+  $('definition').textContent = exampleOnly ? '示例定义 ↗' : '组件定义 ↗';
   $('related').replaceChildren(
     ...(scene?.controls || []).map((slug) =>
       choice(controls[slug].name, () => showDocs(slug), slug === id),
@@ -401,7 +403,7 @@ function showDocs(id) {
   $('sceneFile').textContent = demo ? '画廊页面源码 ↗' : '场景源码 ↗';
   $('sceneFile').href = github + origin.source;
   $('description').textContent =
-    '在「' +
+    (exampleOnly ? '仅在 example 中提供。' : '') + '在「' +
     origin.name +
     '」中查看' +
     (demo ? id : data.name) +
@@ -554,7 +556,7 @@ async function start() {
   ({ controls, scenes, demos } = await response.json());
   for (const [slug, label] of [
     ['home','完整画廊'],['scenes','8 个应用场景'],['motion','动效中心'],
-    ['light','沉浸光感'],['official','42 个控件'],['icons','图标库'],
+    ['light','沉浸光感'],['official','42 项示例'],['icons','图标库'],
     ['adaptive-workspace','自适应布局'],['themes','主题中心'],['settings','体验设置']
   ]) {
     const id='gallery-'+slug;

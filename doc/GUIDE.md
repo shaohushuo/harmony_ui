@@ -41,8 +41,8 @@
 - **沉浸光感材质**：`OhosLightMaterial` 实现官方 ULTRA_THIN … ULTRA_THICK 五档毛玻璃背板，支持顶部/底部渐变模糊，AppBar、底部页签、半模态面板开箱即用。
 - **响应式布局**：`OhosResponsiveBuilder` + `OhosGrid` 实现 600/840vp 断点（4/8/12 列）、16/24/32vp 边距与 8/12/16vp 槽宽，侧边页签在 ≥840vp 自动生效。
 - **[动效与转场](harmony-design/MOTION.md)** 提供路由、共享元素、共享容器、分组进出场、弹簧和手势反馈。示例入口为「布局与动效 → 打开沿岸手记」。
-- **零平台依赖**：纯 Dart / Flutter 实现，唯一第三方依赖为二维码生成 `qr` 包。
-- **控件范围**涵盖「控件概览」的 6 类 42 个控件，各形态的实现状态见[控件覆盖](#控件覆盖)。
+- **依赖**　组件使用纯 Dart / Flutter 实现，库的运行时直接依赖只有 Flutter SDK。`qr` 仅用于示例工程。
+- **控件范围**　库覆盖「控件概览」6 类中的 41 项，示例工程另展示二维码，各形态的实现状态见[控件覆盖](#控件覆盖)。
 - **UI Design Kit 增强能力**：点光源、按压阴影、侧边栏/侧边菜单、横滑列表项、常驻通知、动态模糊标题栏、可展开操作栏、分层图标、应用内多窗入口等，对照华为「UI Design Kit 能力」文档实现。
 - **索引与放大镜**：`OhosAlphabetIndexer` 等高槽位（布局 / 字号 / 命中同源，父级压高度时整条跟着缩），拖动时手指旁出现放大镜；`OhosMagnifier` + `OhosMagnifierController` + `OhosMagnifierPosition` 也能独立用于文本选择等「跟随手指」的场景。
 
@@ -372,7 +372,7 @@ controller.toggle();   // 与墨水屏互切；切回来仍是 high_contrast
 | 即时反馈 / 即时操作 | Toast `✓` / SnackBar `✓` | `showOhosToast` / `showOhosSnackBar` |
 | 气泡提示 | 气泡 `✓` / 自定义内容 `○` | `showOhosPopup` |
 | 数据可视化 | 17 个形态项全 `✓` | `OhosDataPanel` + `OhosGauge`（逐项见矩阵）|
-| 二维码 | 基础 `✓` | `OhosQrCode` |
+| 二维码 | 仅示例 | [ExampleQrCode](../example/lib/example_qr_code.dart) |
 | 空白 | 基础 `✓` | `OhosBlank` |
 | 文本时钟 | 基础 `✓` | `OhosTextClock` |
 
@@ -1026,9 +1026,11 @@ OhosProgressIndicator.ring(value: 0.6);                     // 圆环（量角�
 OhosProgressIndicator.eclipse(value: 0.5);                  // 月相（量面积，0.5 是整左半圆）
 OhosProgressIndicator.scaleRing(value: 0.6);                // 刻度环（靠换色，不是刻度变多）
 const OhosLoadingIndicator();                               // 加载动效（彗星拖尾）
-
-OhosQrCode(data: 'https://github.com/shaohushuo/harmony_ui'); // 二维码
 ```
+
+### 二维码迁移
+
+当前源码已移除 `OhosQrCode` 和 `OhosQrCodeState`。使用这两个类型的应用可运行 `flutter pub add qr`，将[示例实现](../example/lib/example_qr_code.dart)复制到应用中，把 `src/material_compat.dart` 导入改为应用的 Material 入口，再将两个类型名分别替换为 `ExampleQrCode` 和 `ExampleQrCodeState`。原有的 `data`、`state` 和 `onRefresh` 参数可继续使用。
 
 ## 在线演示与本地运行
 

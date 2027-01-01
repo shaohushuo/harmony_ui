@@ -50,11 +50,14 @@ def capture(out, args):
                "--dart-define=DEVICE_MATRIX=true"]
         if args.folds:
             cmd.append("--dart-define=FOLD_MATRIX=true")
-        subprocess.run([*cmd, f"--dart-define=VISUAL_OUT={out}",
+        subprocess.run([*cmd, "test/device_detection_test.dart"], check=True, env=env, cwd=ROOT)
+        # The full design matrix includes the gallery-only QR code.
+        example_flutter = str(args.example_flutter.resolve()) if args.example_flutter else flutter
+        subprocess.run([example_flutter, *cmd[1:], f"--dart-define=VISUAL_OUT={out}",
                         f"--dart-define=VISUAL_FONT={args.font.resolve()}",
                         f"--dart-define=ICON_FONT={icons.resolve()}",
-                        "test/device_detection_test.dart", "test/visual_review_test.dart"],
-                       check=True, env=env, cwd=ROOT)
+                        "test/visual_review_test.dart"],
+                       check=True, env=env, cwd=ROOT / "example")
         if args.example_flutter and profile != "legacy":
             extra = ["test/official_cases_test.dart"]
             if args.vision or args.cockpit:
@@ -236,7 +239,7 @@ def main():
     parser.add_argument("--flutter", default="flutter")
     parser.add_argument("--font", type=Path)
     parser.add_argument("--icons", type=Path)
-    parser.add_argument("--example-flutter", type=Path, help="also run example scene interactions")
+    parser.add_argument("--example-flutter", type=Path, help="SDK for the gallery matrix and additional scene interactions")
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--cockpit", action="store_true", help="run cockpit and HiCar checks")
     profile.add_argument("--vision", action="store_true", help="run the TV and remote matrix")

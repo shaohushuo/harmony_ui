@@ -3,6 +3,7 @@ import 'dart:js_interop';
 
 import 'package:flutter/widgets.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import 'package:ohos_ui_example/example_qr_code.dart';
 import 'package:ohos_ui_example/main.dart' as gallery;
 import 'package:ohos_ui_example/desktop/desktop_page.dart';
 import 'package:ohos_ui_example/desktop/experience.dart';
@@ -203,7 +204,7 @@ String? _componentAt(BuildContext root, Offset point, List<String>? controls) {
       OhosImage() => 'image',
       OhosToggleButton() => 'togglebutton',
       OhosToolbar() => 'toolbar',
-      OhosQrCode() => 'qrcode',
+      ExampleQrCode() => 'qrcode',
       OhosAppBar() => 'titlebar',
       OhosButton() => 'button',
       OhosRadioGroup() || OhosRadio() => 'radio',

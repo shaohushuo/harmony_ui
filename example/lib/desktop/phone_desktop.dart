@@ -173,7 +173,7 @@ class _PhoneApps extends StatelessWidget {
                                       ),
                                       children: const [
                                         TextSpan(
-                                          text: '个控件',
+                                          text: '项示例',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,

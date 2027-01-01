@@ -5,7 +5,7 @@
 
 ## 这个库是什么
 
-HarmonyOS 设计语言的 Flutter 组件库，对齐官方「控件概览」42 个控件。它**不是** Material 组件的换皮，也**不是** ArkUI API 的直译：这是一层有自己取舍的翻译层，很多参数被有意删掉或改名，理由写在源码 `///` 注释里。
+HarmonyOS 设计语言的 Flutter 组件库，覆盖官方「控件概览」42 项中的 41 项。组件用 Dart / Flutter 实现，运行时只直接依赖 Flutter SDK。二维码和 `qr` 仅在 `example/` 中使用。它**不是** Material 组件的换皮，也**不是** ArkUI API 的直译：这是一层有自己取舍的翻译层，很多参数被有意删掉或改名，理由写在源码 `///` 注释里。
 
 定位上它**面向 HarmonyOS 7 与 Flutter 3.50**：前者带来了「沉浸光感」等新设计理念（本库已有 `OhosLightMaterial` / `OhosPointLight` / `OhosPressShadow` 的 Flutter 侧近似），后者把 UI 拆成独立的 `material_ui` / `cupertino_ui`，从此设计语言可以脱离框架发版节奏演进 —— 这是这类第三方 UI 库在架构上的立足点。**但现状与目标有差距，回答 API 问题时别把方向当事实**：库与示例通过各自的 `material_compat.dart` 使用 Flutter SDK 自带的 Material 类型，以兼容 Flutter 3.35。官方的「非线性形变」与整个「空间计算」能力本库都没有。
 
@@ -25,7 +25,7 @@ python3 tool/ai_lookup.py OhosButton --json # 给程序消费的原始记录
 ```
 
 - `doc/ai/API-INDEX.md`（约 42 KB）：一行一个公开符号，含构造参数默认值与源码行号，适合整体加载。
-- `doc/ai/catalog.json`：完整索引（239 个公开符号、188 个构造器、官方形态矩阵、破坏性变更、demo/测试引用）。**按需查询，别整体塞进上下文。**
+- `doc/ai/catalog.json`：完整索引（公开符号、构造器、官方形态矩阵、破坏性变更、demo/测试引用）。**按需查询，别整体塞进上下文。**
 - `doc/ai/contract.json`：`flutter analyze` 查不出来的语义约束。
 - `doc/ai/AI-FRIENDLY-ROADMAP.md`：这套 AI 层的分层方案与后续待办。
 

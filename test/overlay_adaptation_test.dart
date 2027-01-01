@@ -83,31 +83,6 @@ void main() {
       greaterThan(tester.getRect(find.text('取消')).bottom),
     );
   });
-  testWidgets('二维码在矩形紧约束内保持正方形并留下四模块净空', (tester) async {
-    await tester.pumpWidget(
-      OhosTheme(
-        data: OhosThemeData.light(),
-        child: const Center(
-          child: SizedBox(
-            width: 104,
-            height: 58,
-            child: OhosQrCode(data: 'a', size: 290),
-          ),
-        ),
-      ),
-    );
-    final qr = find.byType(OhosQrCode);
-    final paint = find.descendant(of: qr, matching: find.byType(CustomPaint));
-    final box = tester.renderObject<RenderBox>(paint);
-    final rect = MatrixUtils.transformRect(
-      box.getTransformTo(null),
-      Offset.zero & box.size,
-    );
-    // 短载荷为 21 个模块，含净空共 29 个模块，缩放后每模块为 2。
-    expect(rect.width, closeTo(42, 0.001));
-    expect(rect.height, closeTo(42, 0.001));
-    expect(rect.center, tester.getCenter(qr));
-  });
   for (final top in [false, true]) {
     testWidgets('气泡避让后，箭头与宿主只留一次 8vp 间距 top=$top', (tester) async {
       final key = await _host(

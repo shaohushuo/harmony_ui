@@ -24,7 +24,7 @@ final officialCases = <OfficialCase>[
   OfficialCase('image', '图片', 3, '点击柠檬图案切换图片选中态。', imageCase),
   OfficialCase('datapanel', '数据可视化', 3, '点圆环切换占用比例。', dataCase),
   OfficialCase('progress', '进度条', 1, '点加载区切换加载与完成。', progressCase),
-  OfficialCase('qrcode', '二维码', 2, '点击模拟过期，再点刷新。', qrCase),
+  OfficialCase('qrcode', '二维码', 2, '仅示例使用 qr 包。点击模拟过期，再点刷新。', qrCase),
   OfficialCase('button', '按钮', 2, '选择外观，按住保存观察混白反馈。', buttonCase),
   OfficialCase('togglebutton', '状态按钮', 2, '切换筛选后可逐个勾选联系人。', toggleCase),
   OfficialCase('chips', '操作块', 2, '滑动或点按操作块切换封面。', chipsCase),

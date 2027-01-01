@@ -31,7 +31,7 @@
 
 | 项目 | 测量范围 | 结果 |
 | --- | --- | --- |
-| [渲染与边界](../../test/visual_review_test.dart) | 42 个控件 × 浅色、深色、浅墨、深墨 × 20 个窗口与姿态组合 | 3,360 组通过，含 2,688 组手机和 672 组 PC |
+| [渲染与边界](../../example/test/visual_review_test.dart) | 42 个控件 × 浅色、深色、浅墨、深墨 × 20 个窗口与姿态组合 | 3,360 组通过，含 2,688 组手机和 672 组 PC |
 | 挂载连续性 | 42 个样本 × 4 主题 × 2 设备，原位切换悬停、展平、书本、展平、悬停 | 336 组。校验宿主和样本持续挂载，弹层另在切换后打开 |
 | 独立复核 | 3,360 张再次渲染、1,680 张含避让带的图、80 张二维码 | PNG 字节一致，折痕中线未检出高对比内容，二维码均解出 `harmony_ui` |
 | [示例操作](../../example/test/official_cases_test.dart) | 42 个示例 × 4 主题 × 书本和悬停 × 手机和 PC | 672 组通过，检查各示例定义的操作及结果 |
@@ -41,7 +41,7 @@
 
 [20 组测试输入](../../test/fixtures/fold_windows.json)写明窗口宽高、轴、独立预期区域、文字倍率和方向。手机的七组机型比例沿用画廊换算，另测相同尺寸不同姿态、双折痕、实体铰链、悬停长短窗、横屏、窄窗和 RTL 大字。PC 覆盖展开、书本、悬停和偏轴分窗。尺寸为测试逻辑像素，并非设备实测。
 
-在仓库根目录使用库的 Flutter SDK 运行以下命令。截图工具依赖 Pillow、可读取的中文字体和 Flutter Material 图标字体。可添加 `--example-flutter` 指向示例使用的 Flutter 可执行文件。
+在仓库根目录使用库的 Flutter SDK 运行以下命令。截图工具依赖 Pillow、可读取的中文字体和 Flutter Material 图标字体。使用 `--example-flutter` 指向示例工程的 Flutter 可执行文件，以运行包含二维码在内的 42 项渲染检查。
 
 ```bash
 python3 tool/device_review.py /tmp/harmony-fold --folds --font "/System/Library/Fonts/STHeiti Light.ttc" --example-flutter "$HOME/fvm/versions/ohos/oh-3.47.5-release/bin/flutter"

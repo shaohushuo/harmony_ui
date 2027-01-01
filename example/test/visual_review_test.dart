@@ -4,11 +4,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:harmony_ui/src/material_compat.dart';
+import 'package:ohos_ui_example/src/material_compat.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harmony_ui/harmony_ui.dart';
+import 'package:ohos_ui_example/example_qr_code.dart';
 
 import 'cockpit_matrix.dart';
 
@@ -153,13 +154,13 @@ Map<String, Widget> _samples(ScrollController scroll, GlobalKey anchor) => {
     dimension: 144,
     child: OhosDataPanel(values: [30, 18], strokeWidth: 14, child: Text('48%')),
   ),
-  'qrcode': const OhosQrCode(data: 'harmony_ui', size: 160),
+  'qrcode': const ExampleQrCode(data: 'harmony_ui', size: 160),
   'textclock': OhosTextClock(
     format: 'HH:mm:ss',
     clockSource: () => DateTime(2026, 1, 1, 10, 24, 36),
   ),
   'image': OhosImage(
-    image: MemoryImage(File('assets/bigeditor/logo.png').readAsBytesSync()),
+    image: MemoryImage(File('../assets/bigeditor/logo.png').readAsBytesSync()),
     width: 120,
     height: 120,
     selected: true,
@@ -371,7 +372,7 @@ void main() {
     ),
   };
   final expectedIds =
-      (jsonDecode(File('doc/visual/review.json').readAsStringSync()) as Map)
+      (jsonDecode(File('../doc/visual/review.json').readAsStringSync()) as Map)
           .keys;
   const windows = _tv
       ? [
@@ -404,13 +405,15 @@ void main() {
         ];
   final cases = _car
       ? (jsonDecode(
-                  File('test/fixtures/cockpit_windows.json').readAsStringSync(),
+                  File(
+                    '../test/fixtures/cockpit_windows.json',
+                  ).readAsStringSync(),
                 )
                 as List)
             .cast<List>()
       : _folds
       ? (jsonDecode(
-                  File('test/fixtures/fold_windows.json').readAsStringSync(),
+                  File('../test/fixtures/fold_windows.json').readAsStringSync(),
                 )[_device]
                 as List)
             .cast<List>()
@@ -959,7 +962,7 @@ void _checkLayout(WidgetTester tester, String id) {
     case 'datapanel':
       expect(find.text('48%'), findsOneWidget);
     case 'qrcode':
-      final size = tester.getSize(find.byType(OhosQrCode));
+      final size = tester.getSize(find.byType(ExampleQrCode));
       expect(size.width, size.height);
     case 'textclock':
       expect(find.text('10:24:36'), findsOneWidget);
